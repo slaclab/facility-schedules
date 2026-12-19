@@ -1,0 +1,458 @@
+import json
+import tempfile
+import unittest
+from datetime import date
+from pathlib import Path
+from unittest.mock import patch
+from uuid import UUID
+
+import pymupdf
+from pydantic import ValidationError
+from urllib3 import HTTPResponse
+
+from models import LCLS, ROOT, ActiveConfig, HistoryConfig, Schedule, schedule_schema
+from sync import proposal_id, refresh
+
+SETTINGS = {
+    "cycle": "run27",
+    "pdf": "2026-11/example.pdf",
+    "pairs": 1,
+    "start": "2026-09-01",
+    "end_exclusive": "2027-06-01",
+    "calendars": {"MFX": "example"},
+}
+CONFIG = ActiveConfig.model_validate_json(json.dumps(SETTINGS))
+TODAY = date(2026, 12, 19)
+EVENT = """UID:internal-id
+LAST-MODIFIED:20260831T220000Z
+DTSTART:20260901T070000Z
+DTEND:20260901T190000Z
+SUMMARY:MFX 1012510 Example (Contact)
+DESCRIPTION:private notes"""
+
+
+def pdf() -> HTTPResponse:
+    with pymupdf.open() as doc:
+        page = doc.new_page(width=900, height=160)
+        page.insert_text((20, 30), "9/1/2026")
+        for day in range(1, 31):
+            page.insert_text((80 + day * 25, 30), str(day))
+        page.insert_text((20, 50), "DAY", fontsize=7)
+        page.insert_text((95, 50), "1012510", fontsize=7)
+        return HTTPResponse(
+            status=200, headers={"Content-Type": "application/pdf"}, body=doc.tobytes()
+        )
+
+
+def feed(*events: str) -> HTTPResponse:
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0"]
+    for event in events:
+        lines.extend(["BEGIN:VEVENT", event, "END:VEVENT"])
+    lines.append("END:VCALENDAR")
+    return HTTPResponse(
+        status=200,
+        headers={"Content-Type": "text/calendar; charset=utf-8"},
+        body=("\n".join(lines) + "\n").replace("\n", "\r\n").encode(),
+    )
+
+
+class SnapshotTests(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.directory = Path(directory.name)
+        self.request = self.enterContext(patch("sources.urllib3.request"))
+
+    def test_private_fields_never_reach_the_snapshot(self):
+        self.request.side_effect = [
+            pdf(),
+            feed(
+                "UID:cancelled\nSTATUS:CANCELLED",
+                "UID:all-day\nDTSTART;VALUE=DATE:20261201\nDTEND;VALUE=DATE:20261202",
+                "UID:early\nDTSTART:20260901T065959Z\nDTEND:20260901T090000Z",
+                "UID:late\nDTSTART:20270601T070000Z\nDTEND:20270601T080000Z",
+                EVENT,
+            ),
+        ]
+        path = refresh(CONFIG, self.directory, TODAY)
+        archived = Schedule.model_validate_json(path.read_bytes())
+        self.assertEqual(archived.cycle, path.stem)
+        snapshot = json.loads(path.read_text())
+        self.assertEqual(UUID(snapshot["events"][0].pop("id")).version, 5)
+        self.assertEqual(
+            snapshot,
+            {
+                "schema_version": 1,
+                "facility": "lcls",
+                "cycle": "run27",
+                "timezone": "America/Los_Angeles",
+                "source": {
+                    "schedule": "https://lcls.slac.stanford.edu/sites/default/files/2026-11/example.pdf"
+                },
+                "events": [
+                    {
+                        "calendar": "MFX",
+                        "instrument": "mfx",
+                        "proposal_id": "1012510",
+                        "start": "2026-09-01T07:00:00+00:00",
+                        "end": "2026-09-01T19:00:00+00:00",
+                        "last_modified": "2026-08-31T22:00:00+00:00",
+                        "cycle_evidence": "pdf_date",
+                        "quality_flags": [],
+                    }
+                ],
+            },
+        )
+
+    def test_flags_cover_nested_overlaps_but_not_adjacent_or_other_calendars(self):
+        config = CONFIG.model_copy(update={"calendars": {"MFX": "a", "CXI": "b"}})
+        long = EVENT.replace("internal-id", "long").replace(
+            "20260901T190000Z", "20260902T070000Z"
+        )
+        nested = (
+            EVENT.replace("internal-id", "nested")
+            .replace("070000Z", "200000Z")
+            .replace("190000Z", "210000Z")
+        )
+        adjacent = EVENT.replace("internal-id", "next").replace("20260901", "20260902")
+        self.request.side_effect = [
+            pdf(),
+            feed(nested, adjacent, long, EVENT),
+            feed(EVENT),
+        ]
+        path = refresh(config, self.directory, TODAY)
+        events = json.loads(path.read_text())["events"]
+        self.assertEqual(
+            [(e["calendar"], e["quality_flags"]) for e in events],
+            [
+                ("CXI", []),
+                ("MFX", ["overlap"]),
+                ("MFX", ["overlap", "multi_day"]),
+                ("MFX", ["overlap"]),
+                ("MFX", []),
+            ],
+        )
+
+    def test_recurrence_respects_dst_exclusions_moves_and_cancellations(self):
+        self.request.side_effect = [
+            pdf(),
+            feed(
+                """UID:series
+LAST-MODIFIED:20261001T070000Z
+DTSTART;TZID=America/Los_Angeles:20261031T060000
+DTEND;TZID=America/Los_Angeles:20261031T180000
+RRULE:FREQ=DAILY;COUNT=5
+EXDATE;TZID=America/Los_Angeles:20261102T060000""",
+                """UID:series
+LAST-MODIFIED:20261102T210000Z
+RECURRENCE-ID;TZID=America/Los_Angeles:20261103T060000
+DTSTART:20261103T160000Z
+DTEND:20261104T020000Z""",
+                """UID:series
+RECURRENCE-ID;TZID=America/Los_Angeles:20261104T060000
+STATUS:CANCELLED""",
+            ),
+        ]
+        path = refresh(CONFIG, self.directory, TODAY)
+        events = json.loads(path.read_text())["events"]
+        self.assertEqual(events[-1]["last_modified"], "2026-11-02T21:00:00+00:00")
+        self.assertEqual(
+            [e["start"] for e in events],
+            [
+                "2026-10-31T13:00:00+00:00",
+                "2026-11-01T14:00:00+00:00",
+                "2026-11-03T16:00:00+00:00",
+            ],
+        )
+
+    def test_event_ids_survive_moves_and_distinguish_occurrences(self):
+        series = EVENT.replace("internal-id", "series") + "\nRRULE:FREQ=DAILY;COUNT=2"
+        moved = EVENT.replace("20260901", "20260903").replace("20260831", "20260902")
+        exception = (
+            moved.replace("internal-id", "series") + "\nRECURRENCE-ID:20260902T070000Z"
+        )
+        self.request.side_effect = [
+            pdf(),
+            feed(EVENT, series),
+            pdf(),
+            feed(moved, series, exception),
+        ]
+        path = refresh(CONFIG, self.directory, TODAY)
+        old = json.loads(path.read_text())["events"]
+        refresh(CONFIG, self.directory, TODAY)
+        new = json.loads(path.read_text())["events"]
+        self.assertEqual(len({e["id"] for e in old}), 3)
+        self.assertCountEqual([e["id"] for e in old], [e["id"] for e in new])
+        self.assertEqual(
+            [e["cycle_evidence"] for e in new],
+            ["pdf_date", "pdf_proposal", "pdf_proposal"],
+        )
+
+    def test_elapsed_hours_survive_clock_changes(self):
+        self.request.side_effect = [
+            pdf(),
+            feed(
+                """UID:fall
+LAST-MODIFIED:20261001T070000Z
+DTSTART;TZID=America/Los_Angeles:20261031T180000
+DURATION:PT12H""",
+                """UID:spring
+LAST-MODIFIED:20261001T070000Z
+DTSTART;TZID=America/Los_Angeles:20270312T180000
+DTEND;TZID=America/Los_Angeles:20270313T060000
+RRULE:FREQ=DAILY;COUNT=2
+RDATE;VALUE=PERIOD:20270315T010000Z/20270315T030000Z""",
+            ),
+        ]
+        path = refresh(CONFIG, self.directory, TODAY)
+        self.assertEqual(
+            [e["end"] for e in json.loads(path.read_bytes())["events"]],
+            [
+                "2026-11-01T13:00:00+00:00",
+                "2027-03-13T14:00:00+00:00",
+                "2027-03-14T14:00:00+00:00",
+                "2027-03-15T03:00:00+00:00",
+            ],
+        )
+
+    def test_cancelled_series_suppresses_moved_occurrences(self):
+        moved = (
+            EVENT.replace("20260901", "20260904") + "\nRECURRENCE-ID:20260902T070000Z"
+        )
+        single = EVENT.replace("internal-id", "single") + "\nSTATUS:cancelled "
+        kept = EVENT.replace("internal-id", "kept")
+        for master in ["UID:internal-id", EVENT + "\nRRULE:FREQ=DAILY;COUNT=2"]:
+            with self.subTest(master=master):
+                self.request.side_effect = [
+                    pdf(),
+                    feed(moved, single, kept, master + "\nSTATUS:CANCELLED"),
+                ]
+                path = refresh(CONFIG, self.directory, TODAY)
+                rows = json.loads(path.read_bytes())["events"]
+                self.assertEqual(
+                    [r["start"] for r in rows], ["2026-09-01T07:00:00+00:00"]
+                )
+
+    def test_pdf_failure_preserves_previous_file(self):
+        self.request.side_effect = [pdf(), feed(EVENT), pdf()]
+        path = refresh(CONFIG, self.directory, TODAY)
+        previous = path.read_bytes()
+        with self.assertRaisesRegex(ValueError, "expected 2 PDF pairs, found 1"):
+            refresh(CONFIG.model_copy(update={"pairs": 2}), self.directory, TODAY)
+        self.assertEqual(path.read_bytes(), previous)
+
+    def test_wrong_cycle_baseline_is_not_overwritten(self):
+        self.request.side_effect = [pdf(), feed(EVENT), pdf(), feed(EVENT)]
+        path = refresh(CONFIG, self.directory, TODAY)
+        previous = path.read_bytes().replace(b"run27", b"run26")
+        path.write_bytes(previous)
+        with self.assertRaisesRegex(ValueError, "cycle"):
+            refresh(CONFIG, self.directory, TODAY)
+        self.assertEqual(path.read_bytes(), previous)
+
+    def test_distinct_sources_and_deterministic_replays(self):
+        config = CONFIG.model_copy(
+            update={"calendars": {"qRIXS-SC": "a", "chemRIXS-NC": "b"}}
+        )
+        other = EVENT.replace("internal-id", "other").replace(
+            "1012510", "Commissioning"
+        )
+        previous = None
+        for items in ([EVENT, other], [other, EVENT]):
+            self.request.side_effect = [pdf(), feed(*items), feed(EVENT)]
+            path = refresh(config, self.directory, TODAY)
+            if previous:
+                self.assertEqual(path.read_bytes(), previous)
+            previous = path.read_bytes()
+        events = json.loads(previous)["events"]
+        self.assertEqual(len({e["id"] for e in events}), 3)
+        self.assertEqual(events[1]["cycle_evidence"], "date_only")
+        self.assertEqual([e["instrument"] for e in events], ["rix"] * 3)
+        self.assertEqual(
+            [e["proposal_id"] for e in events], ["1012510", None, "1012510"]
+        )
+
+    def test_failed_or_incomplete_refresh_preserves_previous_file(self):
+        config = CONFIG.model_copy(update={"calendars": {"MFX": "a", "CXI": "b"}})
+        self.request.side_effect = [pdf(), feed(EVENT), feed(EVENT)]
+        path = refresh(config, self.directory, TODAY)
+        previous = path.read_bytes()
+        for failure, message in [
+            (HTTPResponse(status=400, body=b"private notes"), "CXI: HTTP 400"),
+            (feed(), "Previously populated"),
+            (pdf(), "CXI: expected text/calendar"),
+            (
+                HTTPResponse(
+                    status=200,
+                    headers={"Content-Type": "text/calendar"},
+                    body=b"BEGIN:VCALENDAR\r\nVERSION:2.0\r\n",
+                ),
+                "malformed iCalendar",
+            ),
+            (
+                feed(EVENT.replace("20260901T070000Z", "private notes")),
+                "CXI: invalid iCalendar.*DTSTART",
+            ),
+            (
+                feed(EVENT.replace("20260901T190000Z", "private notes")),
+                "CXI 2026-09-01T07:00:00.*DTEND",
+            ),
+            (feed(EVENT, EVENT), "duplicate occurrence"),
+            (feed(EVENT + "\nSUMMARY:private notes"), "duplicate SUMMARY"),
+            (feed(EVENT + "\nUID:private notes"), "duplicate UID"),
+            (feed(EVENT.replace("070000Z", "070000")), "DTSTART requires"),
+            (
+                feed(
+                    EVENT.replace(
+                        "DTSTART:20260901T070000Z", "DTSTART;VALUE=DATE:20260901"
+                    )
+                ),
+                "DTEND and DTSTART",
+            ),
+            (
+                feed(EVENT.replace("DTEND:20260901T190000Z", "DURATION:-PT1H")),
+                "negative DURATION",
+            ),
+            (
+                feed(EVENT.replace("LAST-MODIFIED:20260831T220000Z\n", "")),
+                "missing LAST-MODIFIED",
+            ),
+            (
+                feed(EVENT.replace("190000Z", "060000Z")),
+                "CXI 2026-09-01T07:00:00.*DTEND precedes DTSTART",
+            ),
+            (
+                feed(
+                    EVENT.replace("20260901T070000Z", "20270601T080000Z").replace(
+                        "20260901T190000Z", "20270601T060000Z"
+                    )
+                ),
+                "CXI 2027-06-01T08:00:00.*DTEND precedes DTSTART",
+            ),
+        ]:
+            with self.subTest(message=message):
+                self.request.side_effect = [pdf(), feed(EVENT), failure]
+                with self.assertRaisesRegex(
+                    (RuntimeError, ValueError), message
+                ) as error:
+                    refresh(config, self.directory, TODAY)
+                self.assertNotIn("private notes", str(error.exception))
+                self.assertEqual(path.read_bytes(), previous)
+
+    def test_zero_duration_is_not_beamtime(self):
+        instant = EVENT.replace("internal-id", "instant").replace("190000Z", "070000Z")
+        self.request.side_effect = [pdf(), feed(instant, EVENT)]
+        path = refresh(CONFIG, self.directory, TODAY)
+        events = json.loads(path.read_text())["events"]
+        self.assertEqual([e["end"] for e in events], ["2026-09-01T19:00:00+00:00"])
+        previous = path.read_bytes()
+        self.request.side_effect = [pdf(), feed(instant)]
+        with self.assertRaisesRegex(ValidationError, "events"):
+            refresh(CONFIG, self.directory, TODAY)
+        self.assertEqual(path.read_bytes(), previous)
+
+    def test_invalid_recurrence_is_not_silently_reinterpreted(self):
+        for recurrence, field in [
+            ("RRULE:FREQ=DAILY;COUNT=0", "RRULE"),
+            ("RRULE:FREQ=DAILY;INTERVAL=0;COUNT=3", "RRULE"),
+            ("RRULE:FREQ=DAILY;COUNT=3;UNTIL=20260902T070000Z", "RRULE"),
+            ("RRULE:FREQ=DAILY;UNTIL=20260903T070000", "UNTIL"),
+            ("RRULE:FREQ=DAILY;COUNT=3\nEXDATE:20260902T070000", "EXDATE"),
+            ("RDATE:20260903T070000", "RDATE"),
+            ("RECURRENCE-ID:20260902T070000\nSTATUS:CANCELLED", "RECURRENCE-ID"),
+        ]:
+            with self.subTest(recurrence=recurrence):
+                self.request.side_effect = [pdf(), feed(EVENT + "\n" + recurrence)]
+                with self.assertRaisesRegex(ValueError, field):
+                    refresh(CONFIG, self.directory, TODAY)
+                self.assertFalse((self.directory / "run27.json").exists())
+
+    def test_reversed_series_starting_before_window_is_not_swapped(self):
+        series = EVENT.replace("20260901", "20260831").replace("190000Z", "060000Z")
+        self.request.side_effect = [pdf(), feed(series + "\nRRULE:FREQ=DAILY;COUNT=4")]
+        with self.assertRaisesRegex(ValueError, "MFX 2026-08-31T07:00:00.*DTEND"):
+            refresh(CONFIG, self.directory, TODAY)
+
+    def test_reject_invalid_archives_without_echoing_values(self):
+        self.request.side_effect = [pdf(), feed(EVENT)]
+        path = refresh(CONFIG, self.directory, TODAY)
+        schedule = json.loads(path.read_text())
+        event = schedule["events"][0]
+        label = "MFX 2026-09-01T07:00:00.*"
+        with self.assertRaisesRegex(ValidationError, "schema_version"):
+            Schedule.model_validate_json(
+                json.dumps(schedule | {"schema_version": True})
+            )
+        for events, message in [
+            ([event, event], label + "duplicate event id"),
+            ([event | {"id": str(UUID(int=0))}], "UUIDv5"),
+            ([event | {"instrument": "cxi"}], label + "instrument"),
+            ([event | {"proposal_id": None}], label + "cycle_evidence"),
+            ([event | {"quality_flags": ["unknown"]}], "events.0.quality_flags"),
+            ([event | {"end": event["start"]}], label + "end must follow"),
+            ([event | {"start": "2026-09-01T07:00:00"}], "events.0.start"),
+            ([event | {"start": "1600000000"}], "events.0.start"),
+            ([event | {"start": "2026-09-01T07:00:00+00:75"}], "events.0.start"),
+            ([event | {"start": "0001-01-01T00:00:00+01:00"}], "events.0.start"),
+            ([event | {"proposal_id": "private notes"}], "events.0.proposal_id"),
+            ([event | {"summary": "private notes"}], "events.0.summary"),
+        ]:
+            with self.subTest(message=message):
+                raw = json.dumps(schedule | {"events": events})
+                with self.assertRaisesRegex(ValidationError, message) as error:
+                    Schedule.model_validate_json(raw)
+                self.assertNotIn("private notes", str(error.exception))
+
+    def test_closed_cycle_never_fetches(self):
+        with self.assertRaisesRegex(ValueError, "Outside"):
+            refresh(CONFIG, self.directory, date(2027, 6, 1))
+        self.request.assert_not_called()
+
+    def test_extract_only_unambiguous_proposals(self):
+        for title, expected in [
+            ("L-10136 / l10136", "L10136"),
+            ("P092", "P092"),
+            ("LV30", "LV30"),
+            ("MFX 1012510 and 1012511", None),
+            ("mfx101251026", None),
+            ("Commissioning", None),
+        ]:
+            with self.subTest(title=title):
+                self.assertEqual(proposal_id(title), expected)
+
+
+class RepositoryTests(unittest.TestCase):
+    def test_schema_matches_published_model(self):
+        self.assertEqual(
+            json.loads((ROOT / "schemas/schedule.json").read_text()), schedule_schema()
+        )
+
+    def test_repository_config(self):
+        active = ActiveConfig.model_validate_json((LCLS / "active.json").read_bytes())
+        history = HistoryConfig.model_validate_json(
+            (LCLS / "history.json").read_bytes()
+        )
+        self.assertLessEqual(history.end_exclusive, active.start)
+        self.assertNotIn(active.cycle, history.cycles)
+
+    def test_invalid_refresh_settings(self):
+        for change in [
+            {"cycle": "../run27"},
+            {"pdf": "../example.pdf"},
+            {"pairs": "1"},
+            {"start": SETTINGS["end_exclusive"]},
+            {"calendars": {"unknown": "a"}},
+            {"calendars": {"MFX": "a", "CXI": "a"}},
+            {"unexpected": 1},
+        ]:
+            with self.subTest(change=change), self.assertRaises(ValidationError):
+                ActiveConfig.model_validate_json(json.dumps(SETTINGS | change))
+
+    def test_archived_schedules(self):
+        paths = list(LCLS.glob("run*.json"))
+        if not paths:
+            self.skipTest("No accepted cycles yet")
+        for path in paths:
+            with self.subTest(path=path):
+                schedule = Schedule.model_validate_json(path.read_bytes())
+                self.assertEqual(schedule.cycle, path.stem)

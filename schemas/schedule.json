@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "CycleEvidence": {
+      "enum": [
+        "pdf_date",
+        "pdf_proposal",
+        "date_only"
+      ],
+      "title": "CycleEvidence",
+      "type": "string"
+    },
+    "Instrument": {
+      "enum": [
+        "amo",
+        "sxr",
+        "tmo",
+        "rix",
+        "txi",
+        "xpp",
+        "xcs",
+        "mfx",
+        "cxi",
+        "mec"
+      ],
+      "title": "Instrument",
+      "type": "string"
+    },
+    "QualityFlag": {
+      "enum": [
+        "roster_disagreement",
+        "grid_disagreement",
+        "no_instrument_confirmation",
+        "overlap",
+        "multi_day"
+      ],
+      "title": "QualityFlag",
+      "type": "string"
+    },
+    "ScheduleEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "calendar": {
+          "enum": [
+            "TMO-NC",
+            "TMO-SC",
+            "chemRIXS-NC",
+            "chemRIXS-SC",
+            "qRIXS-NC",
+            "qRIXS-SC",
+            "TXI-NC",
+            "TXI-SC",
+            "XPP",
+            "XCS",
+            "MFX",
+            "CXI",
+            "MEC"
+          ],
+          "title": "Calendar",
+          "type": "string"
+        },
+        "instrument": {
+          "$ref": "#/$defs/Instrument"
+        },
+        "proposal_id": {
+          "anyOf": [
+            {
+              "pattern": "^([0-9]{7}|[LXP][0-9]{5}|[LXP][0-9]{3}|L[A-Z][0-9]{2})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Proposal Id"
+        },
+        "start": {
+          "format": "date-time",
+          "title": "Start",
+          "type": "string"
+        },
+        "end": {
+          "format": "date-time",
+          "title": "End",
+          "type": "string"
+        },
+        "last_modified": {
+          "format": "date-time",
+          "title": "Last Modified",
+          "type": "string"
+        },
+        "cycle_evidence": {
+          "$ref": "#/$defs/CycleEvidence"
+        },
+        "quality_flags": {
+          "items": {
+            "$ref": "#/$defs/QualityFlag"
+          },
+          "title": "Quality Flags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "calendar",
+        "instrument",
+        "proposal_id",
+        "start",
+        "end",
+        "last_modified",
+        "cycle_evidence"
+      ],
+      "title": "ScheduleEvent",
+      "type": "object"
+    },
+    "ScheduleSource": {
+      "additionalProperties": false,
+      "properties": {
+        "schedule": {
+          "pattern": "^https://lcls\\.slac\\.stanford\\.edu/sites/default/files/[0-9]{4}-[0-9]{2}/[A-Za-z0-9_-]+\\.pdf$",
+          "title": "Schedule",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schedule"
+      ],
+      "title": "ScheduleSource",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "facility": {
+      "const": "lcls",
+      "title": "Facility",
+      "type": "string"
+    },
+    "cycle": {
+      "pattern": "^run[0-9]+$",
+      "title": "Cycle",
+      "type": "string"
+    },
+    "timezone": {
+      "const": "America/Los_Angeles",
+      "title": "Timezone",
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/$defs/ScheduleSource"
+    },
+    "events": {
+      "items": {
+        "$ref": "#/$defs/ScheduleEvent"
+      },
+      "minItems": 1,
+      "title": "Events",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "facility",
+    "cycle",
+    "timezone",
+    "source",
+    "events"
+  ],
+  "title": "Schedule",
+  "type": "object"
+}

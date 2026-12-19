@@ -1,0 +1,14 @@
+[project]
+name = "facility-schedules"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "icalendar>=7.3,<8",
+    "pydantic>=2.11,<3",
+    "pymupdf>=1.26,<2",
+    "recurring-ical-events>=3.10,<4",
+    "urllib3>=2.6,<3",
+]
+
+[dependency-groups]
+dev = ["ruff>=0.17.6,<0.18"]

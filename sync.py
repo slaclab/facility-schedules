@@ -1,0 +1,343 @@
+import json
+from collections import Counter
+from datetime import UTC, date, datetime, time, timedelta
+from pathlib import Path
+from uuid import NAMESPACE_URL, UUID, uuid5
+
+import recurring_ical_events
+from icalendar import Calendar, Event, vDDDTypes
+
+from models import (
+    LCLS,
+    PACIFIC,
+    ActiveConfig,
+    CalendarEvent,
+    CalendarName,
+    CycleEvidence,
+    QualityFlag,
+    Schedule,
+    ScheduleEvent,
+    ScheduleSource,
+    instrument,
+)
+from sources import PROPOSAL, Grid, download, fetch_grid
+
+SINGLE_FIELDS = {
+    "UID",
+    "SUMMARY",
+    "STATUS",
+    "DTSTART",
+    "DTEND",
+    "DURATION",
+    "LAST-MODIFIED",
+    "RECURRENCE-ID",
+    "RRULE",
+    "DTSTAMP",
+    "CREATED",
+    "SEQUENCE",
+}
+
+
+def proposal_id(summary: str) -> str | None:
+    ids = {match.upper().replace("-", "") for match in PROPOSAL.findall(summary)}
+    return ids.pop() if len(ids) == 1 else None
+
+
+def utc(instant: date, label: str, field: str) -> datetime:
+    if not isinstance(instant, datetime) or instant.tzinfo is None:
+        raise ValueError(f"{label}: {field} requires a UTC offset")
+    return instant.astimezone(UTC)
+
+
+def overlapping_ids(events: list[CalendarEvent]) -> set[UUID]:
+    latest: dict[CalendarName, CalendarEvent] = {}
+    overlaps = set()
+    for event in sorted(events, key=lambda e: e.start):
+        previous = latest.get(event.calendar)
+        if previous and event.start < previous.end:
+            overlaps.update((previous.id, event.id))
+        # Nested events can end earlier.
+        if previous is None or event.end > previous.end:
+            latest[event.calendar] = event
+    return overlaps
+
+
+def build_schedule(cycle: str, grid: Grid, events: list[CalendarEvent]) -> Schedule:
+    proposals = {pid for _, pid in grid.pairs}
+    overlaps = overlapping_ids(events)
+    rows = []
+    for event in events:
+        proposal = event.proposal_id
+        if (event.local_start.date(), proposal) in grid.pairs:
+            evidence = CycleEvidence.PDF_DATE
+        elif proposal in proposals:
+            evidence = CycleEvidence.PDF_PROPOSAL
+        else:
+            evidence = CycleEvidence.DATE_ONLY
+        flags: list[QualityFlag] = []
+        if event.id in overlaps:
+            flags.append(QualityFlag.OVERLAP)
+        if event.end - event.start >= timedelta(days=1):
+            flags.append(QualityFlag.MULTI_DAY)
+        rows.append(
+            ScheduleEvent(
+                **event.model_dump(), cycle_evidence=evidence, quality_flags=flags
+            )
+        )
+    return Schedule(
+        schema_version=1,
+        facility="lcls",
+        cycle=cycle,
+        timezone="America/Los_Angeles",
+        source=ScheduleSource(schedule=grid.url),
+        events=rows,
+    )
+
+
+def validate_recurrence(event: Event, calendar: str) -> None:
+    rule = event.get("RRULE", {})
+    if "RRULE" in event:
+        if len(rule.get("FREQ", [])) != 1 or ("UNTIL" in rule and "COUNT" in rule):
+            raise ValueError(f"{calendar}: invalid RRULE")
+        for key in ("COUNT", "INTERVAL"):
+            if key in rule and (len(rule[key]) != 1 or rule[key][0] <= 0):
+                raise ValueError(f"{calendar}: invalid RRULE {key}")
+    if not isinstance(event["DTSTART"].dt, datetime):
+        return
+    for until in rule.get("UNTIL", []):
+        utc(until, calendar, "UNTIL")
+    for excluded in event.exdates:
+        utc(excluded, calendar, "EXDATE")
+    for start, end in event.rdates:
+        first = utc(start, calendar, "RDATE")
+        if end is not None and utc(end, calendar, "RDATE") < first:
+            raise ValueError(f"{calendar}: reversed RDATE period")
+
+
+def validate_dates(event: Event, calendar: str) -> None:
+    # Expansion may swap or infer endpoints.
+    first = event["DTSTART"].dt
+    if "DTEND" in event and isinstance(first, datetime) != isinstance(
+        event["DTEND"].dt, datetime
+    ):
+        raise ValueError(f"{calendar}: DTEND and DTSTART must have matching types")
+    if "DURATION" in event and event["DURATION"].dt < timedelta(0):
+        raise ValueError(f"{calendar}: negative DURATION")
+    if not isinstance(first, datetime):
+        return
+    first = utc(first, calendar, "DTSTART")
+    label = f"{calendar} {first.isoformat()}"
+    try:
+        last = event.end
+    except (ValueError, TypeError):
+        raise ValueError(f"{label}: invalid DTEND or DURATION") from None
+    if utc(last, label, "DTEND") < first:
+        raise ValueError(f"{label}: DTEND precedes DTSTART")
+
+
+def fetch_calendar(calendar: str, source: str) -> Calendar:
+    data = download(
+        f"https://calendar.google.com/calendar/ical/{source}%40group.calendar.google.com/public/basic.ics",
+        calendar,
+        "text/calendar",
+    )
+    try:
+        feed = Calendar.from_ical(data)
+    except ValueError:
+        # Parser errors can include private notes.
+        raise ValueError(f"{calendar}: malformed iCalendar feed") from None
+    if not isinstance(feed, Calendar):
+        raise TypeError(f"{calendar}: invalid iCalendar component")
+    for part in feed.walk():
+        if not part.errors:
+            continue
+        field = part.errors[0][0]
+        if field not in SINGLE_FIELDS and field not in {"RDATE", "EXDATE"}:
+            field = "unknown property"
+        value = part.get("DTSTART")
+        start = value.dt if isinstance(value, vDDDTypes) else None
+        label = calendar
+        if isinstance(start, datetime) and start.tzinfo is not None:
+            label += f" {start.astimezone(UTC).isoformat()}"
+        raise ValueError(f"{label}: invalid iCalendar component ({field})")
+
+    # Expansion can silently coalesce duplicate exceptions.
+    seen = set()
+    cancelled = set()
+    for event in feed.walk("VEVENT"):
+        duplicates = sorted(
+            field for field in SINGLE_FIELDS if isinstance(event.get(field), list)
+        )
+        if duplicates:
+            raise ValueError(f"{calendar}: duplicate {duplicates[0]}")
+        if not str(event.get("UID", "")).strip():
+            raise ValueError(f"{calendar}: missing event UID")
+        original = event.get("RECURRENCE-ID")
+        recurrence = original.dt if original else None
+        if isinstance(recurrence, datetime):
+            recurrence = utc(recurrence, calendar, "RECURRENCE-ID")
+        identity = (event["UID"], recurrence)
+        if identity in seen:
+            raise ValueError(f"{calendar}: duplicate occurrence")
+        seen.add(identity)
+        if event.get("STATUS", "").strip().upper() == "CANCELLED":
+            if not original:
+                cancelled.add(event["UID"])
+            elif "DTSTART" not in event:
+                # Keep exceptions to suppress generated occurrences.
+                event["DTSTART"] = original
+            continue
+        if "DTSTART" not in event:
+            raise ValueError(f"{calendar}: missing DTSTART")
+        validate_dates(event, calendar)
+        validate_recurrence(event, calendar)
+    if cancelled:
+        feed.subcomponents = [
+            part
+            for part in feed.subcomponents
+            if part.name != "VEVENT" or part["UID"] not in cancelled
+        ]
+    return feed
+
+
+def occurrence_end(
+    item: Event, template: Event, first: datetime, label: str
+) -> datetime:
+    # Explicit periods override the series duration.
+    for start, end in template.rdates:
+        if end is not None and utc(start, label, "RDATE") == first:
+            return utc(end, label, "RDATE")
+    if "DURATION" in template:
+        # Days are nominal; hours are elapsed.
+        duration = template["DURATION"].dt
+        if not duration.days:
+            return first + duration
+        day = item.start + timedelta(days=duration.days)
+        return utc(day, label, "DTSTART") + timedelta(seconds=duration.seconds)
+    if "DTEND" in template:
+        # RFC 5545 3.8.5.3: preserve elapsed time.
+        return first + (
+            utc(template.end, label, "DTEND") - utc(template.start, label, "DTSTART")
+        )
+    return utc(item.end, label, "DTEND")
+
+
+def calendar_events(
+    calendar: CalendarName, source: str, start: datetime, end: datetime
+) -> list[CalendarEvent]:
+    feed = fetch_calendar(calendar, source)
+    try:
+        occurrences = recurring_ical_events.of(
+            feed, keep_recurrence_attributes=True
+        ).between(start, end)
+    except (ValueError, TypeError, KeyError):
+        raise ValueError(f"{calendar}: invalid recurrence or event dates") from None
+
+    # Expansion synthesizes recurrence IDs for singles.
+    series = set()
+    templates = {}
+    for event in feed.walk("VEVENT"):
+        uid = str(event["UID"])
+        if any(key in event for key in ("RRULE", "RDATE", "RECURRENCE-ID")):
+            series.add(uid)
+        recurrence = event.get("RECURRENCE-ID")
+        templates[uid, recurrence.dt if recurrence else None] = event
+
+    events = []
+    for item in occurrences:
+        if item.get("STATUS", "").strip().upper() == "CANCELLED" or not isinstance(
+            item.start, datetime
+        ):
+            continue
+        first = utc(item.start, calendar, "DTSTART")
+        if not start <= first < end:
+            continue
+        label = f"{calendar} {first.isoformat()}"
+        uid = str(item["UID"])
+        recurrence = item["RECURRENCE-ID"].dt if uid in series else None
+        original = (
+            utc(recurrence, label, "RECURRENCE-ID").isoformat()
+            if recurrence is not None
+            else None
+        )
+        # Range overrides carry their own endpoints.
+        template = templates.get((uid, recurrence), item)
+        if "RRULE" in item or "RDATE" in item:
+            template = templates[uid, None]
+        last = occurrence_end(item, template, first, label)
+        if last == first:
+            continue
+        key = json.dumps([f"{source}@group.calendar.google.com", uid, original])
+        if "LAST-MODIFIED" not in item:
+            raise ValueError(f"{label}: missing LAST-MODIFIED")
+        events.append(
+            CalendarEvent(
+                id=uuid5(NAMESPACE_URL, key),
+                calendar=calendar,
+                instrument=instrument(calendar, first),
+                proposal_id=proposal_id(str(item.get("SUMMARY", ""))),
+                start=first,
+                end=last,
+                last_modified=utc(item["LAST-MODIFIED"].dt, label, "LAST-MODIFIED"),
+            )
+        )
+    return events
+
+
+def fetch_events(
+    calendars: dict[CalendarName, str], start: datetime, end: datetime
+) -> list[CalendarEvent]:
+    events = []
+    for calendar, source in calendars.items():
+        events.extend(calendar_events(calendar, source, start, end))
+    return sorted(
+        events,
+        key=lambda e: (
+            e.start,
+            e.calendar,
+            e.end,
+            e.proposal_id or "",
+            e.id,
+        ),
+    )
+
+
+def refresh(config: ActiveConfig, directory: Path, today: date) -> Path:
+    cycle = config.cycle
+    start = datetime.combine(config.start, time.min, PACIFIC)
+    end = datetime.combine(config.end_exclusive, time.min, PACIFIC)
+    if not start.date() <= today < end.date():
+        raise ValueError("Outside the active window; review lcls/active.json")
+
+    grid = fetch_grid(cycle, config)
+    events = fetch_events(config.calendars, start, end)
+    schedule = build_schedule(cycle, grid, events)
+
+    path = directory / f"{cycle}.json"
+    counts = Counter(event.calendar for event in events)
+    if path.exists():
+        previous = Schedule.model_validate_json(path.read_bytes())
+        if previous.cycle != cycle:
+            raise ValueError(f"{path.name}: unexpected snapshot cycle")
+        lost = {event.calendar for event in previous.events} - counts.keys()
+        if lost:
+            raise ValueError(
+                f"Previously populated calendars now empty: {sorted(lost)}"
+            )
+    unmatched = sum(event.proposal_id is None for event in events)
+    print(f"{cycle}: {len(events)} events, {unmatched} without a unique proposal")
+    for calendar in sorted(config.calendars):
+        print(f"{calendar}: {counts[calendar]}")
+    temporary = path.with_suffix(".json.tmp")
+    temporary.write_text(schedule.model_dump_json(indent=2) + "\n")
+    temporary.replace(path)
+    return path
+
+
+def main() -> None:
+    config = ActiveConfig.model_validate_json((LCLS / "active.json").read_bytes())
+    refresh(config, LCLS, datetime.now(PACIFIC).date())
+
+
+if __name__ == "__main__":
+    main()

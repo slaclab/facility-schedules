@@ -1,0 +1,77 @@
+name: LCLS schedules
+
+on:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 16 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+      - run: uv run --locked ruff check .
+      - run: uv run --locked ruff format --check .
+      - run: uv run --locked python -m unittest
+
+  refresh:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    concurrency: lcls-refresh
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+      - name: Select the previous candidate
+        run: |
+          cycle=$(jq -er '.cycle | select(test("^run[0-9]+$"))' lcls/active.json)
+          branch="review/lcls-$cycle"
+          path="lcls/$cycle.json"
+          echo "BRANCH=$branch" >> "$GITHUB_ENV"
+          echo "SCHEDULE=$path" >> "$GITHUB_ENV"
+          ref=HEAD
+          if git show-ref --verify --quiet "refs/remotes/origin/$branch"; then
+            ref="origin/$branch"
+          fi
+          old=$(git ls-tree --format='%(objectname)' "$ref" -- "$path")
+          echo "PREVIOUS=$old" >> "$GITHUB_ENV"
+          if [[ -n "$old" && "$ref" != HEAD ]]; then
+            git show "$ref:$path" > "$path"
+          fi
+      - name: Validate the schedule PDF and calendars
+        run: uv run --locked python sync.py
+      - name: Update the review branch only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          repo="repos/$GITHUB_REPOSITORY"
+          if [[ "$PREVIOUS" == "$(git hash-object "$SCHEDULE")" ]]; then
+            echo "Schedule unchanged"
+            exit 0
+          fi
+          if ! git show-ref --verify --quiet "refs/remotes/origin/$BRANCH"; then
+            gh api --silent "$repo/git/refs" -f ref="refs/heads/$BRANCH" -f sha="$GITHUB_SHA"
+          fi
+          jq -n --rawfile data "$SCHEDULE" --arg branch "$BRANCH" --arg sha "$PREVIOUS" \
+            '{message: "Refresh the LCLS schedule", branch: $branch, content: ($data | @base64)}
+             + (if $sha == "" then {} else {sha: $sha} end)' |
+            gh api --silent --method PUT "$repo/contents/$SCHEDULE" --input -
+          echo "Review [$BRANCH]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$BRANCH)" >> "$GITHUB_STEP_SUMMARY"

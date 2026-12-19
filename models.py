@@ -1,0 +1,244 @@
+import json
+import re
+from datetime import UTC, date, datetime
+from enum import StrEnum
+from pathlib import Path
+from typing import Annotated, Literal, Self
+from uuid import UUID
+from zoneinfo import ZoneInfo
+
+from pydantic import (
+    AfterValidator,
+    AwareDatetime,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    PlainSerializer,
+    PositiveInt,
+    field_validator,
+    model_validator,
+)
+
+ROOT = Path(__file__).resolve().parent
+LCLS = ROOT / "lcls"
+PACIFIC = ZoneInfo("America/Los_Angeles")
+PDF_ROOT = "https://lcls.slac.stanford.edu/sites/default/files/"
+PDF_PATH = r"[0-9]{4}-[0-9]{2}/[A-Za-z0-9_-]+\.pdf"
+Cycle = Annotated[str, Field(pattern=r"^run[0-9]+$")]
+CalendarName = Literal[
+    "TMO-NC",
+    "TMO-SC",
+    "chemRIXS-NC",
+    "chemRIXS-SC",
+    "qRIXS-NC",
+    "qRIXS-SC",
+    "TXI-NC",
+    "TXI-SC",
+    "XPP",
+    "XCS",
+    "MFX",
+    "CXI",
+    "MEC",
+]
+Proposal = Annotated[
+    str, Field(pattern=r"^([0-9]{7}|[LXP][0-9]{5}|[LXP][0-9]{3}|L[A-Z][0-9]{2})$")
+]
+
+
+def check_timestamp(value: object) -> object:
+    if not isinstance(value, str):
+        return value
+    # Pydantic also accepts numeric timestamp strings.
+    if not re.fullmatch(
+        r"[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2}"
+        r"(?:\.[0-9]+)?(?:[Zz]|[+-][0-9]{2}:[0-5][0-9])",
+        value,
+    ):
+        raise ValueError("Expected an RFC 3339 timestamp")
+    return datetime.fromisoformat(value.upper())
+
+
+def normalize_timestamp(value: datetime) -> datetime:
+    try:
+        return value.astimezone(UTC)
+    except OverflowError:
+        raise ValueError("Timestamp outside UTC range") from None
+
+
+Instant = Annotated[
+    AwareDatetime,
+    BeforeValidator(check_timestamp),
+    AfterValidator(normalize_timestamp),
+    PlainSerializer(datetime.isoformat, when_used="json"),
+]
+
+
+class Model(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, hide_input_in_errors=True)
+
+
+class Window(Model):
+    start: date
+    end_exclusive: date
+
+    @model_validator(mode="after")
+    def check_window(self) -> Self:
+        if self.start >= self.end_exclusive:
+            raise ValueError("end_exclusive must follow start")
+        return self
+
+
+class GridSource(Model):
+    pdf: str = Field(pattern=rf"^{PDF_PATH}$")
+    pairs: PositiveInt
+
+
+class ActiveConfig(GridSource, Window):
+    cycle: Cycle
+    calendars: dict[
+        CalendarName, Annotated[str, Field(pattern=r"^[a-zA-Z0-9_-]+$")]
+    ] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def distinct_sources(self) -> Self:
+        if len(set(self.calendars.values())) != len(self.calendars):
+            raise ValueError("Duplicate calendar source")
+        return self
+
+
+class CycleEvidence(StrEnum):
+    PDF_DATE = "pdf_date"
+    PDF_PROPOSAL = "pdf_proposal"
+    DATE_ONLY = "date_only"
+
+
+class QualityFlag(StrEnum):
+    ROSTER_DISAGREEMENT = "roster_disagreement"
+    GRID_DISAGREEMENT = "grid_disagreement"
+    NO_INSTRUMENT_CONFIRMATION = "no_instrument_confirmation"
+    OVERLAP = "overlap"
+    MULTI_DAY = "multi_day"
+
+
+InstrumentFlag = Literal[
+    QualityFlag.ROSTER_DISAGREEMENT,
+    QualityFlag.GRID_DISAGREEMENT,
+    QualityFlag.NO_INSTRUMENT_CONFIRMATION,
+]
+
+
+class HistoryConfig(Window):
+    cycles: dict[Cycle, GridSource] = Field(min_length=1)
+    instrument_flags: dict[
+        UUID, Annotated[list[InstrumentFlag], Field(min_length=1)]
+    ] = Field(default_factory=dict)
+
+
+class Instrument(StrEnum):
+    AMO = "amo"
+    SXR = "sxr"
+    TMO = "tmo"
+    RIX = "rix"
+    TXI = "txi"
+    XPP = "xpp"
+    XCS = "xcs"
+    MFX = "mfx"
+    CXI = "cxi"
+    MEC = "mec"
+
+
+def instrument(calendar: CalendarName, start: datetime) -> Instrument:
+    if start.astimezone(PACIFIC).year <= 2018:
+        if calendar == "TMO-NC":
+            return Instrument.AMO
+        if calendar == "TXI-NC":
+            return Instrument.SXR
+    name = calendar.split("-")[0].lower()
+    return Instrument.RIX if name.endswith("rixs") else Instrument(name)
+
+
+class CalendarEvent(Model):
+    id: UUID
+    calendar: CalendarName
+    instrument: Instrument
+    proposal_id: Proposal | None
+    start: Instant
+    end: Instant
+    last_modified: Instant
+
+    @field_validator("id")
+    @classmethod
+    def check_id(cls, value: UUID) -> UUID:
+        if value.version != 5:
+            raise ValueError("Expected a UUIDv5 event ID")
+        return value
+
+    @property
+    def label(self) -> str:
+        return f"{self.calendar} {self.start.isoformat()}"
+
+    @property
+    def local_start(self) -> datetime:
+        return self.start.astimezone(PACIFIC)
+
+    @model_validator(mode="after")
+    def check_event(self) -> Self:
+        if self.instrument != instrument(self.calendar, self.start):
+            raise ValueError(f"{self.label}: instrument disagrees with calendar")
+        if self.end <= self.start:
+            raise ValueError(f"{self.label}: end must follow start")
+        return self
+
+
+class ScheduleEvent(CalendarEvent):
+    cycle_evidence: CycleEvidence
+    quality_flags: list[QualityFlag] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def check_evidence(self) -> Self:
+        if self.proposal_id is None and self.cycle_evidence != CycleEvidence.DATE_ONLY:
+            raise ValueError(f"{self.label}: cycle_evidence requires proposal_id")
+        return self
+
+
+class ScheduleSource(Model):
+    schedule: str = Field(pattern=rf"^{re.escape(PDF_ROOT)}{PDF_PATH}$")
+
+
+class Schedule(Model):
+    schema_version: Literal[1]
+    facility: Literal["lcls"]
+    cycle: Cycle
+    timezone: Literal["America/Los_Angeles"]
+    source: ScheduleSource
+    events: list[ScheduleEvent] = Field(min_length=1)
+
+    @field_validator("schema_version", mode="before")
+    @classmethod
+    def check_version(cls, value: object) -> object:
+        if type(value) is not int:
+            raise ValueError("Expected an integer schema version")
+        return value
+
+    @model_validator(mode="after")
+    def unique_ids(self) -> Self:
+        ids = set()
+        for event in self.events:
+            if event.id in ids:
+                raise ValueError(f"{event.label}: duplicate event id")
+            ids.add(event.id)
+        return self
+
+
+def schedule_schema() -> dict:
+    return {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        **Schedule.model_json_schema(),
+    }
+
+
+if __name__ == "__main__":
+    (ROOT / "schemas/schedule.json").write_text(
+        json.dumps(schedule_schema(), indent=2) + "\n"
+    )
