@@ -8,6 +8,7 @@ reviewer decides what reaches `main`.
 | File | Contents |
 | --- | --- |
 | `lcls/run<N>.json` | One X-ray cycle's events ([schema](schemas/schedule.json)) |
+| `lcls/rosters/run<N>.json` | The proposal table printed under that cycle's PDF grid ([schema](schemas/roster.json)) |
 | `lcls/xray/cycles.json`, `lcls/mev-ued/cycles.json` | Each schedule's cycles ([schema](schemas/cycles.json)) |
 | `lcls/active.json` | The cycle, window, PDF and calendars the refresh uses |
 | `lcls/history.json` | Pinned PDFs for the Runs 12–26 backfill |
@@ -16,11 +17,13 @@ Skip events with any `quality_flags`. To read one commit, download
 `https://github.com/slaclab/facility-schedules/archive/refs/heads/main.tar.gz`.
 
 Calendar titles may contain names. Keep only proposal numbers; never commit
-titles, contact details or event links.
+titles, contact details or event links. Rosters copy the PDF's public tables,
+names included.
 
 ```sh
 uv run --locked python -m unittest
 uv run --locked python sync.py      # refresh the active snapshot locally
 uv run --locked python backfill.py  # Runs 12–26 candidates into review/
+uv run --locked python rosters.py   # rewrite lcls/rosters/ from the pinned PDFs
 uv run --locked python models.py    # regenerate schemas/
 ```

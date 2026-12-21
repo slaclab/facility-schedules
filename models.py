@@ -42,7 +42,7 @@ CalendarName = Literal[
     "MEC",
 ]
 Proposal = Annotated[
-    str, Field(pattern=r"^([0-9]{7}|[LXP][0-9]{5}|[LXP][0-9]{3}|L[A-Z][0-9]{2})$")
+    str, Field(pattern=r"^([0-9]{7}|[LXP][0-9]{5}|[LXPU][0-9]{3}|L[A-Z][0-9]{2})$")
 ]
 
 
@@ -72,6 +72,16 @@ Instant = Annotated[
     AfterValidator(normalize_timestamp),
     PlainSerializer(datetime.isoformat, when_used="json"),
 ]
+
+
+def check_version(value: object) -> object:
+    # Literal[1] alone accepts JSON true, which equals 1.
+    if type(value) is not int:
+        raise ValueError("Expected an integer schema version")
+    return value
+
+
+SchemaVersion = Annotated[Literal[1], BeforeValidator(check_version)]
 
 
 class Model(BaseModel):
@@ -174,6 +184,14 @@ class Instrument(StrEnum):
     MFX = "mfx"
     CXI = "cxi"
     MEC = "mec"
+    UED = "ued"
+    # Printed once, in the Run 17 roster.
+    SSC = "ssc"
+
+
+class Endstation(StrEnum):
+    CHEMRIXS = "chemrixs"
+    QRIXS = "qrixs"
 
 
 def instrument(calendar: CalendarName, start: datetime) -> Instrument:
@@ -235,19 +253,12 @@ class ScheduleSource(Model):
 
 
 class Schedule(Model):
-    schema_version: Literal[1]
+    schema_version: SchemaVersion
     facility: Literal["lcls"]
     cycle: Cycle
     timezone: Literal["America/Los_Angeles"]
     source: ScheduleSource
     events: list[ScheduleEvent] = Field(min_length=1)
-
-    @field_validator("schema_version", mode="before")
-    @classmethod
-    def check_version(cls, value: object) -> object:
-        if type(value) is not int:
-            raise ValueError("Expected an integer schema version")
-        return value
 
     @model_validator(mode="after")
     def unique_ids(self) -> Self:
@@ -257,6 +268,73 @@ class Schedule(Model):
                 raise ValueError(f"{event.label}: duplicate event id")
             ids.add(event.id)
         return self
+
+
+class Person(Model):
+    name: str = Field(pattern=r"\S")
+    given_name: str | None
+    family_name: str = Field(pattern=r"\S")
+
+
+class Category(StrEnum):
+    GENERAL_USER = "General User"
+    CAMPAIGN = "Campaign"
+    SUPER_CAMPAIGN = "Super-Campaign"
+    IN_HOUSE = "In-House"
+    IH_COMM = "IH-COMM"
+    DATA_COLLECTION_AND_SCREENING = "DC&S"
+    RAPID_ACCESS = "Rapid Access"
+    EARLY_SCIENCE = "Early Science"
+    DIRECTORS_DISCRETION = "Director's Discretion"
+
+
+class BaseRosterEntry(Model):
+    proposal_id: Proposal | None
+    # Printed in place of a proposal number, e.g. COMM.
+    activity: Annotated[str, Field(pattern=r"^\S+$")] | None
+    instrument: Instrument | None
+    endstation: Endstation | None
+    spokesperson: Person | None
+    title: str
+
+    @model_validator(mode="after")
+    def one_identifier(self) -> Self:
+        if (self.proposal_id is None) == (self.activity is None):
+            raise ValueError("Expected a proposal_id or an activity")
+        if self.endstation is not None and self.instrument != Instrument.RIX:
+            raise ValueError("Endstations belong to RIX")
+        return self
+
+
+# Siblings, not subclasses, so one list never passes as another.
+class RosterEntry(BaseRosterEntry):
+    pass
+
+
+class ContactRosterEntry(BaseRosterEntry):
+    point_of_contact: Person | None
+
+
+class CategorizedRosterEntry(BaseRosterEntry):
+    point_of_contact: Person | None
+    category: Category | None
+
+
+AnyRosterEntry = RosterEntry | ContactRosterEntry | CategorizedRosterEntry
+
+
+class Roster(Model):
+    schema_version: SchemaVersion
+    facility: Literal["lcls"]
+    cycle: Cycle
+    source: ScheduleSource
+    columns: list[str] = Field(min_length=4)
+    # One table version per roster; extra="forbid" tells them apart.
+    entries: (
+        Annotated[list[RosterEntry], Field(min_length=1)]
+        | Annotated[list[ContactRosterEntry], Field(min_length=1)]
+        | Annotated[list[CategorizedRosterEntry], Field(min_length=1)]
+    )
 
 
 def schedule_schema(model: type[Model] = Schedule) -> dict:
@@ -270,6 +348,7 @@ if __name__ == "__main__":
     for filename, model in (
         ("schedule.json", Schedule),
         ("cycles.json", ScheduleCycles),
+        ("roster.json", Roster),
     ):
         (ROOT / "schemas" / filename).write_text(
             json.dumps(schedule_schema(model), indent=2) + "\n"
