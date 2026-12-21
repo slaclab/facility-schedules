@@ -79,13 +79,12 @@ class Cell(NamedTuple):
     shift: Shift
 
 
-def cell_bounds(cell: Cell) -> tuple[datetime, datetime]:
-    day_start = datetime.combine(cell.day, DAY_START, PACIFIC)
-    night_start = datetime.combine(cell.day, NIGHT_START, PACIFIC)
-    if cell.shift == Shift.DAY:
-        return day_start, night_start
-    next_day = cell.day + timedelta(days=1)
-    return night_start, datetime.combine(next_day, DAY_START, PACIFIC)
+def cell_bounds(cell: Cell, day_start: time = DAY_START) -> tuple[datetime, datetime]:
+    start = datetime.combine(cell.day, day_start, PACIFIC)
+    if cell.shift == Shift.NIGHT:
+        start += timedelta(hours=12)
+    # Same-zone arithmetic keeps wall-clock times across DST.
+    return start, start + timedelta(hours=12)
 
 
 def event_cells(event: CalendarEvent) -> list[Cell]:
@@ -172,8 +171,14 @@ def build_schedule(cycle: str, grid: Grid, events: list[CalendarEvent]) -> Sched
     )
 
 
-def cycle_period(schedule: Schedule, proposals: set[str]) -> CyclePeriod:
-    # Shifts that both the grid and a calendar place.
+def shift_clock(events: list[ScheduleEvent], near: datetime) -> time:
+    # Shifts began at 09:00 until 2022, then 06:00.
+    starts = [e.local_start for e in events if abs(e.start - near) < timedelta(days=30)]
+    clocks = Counter(time(start.hour % 12, start.minute) for start in starts)
+    return clocks.most_common(1)[0][0]
+
+
+def cycle_period(schedule: Schedule, grid: Grid, proposals: set[str]) -> CyclePeriod:
     agreed = [
         event
         for event in schedule.events
@@ -182,10 +187,22 @@ def cycle_period(schedule: Schedule, proposals: set[str]) -> CyclePeriod:
     ]
     if not agreed:
         return CyclePeriod(name=schedule.cycle)
+    cells = grid_cells(grid)
+    # Events can spill into another proposal's shift.
+    drawn = [
+        cell
+        for event in agreed
+        for cell in event_cells(event)
+        if any(slot.proposal_id == event.proposal_id for slot in cells.get(cell, []))
+    ]
+    first = min(drawn, key=lambda cell: cell_bounds(cell)[0])
+    last = max(drawn, key=lambda cell: cell_bounds(cell)[0])
+    opening = shift_clock(agreed, min(event.start for event in agreed))
+    closing = shift_clock(agreed, max(event.end for event in agreed))
     return CyclePeriod(
         name=schedule.cycle,
-        start_time=min(event.start for event in agreed),
-        end_time=max(event.end for event in agreed),
+        start_time=cell_bounds(first, opening)[0],
+        end_time=cell_bounds(last, closing)[1],
     )
 
 
@@ -195,12 +212,15 @@ def xray_cycles(directory: Path) -> ScheduleCycles:
     periods = []
     for cycle in cycles.cycles:
         schedule = directory / f"{cycle.name}.json"
+        grid = directory / "grids" / f"{cycle.name}.json"
         roster = directory / "rosters" / f"{cycle.name}.json"
-        if schedule.exists() and roster.exists():
+        if schedule.exists() and grid.exists() and roster.exists():
             entries = Roster.model_validate_json(roster.read_bytes()).entries
             proposals = {entry.proposal_id for entry in entries if entry.proposal_id}
             cycle = cycle_period(
-                Schedule.model_validate_json(schedule.read_bytes()), proposals
+                Schedule.model_validate_json(schedule.read_bytes()),
+                Grid.model_validate_json(grid.read_bytes()),
+                proposals,
             )
         periods.append(cycle)
     return ScheduleCycles(name=cycles.name, cycles=periods)
