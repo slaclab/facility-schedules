@@ -401,9 +401,7 @@
       "end": "2025-04-07T15:00:00+00:00",
       "last_modified": "2025-04-03T15:43:43+00:00",
       "cycle_evidence": "date_only",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "4798388d-2c1e-5e6f-9bd5-93d8ae10d42c",
@@ -414,9 +412,7 @@
       "end": "2025-04-08T01:00:00+00:00",
       "last_modified": "2025-03-21T01:03:55+00:00",
       "cycle_evidence": "pdf_proposal",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "f0906594-bcf8-529a-bdea-13d774d08aad",

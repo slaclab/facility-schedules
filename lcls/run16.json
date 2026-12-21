@@ -384,9 +384,7 @@
       "end": "2017-12-09T17:00:00+00:00",
       "last_modified": "2017-09-19T18:11:05+00:00",
       "cycle_evidence": "date_only",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "53c154f3-cf18-54e1-ab3d-c2df83f996f7",
@@ -397,9 +395,7 @@
       "end": "2017-12-09T17:00:00+00:00",
       "last_modified": "2017-09-19T18:07:46+00:00",
       "cycle_evidence": "pdf_proposal",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "49f59b52-fd45-5cda-87c7-b1f66f1119c2",
@@ -432,9 +428,7 @@
       "end": "2017-12-10T17:00:00+00:00",
       "last_modified": "2017-09-19T18:11:05+00:00",
       "cycle_evidence": "date_only",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "c91f0f35-94c4-5a80-b87d-b15f85db9c76",
@@ -445,9 +439,7 @@
       "end": "2017-12-10T17:00:00+00:00",
       "last_modified": "2017-11-27T19:16:05+00:00",
       "cycle_evidence": "pdf_date",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "082b202a-ee4b-5663-a27b-643d2612e548",
@@ -480,9 +472,7 @@
       "end": "2017-12-11T17:00:00+00:00",
       "last_modified": "2017-09-19T18:11:05+00:00",
       "cycle_evidence": "date_only",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "52f3e49b-65e4-50f3-8f90-0d2f7ba1c73d",
@@ -493,9 +483,7 @@
       "end": "2017-12-11T17:00:00+00:00",
       "last_modified": "2017-11-27T19:16:05+00:00",
       "cycle_evidence": "pdf_proposal",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "575c2611-81fa-5e77-8184-99f0e41c34b0",
@@ -517,9 +505,7 @@
       "end": "2017-12-12T17:00:00+00:00",
       "last_modified": "2017-09-19T18:11:05+00:00",
       "cycle_evidence": "date_only",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "e46459d0-7828-51a8-9be3-715a58d23ec2",
@@ -530,9 +516,7 @@
       "end": "2017-12-12T17:00:00+00:00",
       "last_modified": "2017-11-27T19:16:05+00:00",
       "cycle_evidence": "pdf_proposal",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "131eb68f-4e0c-5f39-9895-5548affc4cca",
@@ -631,9 +615,7 @@
       "end": "2017-12-15T17:00:00+00:00",
       "last_modified": "2017-09-19T18:15:01+00:00",
       "cycle_evidence": "date_only",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "a4902753-3dc6-5f68-b904-ee7962c3ae96",
@@ -644,9 +626,7 @@
       "end": "2017-12-15T17:00:00+00:00",
       "last_modified": "2017-09-19T18:14:38+00:00",
       "cycle_evidence": "pdf_date",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "8b7e4b18-c1fa-5793-89b1-674037bc2103",
@@ -679,9 +659,7 @@
       "end": "2017-12-16T17:00:00+00:00",
       "last_modified": "2017-09-19T18:15:01+00:00",
       "cycle_evidence": "date_only",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "f0d8e097-c7db-59c3-8493-a9c62b7ac9f1",
@@ -692,9 +670,7 @@
       "end": "2017-12-16T17:00:00+00:00",
       "last_modified": "2017-09-19T18:14:38+00:00",
       "cycle_evidence": "pdf_proposal",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "4ecd65ca-260b-5887-b465-eb15bded8ea9",
@@ -727,9 +703,7 @@
       "end": "2017-12-17T18:00:00+00:00",
       "last_modified": "2017-12-17T17:16:59+00:00",
       "cycle_evidence": "date_only",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "61d1aacb-12e4-5ba4-aef9-e50bc794b2f5",
@@ -740,9 +714,7 @@
       "end": "2017-12-17T18:00:00+00:00",
       "last_modified": "2017-12-17T17:17:05+00:00",
       "cycle_evidence": "pdf_proposal",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "6f53cadb-39b4-55cf-95f9-6c63e67862e8",
@@ -775,9 +747,7 @@
       "end": "2017-12-18T17:00:00+00:00",
       "last_modified": "2017-12-17T17:17:58+00:00",
       "cycle_evidence": "date_only",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "40c89372-d40e-5fde-8ba3-58903efe1381",
@@ -788,9 +758,7 @@
       "end": "2017-12-18T17:00:00+00:00",
       "last_modified": "2017-12-17T17:17:43+00:00",
       "cycle_evidence": "pdf_proposal",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "2b35a31b-b63a-5f8f-a032-bd1414944623",
