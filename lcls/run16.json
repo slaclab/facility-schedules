@@ -171,7 +171,7 @@
       "last_modified": "2017-10-26T20:33:14+00:00",
       "cycle_evidence": "pdf_date",
       "quality_flags": [
-        "overlap"
+        "intersects"
       ]
     },
     {
@@ -184,7 +184,7 @@
       "last_modified": "2017-10-26T20:33:27+00:00",
       "cycle_evidence": "pdf_proposal",
       "quality_flags": [
-        "overlap"
+        "intersects"
       ]
     },
     {
@@ -208,7 +208,7 @@
       "last_modified": "2017-09-19T18:04:11+00:00",
       "cycle_evidence": "pdf_proposal",
       "quality_flags": [
-        "overlap"
+        "intersects"
       ]
     },
     {
@@ -221,7 +221,7 @@
       "last_modified": "2017-09-19T18:05:03+00:00",
       "cycle_evidence": "pdf_proposal",
       "quality_flags": [
-        "overlap"
+        "intersects"
       ]
     },
     {
@@ -278,7 +278,7 @@
       "last_modified": "2017-09-19T18:07:46+00:00",
       "cycle_evidence": "pdf_date",
       "quality_flags": [
-        "overlap"
+        "intersects"
       ]
     },
     {
@@ -291,7 +291,7 @@
       "last_modified": "2017-09-19T18:08:23+00:00",
       "cycle_evidence": "pdf_date",
       "quality_flags": [
-        "overlap"
+        "intersects"
       ]
     },
     {
@@ -326,7 +326,7 @@
       "last_modified": "2017-09-19T20:55:51+00:00",
       "cycle_evidence": "pdf_proposal",
       "quality_flags": [
-        "overlap"
+        "intersects"
       ]
     },
     {
@@ -339,7 +339,7 @@
       "last_modified": "2017-09-19T20:55:52+00:00",
       "cycle_evidence": "pdf_proposal",
       "quality_flags": [
-        "overlap"
+        "intersects"
       ]
     },
     {

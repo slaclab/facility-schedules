@@ -49,9 +49,9 @@ def utc(instant: date, label: str, field: str) -> datetime:
     return instant.astimezone(UTC)
 
 
-def overlapping_ids(events: list[CalendarEvent]) -> set[UUID]:
+def intersecting_ids(events: list[CalendarEvent]) -> set[UUID]:
     running: dict[CalendarName, list[CalendarEvent]] = defaultdict(list)
-    overlaps = set()
+    intersecting = set()
     for event in sorted(events, key=lambda e: e.start):
         current = [e for e in running[event.calendar] if event.start < e.end]
         # Only rival proposals leave the slot ambiguous.
@@ -59,14 +59,14 @@ def overlapping_ids(events: list[CalendarEvent]) -> set[UUID]:
             if None not in (event.proposal_id, other.proposal_id) and (
                 event.proposal_id != other.proposal_id
             ):
-                overlaps.update((other.id, event.id))
+                intersecting.update((other.id, event.id))
         running[event.calendar] = [*current, event]
-    return overlaps
+    return intersecting
 
 
 def build_schedule(cycle: str, grid: Grid, events: list[CalendarEvent]) -> Schedule:
     proposals = {pid for _, pid in grid.pairs}
-    overlaps = overlapping_ids(events)
+    intersecting = intersecting_ids(events)
     rows = []
     for event in events:
         proposal = event.proposal_id
@@ -77,8 +77,8 @@ def build_schedule(cycle: str, grid: Grid, events: list[CalendarEvent]) -> Sched
         else:
             evidence = CycleEvidence.DATE_ONLY
         flags: list[QualityFlag] = []
-        if event.id in overlaps:
-            flags.append(QualityFlag.OVERLAP)
+        if event.id in intersecting:
+            flags.append(QualityFlag.INTERSECTS)
         if event.end - event.start >= timedelta(days=1):
             flags.append(QualityFlag.MULTI_DAY)
         rows.append(

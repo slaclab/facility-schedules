@@ -144,7 +144,8 @@ class QualityFlag(StrEnum):
     ROSTER_DISAGREEMENT = "roster_disagreement"
     GRID_DISAGREEMENT = "grid_disagreement"
     NO_INSTRUMENT_CONFIRMATION = "no_instrument_confirmation"
-    OVERLAP = "overlap"
+    # Shares time with another proposal's event in one calendar.
+    INTERSECTS = "intersects"
     MULTI_DAY = "multi_day"
 
 
