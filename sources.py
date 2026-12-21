@@ -139,9 +139,11 @@ def parse_schedules(page: str) -> Listing:
         path = unquote(urljoin(SCHEDULES, link.href)).removeprefix(PDF_ROOT)
         if match := SCHEDULE_PDF.fullmatch(path):
             pdfs[int(match[1])].add(path)
-        feed = CALENDAR_FEED.fullmatch(link.href)
-        if feed and link.heading == EXPERIMENT_CALENDARS:
+        if link.heading == EXPERIMENT_CALENDARS:
             name = link.text.replace(" ", "-")
+            feed = CALENDAR_FEED.fullmatch(link.href)
+            if not feed:
+                raise ValueError(f"Unreadable {name} calendar link")
             if calendars.setdefault(name, feed[1]) != feed[1]:
                 raise ValueError(f"Several {name} calendars")
     if not pdfs:
