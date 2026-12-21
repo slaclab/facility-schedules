@@ -842,7 +842,7 @@
       "last_modified": "2020-09-09T23:04:40+00:00",
       "cycle_evidence": "pdf_proposal",
       "quality_flags": [
-        "overlap"
+        "intersects"
       ]
     },
     {
@@ -855,7 +855,7 @@
       "last_modified": "2020-09-09T23:07:10+00:00",
       "cycle_evidence": "pdf_proposal",
       "quality_flags": [
-        "overlap"
+        "intersects"
       ]
     },
     {

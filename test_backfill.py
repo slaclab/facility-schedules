@@ -85,8 +85,8 @@ class BackfillTests(unittest.TestCase):
                 "cycles": {"run26": source},
             }
             for change, message in [
-                ({"end_exclusive": "2026-10-02"}, "overlaps"),
-                ({"cycles": {"run27": source}}, "overlaps"),
+                ({"end_exclusive": "2026-10-02"}, "intersects"),
+                ({"cycles": {"run27": source}}, "intersects"),
                 ({"cycles": {"../run26": source}}, "cycles"),
             ]:
                 history.write_text(json.dumps(settings | change))
@@ -111,7 +111,7 @@ class BackfillTests(unittest.TestCase):
             (root / "review").rename(root / "previous")
             event_id = json.loads(raw)["events"][0]["id"]
             history.write_text(
-                json.dumps(settings | {"instrument_flags": {event_id: ["overlap"]}})
+                json.dumps(settings | {"instrument_flags": {event_id: ["intersects"]}})
             )
             with self.assertRaisesRegex(ValueError, "instrument_flags"):
                 main(root)

@@ -135,7 +135,7 @@ def main(root: Path = ROOT) -> None:
     start = datetime.combine(history.start, time.min, PACIFIC)
     end = datetime.combine(history.end_exclusive, time.min, PACIFIC)
     if history.end_exclusive > active.start or active.cycle in history.cycles:
-        raise ValueError("History overlaps the active cycle")
+        raise ValueError("History intersects the active cycle")
     grids = {
         cycle: fetch_grid(cycle, source) for cycle, source in history.cycles.items()
     }

@@ -31,7 +31,7 @@
         "roster_disagreement",
         "grid_disagreement",
         "no_instrument_confirmation",
-        "overlap",
+        "intersects",
         "multi_day"
       ],
       "title": "QualityFlag",

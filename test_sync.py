@@ -112,7 +112,7 @@ class SnapshotTests(unittest.TestCase):
             },
         )
 
-    def test_overlap_flags_only_rival_proposals_in_one_calendar(self):
+    def test_intersects_flags_only_rival_proposals_in_one_calendar(self):
         def event(uid: str, start: str, end: str, summary: str) -> str:
             return EVENT.replace("internal-id", uid).replace(
                 "DTSTART:20260901T070000Z\nDTEND:20260901T190000Z\n"
@@ -138,10 +138,10 @@ class SnapshotTests(unittest.TestCase):
             [(e["calendar"], e["proposal_id"], e["quality_flags"]) for e in events],
             [
                 ("CXI", "1012511", []),
-                ("MFX", "1012510", ["overlap"]),
+                ("MFX", "1012510", ["intersects"]),
                 ("MFX", None, ["multi_day"]),
                 ("MFX", "1012510", []),
-                ("MFX", "1012511", ["overlap"]),
+                ("MFX", "1012511", ["intersects"]),
                 ("MFX", "1012511", []),
             ],
         )
