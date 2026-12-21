@@ -53,14 +53,18 @@ def partition(
     assigned = defaultdict(list)
     unassigned = []
     for event in events:
-        day = event.local_start.date()
+        # Past midnight, a night shift keeps its first day.
+        days = {event.local_start.date(), *(cell.day for cell in event_cells(event))}
         proposal = event.proposal_id
         candidates = windows if proposal is None else proposals.get(proposal, [])
         # A single label can span several shifts.
         eligible = [
             cycle
             for cycle, first, last in candidates
-            if first <= day <= last and day.replace(day=1) in grids[cycle].months
+            if any(
+                first <= day <= last and day.replace(day=1) in grids[cycle].months
+                for day in days
+            )
         ]
         if slots[event_key(event)] > 1:
             reason = "duplicate_event"

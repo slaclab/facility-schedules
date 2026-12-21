@@ -186,6 +186,24 @@ class BackfillTests(unittest.TestCase):
             ["no_feed_proposal", "no_event_in_slot"],
         )
 
+    def test_events_after_midnight_belong_to_their_night_shift(self):
+        nights = [
+            slot("1015923", date(2026, 7, 19), Shift.NIGHT),
+            slot("1015923", date(2026, 7, 31), Shift.NIGHT),
+        ]
+        grids = {"run26": grid("run26", [date(2026, 7, 1)], *nights)}
+        events = [
+            # 00:30 Pacific, inside the July 19 night.
+            event("1015923", "2026-07-20T07:30:00+00:00"),
+            # Inside the July 31 night; August unprinted.
+            event("1015923", "2026-08-01T08:00:00+00:00"),
+        ]
+        schedules, report = compare(grids, events)
+        self.assertEqual(report["unassigned"], [])
+        self.assertEqual(
+            [row.id for row in schedules["run26"].events], [e.id for e in events]
+        )
+
     def test_ued_bars_neither_widen_cycles_nor_need_a_feed(self):
         months = [date(2026, 3, 1)]
         # No calendar covers MeV-UED, and its bars start early.
@@ -260,7 +278,7 @@ class BackfillTests(unittest.TestCase):
         }
         missing_month = event(None, "2026-02-15T12:00:00+00:00")
         overlap = event(None, "2026-03-02T07:59:00+00:00")
-        unique = event(None, "2026-03-02T08:00:00+00:00")
+        unique = event(None, "2026-03-02T15:30:00+00:00")
         january_event = event("1012510", "2026-01-01T12:00:00+00:00")
         schedules, report = compare(
             grids, [january_event, missing_month, overlap, unique]
