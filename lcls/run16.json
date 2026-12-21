@@ -136,7 +136,7 @@
       "start": "2017-12-02T17:00:00+00:00",
       "end": "2017-12-03T05:00:00+00:00",
       "last_modified": "2017-09-19T18:01:21+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -147,7 +147,7 @@
       "start": "2017-12-03T05:00:00+00:00",
       "end": "2017-12-03T17:00:00+00:00",
       "last_modified": "2017-09-19T18:03:09+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -158,7 +158,7 @@
       "start": "2017-12-03T17:00:00+00:00",
       "end": "2017-12-04T05:00:00+00:00",
       "last_modified": "2017-09-19T18:01:21+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -182,7 +182,7 @@
       "start": "2017-12-04T05:00:00+00:00",
       "end": "2017-12-04T17:00:00+00:00",
       "last_modified": "2017-10-26T20:33:27+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": [
         "intersects"
       ]
@@ -195,7 +195,7 @@
       "start": "2017-12-04T17:00:00+00:00",
       "end": "2017-12-05T05:00:00+00:00",
       "last_modified": "2017-09-19T18:01:21+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -206,7 +206,7 @@
       "start": "2017-12-05T05:00:00+00:00",
       "end": "2017-12-05T17:00:00+00:00",
       "last_modified": "2017-09-19T18:04:11+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": [
         "intersects"
       ]
@@ -219,7 +219,7 @@
       "start": "2017-12-05T05:00:00+00:00",
       "end": "2017-12-05T17:00:00+00:00",
       "last_modified": "2017-09-19T18:05:03+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": [
         "intersects"
       ]
@@ -324,7 +324,7 @@
       "start": "2017-12-08T03:00:00+00:00",
       "end": "2017-12-08T15:00:00+00:00",
       "last_modified": "2017-09-19T20:55:51+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": [
         "intersects"
       ]
@@ -337,7 +337,7 @@
       "start": "2017-12-08T03:00:00+00:00",
       "end": "2017-12-08T15:00:00+00:00",
       "last_modified": "2017-09-19T20:55:52+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": [
         "intersects"
       ]
@@ -350,7 +350,7 @@
       "start": "2017-12-08T03:00:00+00:00",
       "end": "2017-12-08T15:00:00+00:00",
       "last_modified": "2017-09-19T20:55:54+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -394,7 +394,7 @@
       "start": "2017-12-09T05:00:00+00:00",
       "end": "2017-12-09T17:00:00+00:00",
       "last_modified": "2017-09-19T18:07:46+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -405,7 +405,7 @@
       "start": "2017-12-09T05:00:00+00:00",
       "end": "2017-12-09T17:00:00+00:00",
       "last_modified": "2017-09-19T18:06:44+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -416,7 +416,7 @@
       "start": "2017-12-09T17:00:00+00:00",
       "end": "2017-12-10T05:00:00+00:00",
       "last_modified": "2026-08-05T12:36:03+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -449,7 +449,7 @@
       "start": "2017-12-10T05:00:00+00:00",
       "end": "2017-12-10T17:00:00+00:00",
       "last_modified": "2017-09-19T18:06:44+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -460,7 +460,7 @@
       "start": "2017-12-10T17:00:00+00:00",
       "end": "2017-12-11T05:00:00+00:00",
       "last_modified": "2026-08-05T12:36:03+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -482,7 +482,7 @@
       "start": "2017-12-11T05:00:00+00:00",
       "end": "2017-12-11T17:00:00+00:00",
       "last_modified": "2017-11-27T19:16:05+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -493,7 +493,7 @@
       "start": "2017-12-11T05:00:00+00:00",
       "end": "2017-12-11T17:00:00+00:00",
       "last_modified": "2017-09-19T18:06:44+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -515,7 +515,7 @@
       "start": "2017-12-12T05:00:00+00:00",
       "end": "2017-12-12T17:00:00+00:00",
       "last_modified": "2017-11-27T19:16:05+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -581,7 +581,7 @@
       "start": "2017-12-14T13:00:00+00:00",
       "end": "2017-12-14T15:00:00+00:00",
       "last_modified": "2017-12-14T00:40:50+00:00",
-      "cycle_evidence": "pdf_date",
+      "cycle_evidence": "pdf_proposal",
       "quality_flags": []
     },
     {
@@ -647,7 +647,7 @@
       "start": "2017-12-15T17:00:00+00:00",
       "end": "2017-12-16T05:00:00+00:00",
       "last_modified": "2017-09-19T18:13:05+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -669,7 +669,7 @@
       "start": "2017-12-16T05:00:00+00:00",
       "end": "2017-12-16T17:00:00+00:00",
       "last_modified": "2017-09-19T18:14:38+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -680,7 +680,7 @@
       "start": "2017-12-16T05:00:00+00:00",
       "end": "2017-12-16T17:00:00+00:00",
       "last_modified": "2017-09-19T18:13:53+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -691,7 +691,7 @@
       "start": "2017-12-16T17:00:00+00:00",
       "end": "2017-12-17T05:00:00+00:00",
       "last_modified": "2017-09-19T18:13:05+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -713,7 +713,7 @@
       "start": "2017-12-17T05:00:00+00:00",
       "end": "2017-12-17T18:00:00+00:00",
       "last_modified": "2017-12-17T17:17:05+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -724,7 +724,7 @@
       "start": "2017-12-17T05:00:00+00:00",
       "end": "2017-12-17T18:00:00+00:00",
       "last_modified": "2017-12-17T17:16:40+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -735,7 +735,7 @@
       "start": "2017-12-17T18:00:00+00:00",
       "end": "2017-12-18T06:00:00+00:00",
       "last_modified": "2017-12-17T17:17:23+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -757,7 +757,7 @@
       "start": "2017-12-18T06:00:00+00:00",
       "end": "2017-12-18T17:00:00+00:00",
       "last_modified": "2017-12-17T17:17:43+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -768,7 +768,7 @@
       "start": "2017-12-18T06:00:00+00:00",
       "end": "2017-12-18T17:00:00+00:00",
       "last_modified": "2017-12-17T17:18:15+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -779,7 +779,7 @@
       "start": "2017-12-18T17:00:00+00:00",
       "end": "2017-12-19T05:00:00+00:00",
       "last_modified": "2017-09-19T18:13:05+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -823,7 +823,7 @@
       "start": "2017-12-20T05:00:00+00:00",
       "end": "2017-12-20T17:00:00+00:00",
       "last_modified": "2017-09-19T18:16:21+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -834,7 +834,7 @@
       "start": "2017-12-20T17:00:00+00:00",
       "end": "2017-12-21T05:00:00+00:00",
       "last_modified": "2017-09-19T18:17:03+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -845,7 +845,7 @@
       "start": "2017-12-21T05:00:00+00:00",
       "end": "2017-12-21T17:00:00+00:00",
       "last_modified": "2017-09-19T18:16:21+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -856,7 +856,7 @@
       "start": "2017-12-21T17:00:00+00:00",
       "end": "2017-12-22T05:00:00+00:00",
       "last_modified": "2017-09-19T18:17:03+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -867,7 +867,7 @@
       "start": "2017-12-22T05:00:00+00:00",
       "end": "2017-12-22T17:00:00+00:00",
       "last_modified": "2017-09-19T18:16:21+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -878,7 +878,7 @@
       "start": "2017-12-22T17:00:00+00:00",
       "end": "2017-12-23T07:00:00+00:00",
       "last_modified": "2017-10-26T21:44:19+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -937,7 +937,7 @@
       "start": "2018-01-11T13:00:00+00:00",
       "end": "2018-01-11T15:00:00+00:00",
       "last_modified": "2017-10-26T21:42:05+00:00",
-      "cycle_evidence": "pdf_date",
+      "cycle_evidence": "pdf_proposal",
       "quality_flags": [
         "roster_disagreement"
       ]
@@ -985,7 +985,7 @@
       "start": "2018-01-12T17:00:00+00:00",
       "end": "2018-01-13T05:00:00+00:00",
       "last_modified": "2018-01-11T00:24:17+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": [
         "roster_disagreement"
       ]
@@ -998,7 +998,7 @@
       "start": "2018-01-13T05:00:00+00:00",
       "end": "2018-01-13T17:00:00+00:00",
       "last_modified": "2018-01-11T00:50:45+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -1009,7 +1009,7 @@
       "start": "2018-01-13T17:00:00+00:00",
       "end": "2018-01-14T05:00:00+00:00",
       "last_modified": "2017-09-19T18:20:26+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": [
         "roster_disagreement"
       ]
@@ -1022,7 +1022,7 @@
       "start": "2018-01-14T05:00:00+00:00",
       "end": "2018-01-14T17:00:00+00:00",
       "last_modified": "2018-01-11T00:52:36+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -1033,7 +1033,7 @@
       "start": "2018-01-14T17:00:00+00:00",
       "end": "2018-01-15T05:00:00+00:00",
       "last_modified": "2017-09-19T18:20:26+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": [
         "roster_disagreement"
       ]
@@ -1057,7 +1057,7 @@
       "start": "2018-01-15T17:00:00+00:00",
       "end": "2018-01-16T05:00:00+00:00",
       "last_modified": "2017-09-19T18:20:26+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": [
         "roster_disagreement"
       ]
@@ -1070,7 +1070,7 @@
       "start": "2018-01-16T05:00:00+00:00",
       "end": "2018-01-16T17:00:00+00:00",
       "last_modified": "2017-09-19T18:21:37+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -1092,7 +1092,7 @@
       "start": "2018-01-18T12:00:00+00:00",
       "end": "2018-01-18T14:00:00+00:00",
       "last_modified": "2018-01-18T00:35:33+00:00",
-      "cycle_evidence": "pdf_date",
+      "cycle_evidence": "pdf_proposal",
       "quality_flags": []
     },
     {
@@ -1114,7 +1114,7 @@
       "start": "2018-01-19T02:00:00+00:00",
       "end": "2018-01-19T04:00:00+00:00",
       "last_modified": "2018-01-18T00:34:45+00:00",
-      "cycle_evidence": "pdf_date",
+      "cycle_evidence": "pdf_proposal",
       "quality_flags": []
     },
     {
@@ -1162,7 +1162,7 @@
       "start": "2018-01-20T05:00:00+00:00",
       "end": "2018-01-20T17:00:00+00:00",
       "last_modified": "2017-09-19T18:23:21+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -1197,7 +1197,7 @@
       "start": "2018-01-21T17:00:00+00:00",
       "end": "2018-01-22T05:00:00+00:00",
       "last_modified": "2017-09-19T18:24:26+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -1208,7 +1208,7 @@
       "start": "2018-01-22T05:00:00+00:00",
       "end": "2018-01-22T17:00:00+00:00",
       "last_modified": "2017-09-19T18:25:03+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": [
         "roster_disagreement"
       ]
@@ -1221,7 +1221,7 @@
       "start": "2018-01-22T17:00:00+00:00",
       "end": "2018-01-23T05:00:00+00:00",
       "last_modified": "2018-01-18T00:37:12+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -1232,7 +1232,7 @@
       "start": "2018-01-23T05:00:00+00:00",
       "end": "2018-01-23T19:00:00+00:00",
       "last_modified": "2018-01-11T16:51:14+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": [
         "roster_disagreement"
       ]
@@ -1322,7 +1322,7 @@
       "start": "2018-01-26T17:00:00+00:00",
       "end": "2018-01-27T05:00:00+00:00",
       "last_modified": "2017-09-19T18:31:53+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -1333,7 +1333,7 @@
       "start": "2018-01-27T05:00:00+00:00",
       "end": "2018-01-27T17:00:00+00:00",
       "last_modified": "2017-09-19T18:32:31+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -1344,7 +1344,7 @@
       "start": "2018-01-27T17:00:00+00:00",
       "end": "2018-01-28T05:00:00+00:00",
       "last_modified": "2017-09-19T18:31:53+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -1355,7 +1355,7 @@
       "start": "2018-01-28T05:00:00+00:00",
       "end": "2018-01-28T17:00:00+00:00",
       "last_modified": "2017-09-19T18:32:31+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -1366,7 +1366,7 @@
       "start": "2018-01-28T17:00:00+00:00",
       "end": "2018-01-29T07:00:00+00:00",
       "last_modified": "2018-01-29T02:36:47+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -1377,7 +1377,7 @@
       "start": "2018-01-29T07:00:00+00:00",
       "end": "2018-01-29T19:00:00+00:00",
       "last_modified": "2018-01-29T02:36:51+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -1388,7 +1388,7 @@
       "start": "2018-01-29T19:00:00+00:00",
       "end": "2018-01-30T07:00:00+00:00",
       "last_modified": "2018-01-29T02:37:35+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -1509,7 +1509,7 @@
       "start": "2018-02-03T17:00:00+00:00",
       "end": "2018-02-04T05:00:00+00:00",
       "last_modified": "2017-09-19T18:35:06+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -1520,7 +1520,7 @@
       "start": "2018-02-03T17:00:00+00:00",
       "end": "2018-02-04T05:00:00+00:00",
       "last_modified": "2017-09-19T18:34:30+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -1531,7 +1531,7 @@
       "start": "2018-02-04T05:00:00+00:00",
       "end": "2018-02-04T17:00:00+00:00",
       "last_modified": "2017-09-19T18:36:14+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -1542,7 +1542,7 @@
       "start": "2018-02-04T17:00:00+00:00",
       "end": "2018-02-05T05:00:00+00:00",
       "last_modified": "2017-09-19T18:35:06+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -1553,7 +1553,7 @@
       "start": "2018-02-04T17:00:00+00:00",
       "end": "2018-02-05T05:00:00+00:00",
       "last_modified": "2017-09-19T18:34:30+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -1575,7 +1575,7 @@
       "start": "2018-02-05T19:00:00+00:00",
       "end": "2018-02-06T07:00:00+00:00",
       "last_modified": "2018-01-12T05:06:16+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -1586,7 +1586,7 @@
       "start": "2018-02-05T19:00:00+00:00",
       "end": "2018-02-06T07:00:00+00:00",
       "last_modified": "2018-01-12T05:06:13+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -1641,7 +1641,7 @@
       "start": "2018-02-07T08:00:00+00:00",
       "end": "2018-02-07T10:00:00+00:00",
       "last_modified": "2017-12-08T19:14:58+00:00",
-      "cycle_evidence": "pdf_date",
+      "cycle_evidence": "pdf_proposal",
       "quality_flags": []
     },
     {
@@ -1685,7 +1685,7 @@
       "start": "2018-02-08T17:00:00+00:00",
       "end": "2018-02-09T05:00:00+00:00",
       "last_modified": "2017-09-19T18:37:28+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -1696,7 +1696,7 @@
       "start": "2018-02-09T05:00:00+00:00",
       "end": "2018-02-09T17:00:00+00:00",
       "last_modified": "2017-09-19T18:38:01+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -1751,7 +1751,7 @@
       "start": "2018-02-11T05:00:00+00:00",
       "end": "2018-02-11T17:00:00+00:00",
       "last_modified": "2017-09-19T18:39:13+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -1762,7 +1762,7 @@
       "start": "2018-02-11T17:00:00+00:00",
       "end": "2018-02-12T05:00:00+00:00",
       "last_modified": "2017-09-19T18:38:41+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -1784,7 +1784,7 @@
       "start": "2018-02-12T17:00:00+00:00",
       "end": "2018-02-13T05:00:00+00:00",
       "last_modified": "2018-02-12T16:13:05+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -1795,7 +1795,7 @@
       "start": "2018-02-13T05:00:00+00:00",
       "end": "2018-02-13T17:00:00+00:00",
       "last_modified": "2017-09-19T18:39:43+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -1806,7 +1806,7 @@
       "start": "2018-02-13T17:00:00+00:00",
       "end": "2018-02-14T07:00:00+00:00",
       "last_modified": "2017-10-26T21:49:35+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2037,7 +2037,7 @@
       "start": "2018-02-23T17:00:00+00:00",
       "end": "2018-02-24T05:00:00+00:00",
       "last_modified": "2018-02-22T16:56:04+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2048,7 +2048,7 @@
       "start": "2018-02-23T17:00:00+00:00",
       "end": "2018-02-24T05:00:00+00:00",
       "last_modified": "2017-09-19T18:48:26+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2059,7 +2059,7 @@
       "start": "2018-02-24T05:00:00+00:00",
       "end": "2018-02-24T17:00:00+00:00",
       "last_modified": "2018-02-22T00:54:01+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2070,7 +2070,7 @@
       "start": "2018-02-24T17:00:00+00:00",
       "end": "2018-02-25T05:00:00+00:00",
       "last_modified": "2017-09-19T18:48:56+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2081,7 +2081,7 @@
       "start": "2018-02-24T17:00:00+00:00",
       "end": "2018-02-25T05:00:00+00:00",
       "last_modified": "2017-09-19T18:48:26+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2092,7 +2092,7 @@
       "start": "2018-02-25T05:00:00+00:00",
       "end": "2018-02-25T17:00:00+00:00",
       "last_modified": "2018-02-22T00:48:29+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2103,7 +2103,7 @@
       "start": "2018-02-25T17:00:00+00:00",
       "end": "2018-02-26T05:00:00+00:00",
       "last_modified": "2017-09-19T18:48:56+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2114,7 +2114,7 @@
       "start": "2018-02-25T17:00:00+00:00",
       "end": "2018-02-26T05:00:00+00:00",
       "last_modified": "2017-09-19T18:48:26+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2125,7 +2125,7 @@
       "start": "2018-02-26T05:00:00+00:00",
       "end": "2018-02-26T17:00:00+00:00",
       "last_modified": "2017-09-19T18:49:54+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2136,7 +2136,7 @@
       "start": "2018-02-26T17:00:00+00:00",
       "end": "2018-02-27T05:00:00+00:00",
       "last_modified": "2017-09-19T18:48:56+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2147,7 +2147,7 @@
       "start": "2018-02-26T17:00:00+00:00",
       "end": "2018-02-27T05:00:00+00:00",
       "last_modified": "2017-09-19T18:48:26+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2158,7 +2158,7 @@
       "start": "2018-02-27T05:00:00+00:00",
       "end": "2018-02-27T17:00:00+00:00",
       "last_modified": "2017-09-19T18:49:54+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2281,7 +2281,7 @@
       "start": "2018-03-02T17:00:00+00:00",
       "end": "2018-03-03T05:00:00+00:00",
       "last_modified": "2017-09-19T18:53:35+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2292,7 +2292,7 @@
       "start": "2018-03-02T17:00:00+00:00",
       "end": "2018-03-03T05:00:00+00:00",
       "last_modified": "2017-09-19T18:54:09+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": [
         "roster_disagreement"
       ]
@@ -2305,7 +2305,7 @@
       "start": "2018-03-03T05:00:00+00:00",
       "end": "2018-03-03T17:00:00+00:00",
       "last_modified": "2017-09-19T18:54:36+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2316,7 +2316,7 @@
       "start": "2018-03-03T17:00:00+00:00",
       "end": "2018-03-04T05:00:00+00:00",
       "last_modified": "2017-09-19T18:53:35+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2327,7 +2327,7 @@
       "start": "2018-03-03T17:00:00+00:00",
       "end": "2018-03-04T05:00:00+00:00",
       "last_modified": "2017-09-19T18:54:09+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": [
         "roster_disagreement"
       ]
@@ -2340,7 +2340,7 @@
       "start": "2018-03-04T05:00:00+00:00",
       "end": "2018-03-04T17:00:00+00:00",
       "last_modified": "2017-09-19T18:54:36+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2351,7 +2351,7 @@
       "start": "2018-03-04T17:00:00+00:00",
       "end": "2018-03-05T05:00:00+00:00",
       "last_modified": "2017-09-19T18:53:35+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2362,7 +2362,7 @@
       "start": "2018-03-04T17:00:00+00:00",
       "end": "2018-03-05T05:00:00+00:00",
       "last_modified": "2017-09-19T18:54:09+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": [
         "roster_disagreement"
       ]
@@ -2375,7 +2375,7 @@
       "start": "2018-03-05T05:00:00+00:00",
       "end": "2018-03-05T17:00:00+00:00",
       "last_modified": "2017-09-19T18:54:36+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2386,7 +2386,7 @@
       "start": "2018-03-05T17:00:00+00:00",
       "end": "2018-03-06T05:00:00+00:00",
       "last_modified": "2017-09-19T18:53:35+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2397,7 +2397,7 @@
       "start": "2018-03-06T05:00:00+00:00",
       "end": "2018-03-06T19:00:00+00:00",
       "last_modified": "2018-02-16T23:24:13+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2496,7 +2496,7 @@
       "start": "2018-03-09T17:00:00+00:00",
       "end": "2018-03-10T05:00:00+00:00",
       "last_modified": "2017-09-19T18:56:30+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2507,7 +2507,7 @@
       "start": "2018-03-09T17:00:00+00:00",
       "end": "2018-03-10T05:00:00+00:00",
       "last_modified": "2018-03-12T01:07:54+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2518,7 +2518,7 @@
       "start": "2018-03-10T05:00:00+00:00",
       "end": "2018-03-10T17:00:00+00:00",
       "last_modified": "2017-09-19T18:57:35+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2529,7 +2529,7 @@
       "start": "2018-03-10T17:00:00+00:00",
       "end": "2018-03-11T05:00:00+00:00",
       "last_modified": "2017-09-19T18:56:30+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2540,7 +2540,7 @@
       "start": "2018-03-10T17:00:00+00:00",
       "end": "2018-03-11T05:00:00+00:00",
       "last_modified": "2018-03-12T01:07:54+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2551,7 +2551,7 @@
       "start": "2018-03-11T05:00:00+00:00",
       "end": "2018-03-11T16:00:00+00:00",
       "last_modified": "2017-09-19T18:57:55+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2562,7 +2562,7 @@
       "start": "2018-03-11T16:00:00+00:00",
       "end": "2018-03-12T04:00:00+00:00",
       "last_modified": "2017-09-19T18:56:30+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2573,7 +2573,7 @@
       "start": "2018-03-11T16:00:00+00:00",
       "end": "2018-03-12T04:00:00+00:00",
       "last_modified": "2018-03-12T01:08:40+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2584,7 +2584,7 @@
       "start": "2018-03-12T04:00:00+00:00",
       "end": "2018-03-12T16:00:00+00:00",
       "last_modified": "2017-09-19T18:57:35+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2595,7 +2595,7 @@
       "start": "2018-03-12T16:00:00+00:00",
       "end": "2018-03-13T04:00:00+00:00",
       "last_modified": "2017-09-19T18:56:30+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2617,7 +2617,7 @@
       "start": "2018-03-13T04:00:00+00:00",
       "end": "2018-03-13T18:00:00+00:00",
       "last_modified": "2017-12-13T05:14:51+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2694,7 +2694,7 @@
       "start": "2018-03-16T16:00:00+00:00",
       "end": "2018-03-17T04:00:00+00:00",
       "last_modified": "2017-09-19T18:59:32+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2705,7 +2705,7 @@
       "start": "2018-03-17T04:00:00+00:00",
       "end": "2018-03-17T16:00:00+00:00",
       "last_modified": "2017-09-19T19:00:26+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2716,7 +2716,7 @@
       "start": "2018-03-17T16:00:00+00:00",
       "end": "2018-03-18T04:00:00+00:00",
       "last_modified": "2017-09-19T18:59:32+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2727,7 +2727,7 @@
       "start": "2018-03-18T04:00:00+00:00",
       "end": "2018-03-18T16:00:00+00:00",
       "last_modified": "2017-09-19T19:00:26+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2738,7 +2738,7 @@
       "start": "2018-03-18T16:00:00+00:00",
       "end": "2018-03-19T04:00:00+00:00",
       "last_modified": "2017-09-19T18:59:32+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2749,7 +2749,7 @@
       "start": "2018-03-19T04:00:00+00:00",
       "end": "2018-03-19T16:00:00+00:00",
       "last_modified": "2017-09-19T19:00:26+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2760,7 +2760,7 @@
       "start": "2018-03-19T16:00:00+00:00",
       "end": "2018-03-20T04:00:00+00:00",
       "last_modified": "2017-09-19T18:59:32+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2771,7 +2771,7 @@
       "start": "2018-03-20T04:00:00+00:00",
       "end": "2018-03-20T18:00:00+00:00",
       "last_modified": "2018-01-08T19:15:57+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2870,7 +2870,7 @@
       "start": "2018-03-23T16:00:00+00:00",
       "end": "2018-03-24T04:00:00+00:00",
       "last_modified": "2018-03-13T23:13:50+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2881,7 +2881,7 @@
       "start": "2018-03-24T04:00:00+00:00",
       "end": "2018-03-24T16:00:00+00:00",
       "last_modified": "2017-09-19T19:02:21+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2892,7 +2892,7 @@
       "start": "2018-03-24T16:00:00+00:00",
       "end": "2018-03-25T04:00:00+00:00",
       "last_modified": "2018-03-13T23:13:50+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2903,7 +2903,7 @@
       "start": "2018-03-25T04:00:00+00:00",
       "end": "2018-03-25T16:00:00+00:00",
       "last_modified": "2017-09-19T19:02:21+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2914,7 +2914,7 @@
       "start": "2018-03-25T16:00:00+00:00",
       "end": "2018-03-26T04:00:00+00:00",
       "last_modified": "2018-03-13T23:13:50+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2969,7 +2969,7 @@
       "start": "2018-03-26T16:00:00+00:00",
       "end": "2018-03-27T04:00:00+00:00",
       "last_modified": "2018-03-13T23:13:50+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2980,7 +2980,7 @@
       "start": "2018-03-27T04:00:00+00:00",
       "end": "2018-03-27T18:00:00+00:00",
       "last_modified": "2017-10-26T21:58:42+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2991,7 +2991,7 @@
       "start": "2018-03-27T04:00:00+00:00",
       "end": "2018-03-27T18:00:00+00:00",
       "last_modified": "2017-10-26T21:58:47+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3079,7 +3079,7 @@
       "start": "2018-03-30T04:00:00+00:00",
       "end": "2018-03-30T16:00:00+00:00",
       "last_modified": "2017-09-19T19:05:32+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3090,7 +3090,7 @@
       "start": "2018-03-30T04:00:00+00:00",
       "end": "2018-03-30T16:00:00+00:00",
       "last_modified": "2017-09-19T19:04:57+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3101,7 +3101,7 @@
       "start": "2018-03-30T16:00:00+00:00",
       "end": "2018-03-31T04:00:00+00:00",
       "last_modified": "2018-03-28T22:29:06+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3123,7 +3123,7 @@
       "start": "2018-03-31T16:00:00+00:00",
       "end": "2018-04-01T04:00:00+00:00",
       "last_modified": "2018-03-28T22:29:06+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3134,7 +3134,7 @@
       "start": "2018-04-01T04:00:00+00:00",
       "end": "2018-04-01T16:00:00+00:00",
       "last_modified": "2018-03-28T23:48:38+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3178,7 +3178,7 @@
       "start": "2018-04-03T19:00:00+00:00",
       "end": "2018-04-03T21:00:00+00:00",
       "last_modified": "2018-01-12T22:43:48+00:00",
-      "cycle_evidence": "pdf_date",
+      "cycle_evidence": "pdf_proposal",
       "quality_flags": []
     },
     {
@@ -3200,7 +3200,7 @@
       "start": "2018-04-04T07:00:00+00:00",
       "end": "2018-04-04T09:00:00+00:00",
       "last_modified": "2018-03-19T21:14:14+00:00",
-      "cycle_evidence": "pdf_date",
+      "cycle_evidence": "pdf_proposal",
       "quality_flags": []
     },
     {
@@ -3222,7 +3222,7 @@
       "start": "2018-04-04T21:00:00+00:00",
       "end": "2018-04-05T11:00:00+00:00",
       "last_modified": "2018-01-12T22:45:30+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3233,7 +3233,7 @@
       "start": "2018-04-05T11:00:00+00:00",
       "end": "2018-04-05T23:00:00+00:00",
       "last_modified": "2018-01-12T22:43:31+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3244,7 +3244,7 @@
       "start": "2018-04-05T23:00:00+00:00",
       "end": "2018-04-06T02:00:00+00:00",
       "last_modified": "2018-04-05T00:08:17+00:00",
-      "cycle_evidence": "pdf_date",
+      "cycle_evidence": "pdf_proposal",
       "quality_flags": []
     },
     {
@@ -3277,7 +3277,7 @@
       "start": "2018-04-06T16:00:00+00:00",
       "end": "2018-04-07T04:00:00+00:00",
       "last_modified": "2017-09-19T19:09:04+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3288,7 +3288,7 @@
       "start": "2018-04-07T04:00:00+00:00",
       "end": "2018-04-07T16:00:00+00:00",
       "last_modified": "2017-09-19T19:09:37+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3299,7 +3299,7 @@
       "start": "2018-04-07T16:00:00+00:00",
       "end": "2018-04-08T04:00:00+00:00",
       "last_modified": "2017-09-19T19:09:04+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3310,7 +3310,7 @@
       "start": "2018-04-08T04:00:00+00:00",
       "end": "2018-04-08T16:00:00+00:00",
       "last_modified": "2017-09-19T19:09:37+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3321,7 +3321,7 @@
       "start": "2018-04-08T16:00:00+00:00",
       "end": "2018-04-09T04:00:00+00:00",
       "last_modified": "2017-09-19T19:09:04+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3376,7 +3376,7 @@
       "start": "2018-04-10T04:00:00+00:00",
       "end": "2018-04-10T16:00:00+00:00",
       "last_modified": "2018-04-05T00:30:21+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3387,7 +3387,7 @@
       "start": "2018-04-10T16:00:00+00:00",
       "end": "2018-04-11T04:00:00+00:00",
       "last_modified": "2018-04-05T00:38:10+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3398,7 +3398,7 @@
       "start": "2018-04-11T04:00:00+00:00",
       "end": "2018-04-11T16:00:00+00:00",
       "last_modified": "2018-04-05T00:31:09+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3409,7 +3409,7 @@
       "start": "2018-04-11T16:00:00+00:00",
       "end": "2018-04-12T06:00:00+00:00",
       "last_modified": "2018-04-05T00:38:10+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3420,7 +3420,7 @@
       "start": "2018-04-12T06:00:00+00:00",
       "end": "2018-04-12T20:00:00+00:00",
       "last_modified": "2018-04-05T00:31:09+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3442,7 +3442,7 @@
       "start": "2018-04-13T08:00:00+00:00",
       "end": "2018-04-13T20:00:00+00:00",
       "last_modified": "2017-10-26T22:04:59+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3453,7 +3453,7 @@
       "start": "2018-04-14T00:00:00+00:00",
       "end": "2018-04-14T02:00:00+00:00",
       "last_modified": "2018-04-12T00:28:55+00:00",
-      "cycle_evidence": "pdf_date",
+      "cycle_evidence": "pdf_proposal",
       "quality_flags": []
     },
     {
@@ -3662,7 +3662,7 @@
       "start": "2018-04-19T16:00:00+00:00",
       "end": "2018-04-19T18:00:00+00:00",
       "last_modified": "2018-04-13T20:15:46+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3673,7 +3673,7 @@
       "start": "2018-04-19T18:00:00+00:00",
       "end": "2018-04-20T04:00:00+00:00",
       "last_modified": "2018-04-18T23:35:46+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3706,7 +3706,7 @@
       "start": "2018-04-20T18:00:00+00:00",
       "end": "2018-04-21T06:00:00+00:00",
       "last_modified": "2018-04-18T23:35:31+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3728,7 +3728,7 @@
       "start": "2018-04-21T18:00:00+00:00",
       "end": "2018-04-22T08:00:00+00:00",
       "last_modified": "2018-04-13T20:16:38+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3739,7 +3739,7 @@
       "start": "2018-04-22T08:00:00+00:00",
       "end": "2018-04-22T22:00:00+00:00",
       "last_modified": "2018-04-15T15:45:12+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3761,7 +3761,7 @@
       "start": "2018-04-23T10:00:00+00:00",
       "end": "2018-04-23T22:00:00+00:00",
       "last_modified": "2018-04-13T20:10:26+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3827,7 +3827,7 @@
       "start": "2018-04-26T00:00:00+00:00",
       "end": "2018-04-26T02:00:00+00:00",
       "last_modified": "2018-04-25T22:53:22+00:00",
-      "cycle_evidence": "pdf_date",
+      "cycle_evidence": "pdf_proposal",
       "quality_flags": []
     },
     {
@@ -3871,7 +3871,7 @@
       "start": "2018-04-27T04:00:00+00:00",
       "end": "2018-04-27T16:00:00+00:00",
       "last_modified": "2018-04-25T22:57:26+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3904,7 +3904,7 @@
       "start": "2018-04-28T04:00:00+00:00",
       "end": "2018-04-28T16:00:00+00:00",
       "last_modified": "2018-04-25T22:56:07+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3915,7 +3915,7 @@
       "start": "2018-04-28T16:00:00+00:00",
       "end": "2018-04-29T04:00:00+00:00",
       "last_modified": "2018-04-25T23:35:11+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3948,7 +3948,7 @@
       "start": "2018-04-29T16:00:00+00:00",
       "end": "2018-04-30T04:00:00+00:00",
       "last_modified": "2018-04-25T23:35:11+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3959,7 +3959,7 @@
       "start": "2018-04-30T04:00:00+00:00",
       "end": "2018-04-30T16:00:00+00:00",
       "last_modified": "2018-04-25T23:59:14+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3970,7 +3970,7 @@
       "start": "2018-04-30T16:00:00+00:00",
       "end": "2018-05-01T06:00:00+00:00",
       "last_modified": "2018-04-26T00:25:20+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -3981,7 +3981,7 @@
       "start": "2018-05-01T06:00:00+00:00",
       "end": "2018-05-01T20:00:00+00:00",
       "last_modified": "2018-04-25T23:59:14+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4071,7 +4071,7 @@
       "start": "2018-05-04T16:00:00+00:00",
       "end": "2018-05-05T04:00:00+00:00",
       "last_modified": "2017-10-26T22:37:18+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": [
         "roster_disagreement"
       ]
@@ -4084,7 +4084,7 @@
       "start": "2018-05-04T16:00:00+00:00",
       "end": "2018-05-05T04:00:00+00:00",
       "last_modified": "2017-10-26T22:36:49+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4095,7 +4095,7 @@
       "start": "2018-05-05T04:00:00+00:00",
       "end": "2018-05-05T16:00:00+00:00",
       "last_modified": "2018-03-06T17:51:06+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4106,7 +4106,7 @@
       "start": "2018-05-05T16:00:00+00:00",
       "end": "2018-05-06T04:00:00+00:00",
       "last_modified": "2017-10-26T22:37:18+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": [
         "roster_disagreement"
       ]
@@ -4119,7 +4119,7 @@
       "start": "2018-05-05T16:00:00+00:00",
       "end": "2018-05-06T04:00:00+00:00",
       "last_modified": "2017-10-26T22:36:49+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4130,7 +4130,7 @@
       "start": "2018-05-06T04:00:00+00:00",
       "end": "2018-05-06T16:00:00+00:00",
       "last_modified": "2017-10-26T22:37:54+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4141,7 +4141,7 @@
       "start": "2018-05-06T16:00:00+00:00",
       "end": "2018-05-07T04:00:00+00:00",
       "last_modified": "2017-10-26T22:37:18+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": [
         "roster_disagreement"
       ]
@@ -4154,7 +4154,7 @@
       "start": "2018-05-06T16:00:00+00:00",
       "end": "2018-05-07T04:00:00+00:00",
       "last_modified": "2017-10-26T22:36:49+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4165,7 +4165,7 @@
       "start": "2018-05-07T04:00:00+00:00",
       "end": "2018-05-07T16:00:00+00:00",
       "last_modified": "2017-10-26T22:37:54+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4176,7 +4176,7 @@
       "start": "2018-05-07T16:00:00+00:00",
       "end": "2018-05-08T04:00:00+00:00",
       "last_modified": "2017-10-26T22:36:49+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4187,7 +4187,7 @@
       "start": "2018-05-08T04:00:00+00:00",
       "end": "2018-05-08T18:00:00+00:00",
       "last_modified": "2018-02-02T18:27:46+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4200,8 +4200,8 @@
       "last_modified": "2018-04-13T14:51:00+00:00",
       "cycle_evidence": "pdf_proposal",
       "quality_flags": [
-        "roster_disagreement",
-        "grid_disagreement"
+        "grid_disagreement",
+        "roster_disagreement"
       ]
     },
     {
@@ -4234,7 +4234,7 @@
       "start": "2018-05-09T22:00:00+00:00",
       "end": "2018-05-10T00:00:00+00:00",
       "last_modified": "2018-05-09T23:33:24+00:00",
-      "cycle_evidence": "pdf_date",
+      "cycle_evidence": "pdf_proposal",
       "quality_flags": []
     },
     {
@@ -4256,7 +4256,7 @@
       "start": "2018-05-10T12:00:00+00:00",
       "end": "2018-05-10T14:00:00+00:00",
       "last_modified": "2018-05-09T23:46:53+00:00",
-      "cycle_evidence": "pdf_date",
+      "cycle_evidence": "pdf_proposal",
       "quality_flags": []
     },
     {
@@ -4278,7 +4278,7 @@
       "start": "2018-05-11T02:00:00+00:00",
       "end": "2018-05-11T14:00:00+00:00",
       "last_modified": "2018-05-09T23:34:02+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4289,7 +4289,7 @@
       "start": "2018-05-11T14:00:00+00:00",
       "end": "2018-05-12T02:00:00+00:00",
       "last_modified": "2018-05-09T23:49:04+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4344,7 +4344,7 @@
       "start": "2018-05-12T16:00:00+00:00",
       "end": "2018-05-13T04:00:00+00:00",
       "last_modified": "2018-05-09T23:49:04+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4355,7 +4355,7 @@
       "start": "2018-05-13T04:00:00+00:00",
       "end": "2018-05-13T16:00:00+00:00",
       "last_modified": "2017-10-26T22:40:24+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4366,7 +4366,7 @@
       "start": "2018-05-13T04:00:00+00:00",
       "end": "2018-05-13T16:00:00+00:00",
       "last_modified": "2017-10-26T22:39:50+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4377,7 +4377,7 @@
       "start": "2018-05-13T16:00:00+00:00",
       "end": "2018-05-14T04:00:00+00:00",
       "last_modified": "2018-05-09T23:49:04+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4388,7 +4388,7 @@
       "start": "2018-05-14T04:00:00+00:00",
       "end": "2018-05-14T16:00:00+00:00",
       "last_modified": "2017-10-26T22:40:24+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4399,7 +4399,7 @@
       "start": "2018-05-14T04:00:00+00:00",
       "end": "2018-05-14T16:00:00+00:00",
       "last_modified": "2017-10-26T22:39:50+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4410,7 +4410,7 @@
       "start": "2018-05-14T16:00:00+00:00",
       "end": "2018-05-15T04:00:00+00:00",
       "last_modified": "2018-05-09T23:49:04+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4421,7 +4421,7 @@
       "start": "2018-05-15T04:00:00+00:00",
       "end": "2018-05-15T16:00:00+00:00",
       "last_modified": "2017-10-26T22:39:50+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4509,7 +4509,7 @@
       "start": "2018-05-18T04:00:00+00:00",
       "end": "2018-05-18T16:00:00+00:00",
       "last_modified": "2018-05-15T15:13:35+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4520,7 +4520,7 @@
       "start": "2018-05-18T16:00:00+00:00",
       "end": "2018-05-19T04:00:00+00:00",
       "last_modified": "2018-05-16T23:39:19+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4531,7 +4531,7 @@
       "start": "2018-05-19T04:00:00+00:00",
       "end": "2018-05-19T16:00:00+00:00",
       "last_modified": "2018-05-15T15:13:35+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4564,7 +4564,7 @@
       "start": "2018-05-20T04:00:00+00:00",
       "end": "2018-05-20T16:00:00+00:00",
       "last_modified": "2018-05-15T15:13:35+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4586,7 +4586,7 @@
       "start": "2018-05-21T04:00:00+00:00",
       "end": "2018-05-21T16:00:00+00:00",
       "last_modified": "2018-05-16T23:55:41+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4597,7 +4597,7 @@
       "start": "2018-05-21T16:00:00+00:00",
       "end": "2018-05-22T04:00:00+00:00",
       "last_modified": "2018-05-16T23:39:19+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4619,7 +4619,7 @@
       "start": "2018-05-22T16:00:00+00:00",
       "end": "2018-05-23T06:00:00+00:00",
       "last_modified": "2018-05-16T23:39:19+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4630,7 +4630,7 @@
       "start": "2018-05-23T06:00:00+00:00",
       "end": "2018-05-23T20:00:00+00:00",
       "last_modified": "2018-05-15T22:09:28+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4674,7 +4674,7 @@
       "start": "2018-05-24T12:00:00+00:00",
       "end": "2018-05-24T14:00:00+00:00",
       "last_modified": "2017-10-26T23:14:42+00:00",
-      "cycle_evidence": "pdf_date",
+      "cycle_evidence": "pdf_proposal",
       "quality_flags": []
     },
     {
@@ -4685,10 +4685,10 @@
       "start": "2018-05-24T12:00:00+00:00",
       "end": "2018-05-24T14:00:00+00:00",
       "last_modified": "2018-03-08T20:48:38+00:00",
-      "cycle_evidence": "pdf_date",
+      "cycle_evidence": "pdf_proposal",
       "quality_flags": [
-        "roster_disagreement",
-        "grid_disagreement"
+        "grid_disagreement",
+        "roster_disagreement"
       ]
     },
     {
@@ -4743,7 +4743,7 @@
       "start": "2018-05-25T16:00:00+00:00",
       "end": "2018-05-26T04:00:00+00:00",
       "last_modified": "2017-10-26T22:45:28+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4765,7 +4765,7 @@
       "start": "2018-05-26T04:00:00+00:00",
       "end": "2018-05-26T16:00:00+00:00",
       "last_modified": "2018-05-23T23:50:36+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4787,7 +4787,7 @@
       "start": "2018-05-27T04:00:00+00:00",
       "end": "2018-05-27T16:00:00+00:00",
       "last_modified": "2018-05-23T23:50:36+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4798,7 +4798,7 @@
       "start": "2018-05-27T16:00:00+00:00",
       "end": "2018-05-28T04:00:00+00:00",
       "last_modified": "2018-05-23T23:36:02+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4842,7 +4842,7 @@
       "start": "2018-05-29T16:00:00+00:00",
       "end": "2018-05-30T04:00:00+00:00",
       "last_modified": "2017-10-26T22:47:35+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4853,7 +4853,7 @@
       "start": "2018-05-29T16:00:00+00:00",
       "end": "2018-05-30T04:00:00+00:00",
       "last_modified": "2018-05-23T23:24:41+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4864,7 +4864,7 @@
       "start": "2018-05-30T04:00:00+00:00",
       "end": "2018-05-30T16:00:00+00:00",
       "last_modified": "2018-05-23T23:36:02+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4941,7 +4941,7 @@
       "start": "2018-06-01T04:00:00+00:00",
       "end": "2018-06-01T16:00:00+00:00",
       "last_modified": "2018-05-30T23:19:18+00:00",
-      "cycle_evidence": "pdf_proposal",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {

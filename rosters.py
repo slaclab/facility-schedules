@@ -24,7 +24,7 @@ from models import (
     RosterEntry,
     ScheduleSource,
 )
-from sources import PROPOSAL, download
+from sources import download, proposal_number
 
 
 class Column(Enum):
@@ -122,13 +122,6 @@ def contact(name: str) -> Person | None:
     if len(words) > 1 and re.fullmatch(r"[A-Z]{1,3}", words[-1]):
         words = words[:-1]
     return Person(name=name, given_name=None, family_name=" ".join(words))
-
-
-def proposal_number(text: str) -> str | None:
-    # UED numbers like U110 never reach calendar titles.
-    if PROPOSAL.fullmatch(text) or re.fullmatch(r"U\d{3}", text):
-        return text.upper().replace("-", "")
-    return None
 
 
 def parse_instrument(text: str) -> tuple[Instrument | None, Endstation | None]:

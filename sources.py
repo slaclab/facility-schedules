@@ -1,23 +1,50 @@
+import colorsys
 import re
 from calendar import monthrange
-from collections import defaultdict
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from http import HTTPStatus
+from itertools import pairwise
+from math import dist
+from pathlib import Path
 
 import pymupdf
 import urllib3
+from pydantic import BaseModel
 
-from models import PDF_ROOT, GridSource
+from models import (
+    LCLS,
+    PDF_ROOT,
+    ActiveConfig,
+    Beam,
+    Endstation,
+    Grid,
+    GridSlot,
+    GridSource,
+    HistoryConfig,
+    Instrument,
+    ScheduleSource,
+    Shift,
+)
 
 HEADER_TOLERANCE = 1
-UED_TOLERANCE = 1.4
-SHIFT_TOLERANCE = 1.5
-COLUMN_FRACTION = 0.36
 PROPOSAL = re.compile(
     r"(?<![A-Z0-9])(?:\d{7}|[LXP]-?\d{5}|[LXP]\d{3}|L[A-Z]\d{2})(?![A-Z0-9])",
     re.ASCII | re.IGNORECASE,
 )
+# Grid labels touch their neighbors: "LW07X392", "D1019223".
+GLUED_PROPOSAL = re.compile(
+    r"(?<!\d)\d{7}(?!\d)|[LXP]-?\d{5}(?!\d)|[LXPU]\d{3}(?!\d)|L[A-Z]\d{2}(?!\d)",
+    re.ASCII,
+)
+WHITE = (1.0, 1.0, 1.0)
+# Gap, in days, that separates a new label from a name.
+LABEL_GAP = 0.25
+# Bars use shades of legend colors; hue survives shading.
+HUE_TOLERANCE = 10 / 360
+
+Color = tuple[float, ...]
+Found = tuple[Instrument, Endstation | None]
 
 
 def download(url: str, label: str, content_type: str) -> bytes:
@@ -36,70 +63,351 @@ def download(url: str, label: str, content_type: str) -> bytes:
     return response.data
 
 
+def save(path: Path, model: BaseModel) -> None:
+    temporary = path.with_suffix(".json.tmp")
+    temporary.write_text(model.model_dump_json(indent=2) + "\n")
+    temporary.replace(path)
+
+
+def proposal_number(text: str) -> str | None:
+    # UED numbers like U110 never reach calendar titles.
+    if PROPOSAL.fullmatch(text) or re.fullmatch(r"U\d{3}", text):
+        return text.upper().replace("-", "")
+    return None
+
+
+def legend_instrument(text: str) -> Found | None:
+    code = text.lower()
+    if code in Endstation:
+        return Instrument.RIX, Endstation(code)
+    # Run 19's legend names the instrument by its technique.
+    if code == "rixs":
+        return Instrument.RIX, None
+    if code in Instrument:
+        return Instrument(code), None
+    # MD, Down, Startup and Safety Pause mark the machine.
+    return None
+
+
+def hue_distance(a: Color, b: Color) -> float | None:
+    (hue_a, saturation_a, _), (hue_b, saturation_b, _) = (
+        colorsys.rgb_to_hsv(*a),
+        colorsys.rgb_to_hsv(*b),
+    )
+    if min(saturation_a, saturation_b) < 0.1:
+        return None
+    gap = abs(hue_a - hue_b)
+    return min(gap, 1 - gap)
+
+
+def match_color(color: Color, legend: dict[Color, Found]) -> Found | None:
+    if color in legend:
+        return legend[color]
+    near = [
+        (dist(color, swatch), found)
+        for swatch, found in legend.items()
+        if (gap := hue_distance(color, swatch)) is not None and gap <= HUE_TOLERANCE
+    ]
+    return min(near, key=lambda pair: pair[0])[1] if near else None
+
+
+@dataclass(frozen=True)
+class Word:
+    rect: pymupdf.Rect
+    text: str
+
+    @property
+    def middle(self) -> pymupdf.Point:
+        return (self.rect.tl + self.rect.br) / 2
+
+
+@dataclass(frozen=True)
+class Row:
+    beam: Beam
+    shift: Shift
+    top: float
+    bottom: float
+
+
+@dataclass(frozen=True)
+class Month:
+    first: date
+    left: float
+    width: float
+    rows: list[Row]
+
+    @property
+    def days(self) -> int:
+        return monthrange(self.first.year, self.first.month)[1]
+
+    def day(self, x: float) -> int:
+        return min(max(int((x - self.left) / self.width) + 1, 1), self.days)
+
+
+@dataclass(frozen=True)
+class Label:
+    x: float
+    proposal_id: str | None
+    activity: str | None
+
+
 @dataclass
-class Grid:
-    months: set[date]
-    pairs: dict[tuple[date, str], set[str]]
-    url: str
+class Segment:
+    row: Row
+    color: Color
+    first: date
+    last: date
+    label: Label | None
 
 
-def parse_grid(words: list[tuple[float, float, str]], url: str) -> Grid:
+def page_words(page: pymupdf.Page) -> list[Word]:
+    return [Word(pymupdf.Rect(w[:4]), w[4]) for w in page.get_text("words")]
+
+
+def page_fills(page: pymupdf.Page) -> list[tuple[pymupdf.Rect, Color]]:
+    return [
+        (d["rect"], tuple(round(c, 2) for c in d["fill"]))
+        for d in page.get_drawings()
+        if d.get("fill") and d["rect"].width > 1.5 and d["rect"].height > 1.5
+    ]
+
+
+def parse_rows(words: list[Word], left: float, top: float, bottom: float) -> list[Row]:
+    lines: list[list[Word]] = []
+    for word in sorted(words, key=lambda w: (w.middle.y, w.rect.x0)):
+        if not (top < word.middle.y < bottom and word.rect.x1 <= left):
+            continue
+        if lines and abs(lines[-1][0].middle.y - word.middle.y) < 1.5:
+            lines[-1].append(word)
+        else:
+            lines.append([word])
+    labelled = [line for line in lines if line[-1].text.lower() in Shift]
+    if not labelled:
+        return []
+    gaps = [b[0].middle.y - a[0].middle.y for a, b in pairwise(labelled)]
+    # Rows sit evenly spaced; a wide gap ends the month.
+    if gaps:
+        count = next((i for i, gap in enumerate(gaps) if gap > 2 * gaps[0]), None)
+        labelled = labelled[: None if count is None else count + 1]
+        gaps = gaps[: len(labelled) - 1]
+    spacing = min(gaps) if gaps else 2 * labelled[0][0].rect.height
+    rows = []
+    for line in labelled:
+        texts = {word.text.upper() for word in line}
+        if "SC" in texts:
+            beam = Beam.LCLS_SC
+        elif any("UED" in text for text in texts):
+            beam = Beam.MEV_UED
+        else:
+            beam = Beam.LCLS_NC
+        center = line[0].middle.y
+        rows.append(
+            Row(
+                beam,
+                Shift(line[-1].text.lower()),
+                center - spacing / 2,
+                center + spacing / 2,
+            )
+        )
+    return rows
+
+
+def parse_months(words: list[Word]) -> list[Month]:
     headers = sorted(
-        (y, datetime.strptime(text, "%m/%d/%Y").date())
-        for _, y, text in words
-        if re.fullmatch(r"\d+/1/\d{4}", text)
+        (word.rect.y0, datetime.strptime(word.text, "%m/%d/%Y").date())
+        for word in words
+        if re.fullmatch(r"\d+/1/\d{4}", word.text)
     )
     if not headers:
         raise ValueError("No monthly schedule headers")
-    pairs = defaultdict(set)
-    for i, (top, month) in enumerate(headers):
-        bottom = headers[i + 1][0] if i + 1 < len(headers) else float("inf")
-        # June 2018 prints 15 twice. Use position.
-        columns = sorted(
-            x
-            for x, y, text in words
-            if abs(y - top) < HEADER_TOLERANCE
-            and text.isdecimal()
-            and 1 <= int(text) <= 31
+    months = []
+    for (top, first), (bottom, _) in pairwise([*headers, (float("inf"), None)]):
+        centers = sorted(
+            word.middle.x
+            for word in words
+            if abs(word.rect.y0 - top) < HEADER_TOLERANCE
+            and word.text.isdecimal()
+            and 1 <= int(word.text) <= 31
         )
-        if len(columns) != monthrange(month.year, month.month)[1]:
-            raise ValueError(f"Incomplete day header for {month}")
-        # PDF labels drift within their cells.
-        tolerance = COLUMN_FRACTION * (columns[1] - columns[0])
-        block = [(x, y, text) for x, y, text in words if top < y < bottom]
-        rows = [
-            (y, text)
-            for x, y, text in block
-            if x < columns[0] and text in ("DAY", "NIGHT")
-        ]
-        ued = [
-            y for x, y, text in block if x < columns[0] and text in ("UED", "MEV-UED")
-        ]
+        if len(centers) != monthrange(first.year, first.month)[1]:
+            raise ValueError(f"Incomplete day header for {first}")
+        width = (centers[-1] - centers[0]) / (len(centers) - 1)
+        left = centers[0] - width / 2
+        rows = parse_rows(words, left, top + HEADER_TOLERANCE, bottom)
         if not rows:
-            raise ValueError(f"Missing shift rows for {month}")
-        for x, y, text in block:
-            if not PROPOSAL.fullmatch(text) or any(
-                abs(y - u) < UED_TOLERANCE for u in ued
+            raise ValueError(f"Missing shift rows for {first}")
+        months.append(Month(first, left, width, rows))
+    return months
+
+
+def row_labels(words: list[Word], width: float) -> list[Label]:
+    labels = []
+    end = None
+    for word in sorted(words, key=lambda w: w.rect.x0):
+        text = word.text.upper()
+        pieces = list(GLUED_PROPOSAL.finditer(text))
+        for piece in pieces:
+            x = word.rect.x0 + word.rect.width * piece.start() / len(text)
+            labels.append(Label(x, piece.group().replace("-", ""), None))
+        activity = word.text.strip("(),.:*")
+        # Names follow their proposal; activities start a cell.
+        if (
+            not pieces
+            and activity
+            and (end is None or word.rect.x0 - end > LABEL_GAP * width)
+        ):
+            labels.append(Label(word.rect.x0, None, activity))
+        end = word.rect.x1
+    return labels
+
+
+def split_bar(
+    month: Month, row: Row, rect: pymupdf.Rect, color: Color, labels: list[Label]
+) -> list[Segment]:
+    first = month.day(rect.x0 + month.width / 2)
+    last = month.day(rect.x1 - month.width / 2)
+    starts: list[tuple[int, Label | None]] = [
+        (month.day(label.x + 0.5), label)
+        for label in labels
+        if rect.x0 - 1 <= label.x < rect.x1
+    ]
+    if not starts or starts[0][0] > first:
+        starts.insert(0, (first, None))
+    segments = []
+    for (begin, label), (end, _) in pairwise([*starts, (last + 1, None)]):
+        if end > begin:
+            segments.append(
+                Segment(
+                    row,
+                    color,
+                    month.first.replace(day=begin),
+                    month.first.replace(day=end - 1),
+                    label,
+                )
+            )
+    return segments
+
+
+def month_segments(
+    month: Month, words: list[Word], fills: list[tuple[pymupdf.Rect, Color]]
+) -> list[Segment]:
+    segments = []
+    for row in month.rows:
+        inside = [
+            w
+            for w in words
+            if row.top < w.middle.y < row.bottom and w.rect.x0 >= month.left - 1
+        ]
+        labels = row_labels(inside, month.width)
+        for rect, color in fills:
+            middle = (rect.y0 + rect.y1) / 2
+            if (
+                color == WHITE
+                or rect.width < month.width / 2
+                or not row.top < middle < row.bottom
+                or rect.height > 1.5 * (row.bottom - row.top)
+                or rect.x0 < month.left - 1
             ):
                 continue
-            row, shift = min(rows, key=lambda r: abs(y - r[0]))
-            day, column = min(enumerate(columns, 1), key=lambda col: abs(x - col[1]))
-            if abs(y - row) <= SHIFT_TOLERANCE and abs(x - column) <= tolerance:
-                pairs[month.replace(day=day), text.replace("-", "")].add(shift)
-    return Grid({month for _, month in headers}, dict(pairs), url)
+            segments += split_bar(month, row, rect, color, labels)
+    return segments
+
+
+def parse_legend(
+    words: list[Word], fills: list[tuple[pymupdf.Rect, Color]], below: float
+) -> dict[Color, Found]:
+    legend = {}
+    for rect, color in fills:
+        if rect.y0 < below:
+            continue
+        inside = [w.text for w in words if rect.contains(w.middle)]
+        if len(inside) == 1 and (found := legend_instrument(inside[0])):
+            legend[color] = found
+    return legend
+
+
+def same_label(a: Label | None, b: Label | None) -> bool:
+    return (a and (a.proposal_id, a.activity)) == (b and (b.proposal_id, b.activity))
+
+
+def join_wraps(segments: list[Segment]) -> list[Segment]:
+    # A bar ending a month continues on day 1 when it keeps its
+    # color, beam and shift and repeats its label or prints none.
+    joined: list[Segment] = []
+    for segment in sorted(segments, key=lambda s: s.first):
+        earlier = next(
+            (
+                e
+                for e in joined
+                if segment.first.day == 1
+                and e.last == segment.first - timedelta(days=1)
+                and (e.row.beam, e.row.shift, e.color)
+                == (segment.row.beam, segment.row.shift, segment.color)
+                and (segment.label is None or same_label(e.label, segment.label))
+            ),
+            None,
+        )
+        if earlier is None:
+            joined.append(segment)
+        else:
+            earlier.last = segment.last
+    return joined
+
+
+def parse_grid(data: bytes, cycle: str, url: str) -> Grid:
+    with pymupdf.open(stream=data, filetype="pdf") as document:
+        words = page_words(document[0])
+        fills = page_fills(document[0])
+    months = parse_months(words)
+    segments = [s for month in months for s in month_segments(month, words, fills)]
+    legend = parse_legend(words, fills, max(m.rows[-1].bottom for m in months))
+    slots = []
+    for segment in join_wraps(segments):
+        instrument, endstation = match_color(segment.color, legend) or (None, None)
+        label = segment.label
+        if instrument is None and label is None:
+            continue
+        slots.append(
+            GridSlot(
+                beam=segment.row.beam,
+                shift=segment.row.shift,
+                instrument=instrument,
+                endstation=endstation,
+                proposal_id=label and label.proposal_id,
+                activity=label and label.activity,
+                first_day=segment.first,
+                last_day=segment.last,
+            )
+        )
+    slots.sort(key=lambda s: (s.first_day, s.beam, s.shift, s.last_day))
+    return Grid(
+        schema_version=1,
+        facility="lcls",
+        cycle=cycle,
+        source=ScheduleSource(schedule=url),
+        months=[month.first for month in months],
+        slots=slots,
+    )
 
 
 def fetch_grid(cycle: str, source: GridSource) -> Grid:
     url = PDF_ROOT + source.pdf
-    data = download(url, cycle, "application/pdf")
-    with pymupdf.open(stream=data, filetype="pdf") as document:
-        words = [
-            ((x + right) / 2, (y + bottom) / 2, text.strip("(),.:*").upper())
-            for x, y, right, bottom, text, *_ in document[0].get_text("words")
-        ]
-    grid = parse_grid(words, url)
-    if len(grid.pairs) != source.pairs:
-        raise ValueError(
-            f"{cycle}: expected {source.pairs} PDF pairs, found {len(grid.pairs)}"
-        )
+    grid = parse_grid(download(url, cycle, "application/pdf"), cycle, url)
+    if not any(slot.proposal_id for slot in grid.slots):
+        raise ValueError(f"{cycle}: no proposals in the grid")
     return grid
+
+
+def main() -> None:
+    history = HistoryConfig.model_validate_json((LCLS / "history.json").read_bytes())
+    active = ActiveConfig.model_validate_json((LCLS / "active.json").read_bytes())
+    directory = LCLS / "grids"
+    directory.mkdir(exist_ok=True)
+    for cycle, source in (history.cycles | {active.cycle: active}).items():
+        grid = fetch_grid(cycle, source)
+        save(directory / f"{cycle}.json", grid)
+        print(f"{cycle}: {len(grid.slots)} slots")
+
+
+if __name__ == "__main__":
+    main()

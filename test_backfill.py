@@ -7,12 +7,18 @@ from pathlib import Path
 from unittest.mock import patch
 from uuid import NAMESPACE_URL, uuid5
 
-import pymupdf
-from urllib3 import HTTPResponse
-
 from backfill import compare, main
-from models import PDF_ROOT, CalendarEvent, GridSource, Instrument, Schedule
-from sources import Grid, fetch_grid, parse_grid
+from models import (
+    PDF_ROOT,
+    Beam,
+    CalendarEvent,
+    Grid,
+    GridSlot,
+    Instrument,
+    Schedule,
+    ScheduleSource,
+    Shift,
+)
 from sync import calendar_events
 from test_sync import EVENT, SETTINGS, feed, pdf
 
@@ -32,42 +38,31 @@ def event(proposal, start: str) -> CalendarEvent:
     )
 
 
+def slot(proposal: str, day: date, shift: Shift) -> GridSlot:
+    return GridSlot(
+        beam=Beam.LCLS_NC,
+        shift=shift,
+        instrument=Instrument.MFX,
+        endstation=None,
+        proposal_id=proposal,
+        activity=None,
+        first_day=day,
+        last_day=day,
+    )
+
+
+def grid(cycle: str, months: list[date], *slots: GridSlot) -> Grid:
+    return Grid(
+        schema_version=1,
+        facility="lcls",
+        cycle=cycle,
+        source=ScheduleSource(schedule=PDF_URL),
+        months=months,
+        slots=list(slots),
+    )
+
+
 class BackfillTests(unittest.TestCase):
-    def test_grid_uses_column_positions_and_excludes_ued_and_roster(self):
-        with pymupdf.open() as doc:
-            page = doc.new_page(width=720, height=250)
-            page.insert_text((20, 30), "6/1/2018")
-            for day in range(1, 31):
-                page.insert_text((80 + day * 20, 30), str(15 if day == 23 else day))
-            page.insert_text((20, 50), "DAY")
-            page.insert_text((540, 50), "LX35", fontsize=9)
-            page.insert_text((20, 70), "MEV-UED")
-            page.insert_text((78, 70), "DAY")
-            page.insert_text((540, 70), "LX36", fontsize=9)
-            doc.new_page().insert_text((20, 30), "LX37")
-            response = HTTPResponse(
-                status=200,
-                headers={"Content-Type": "application/pdf"},
-                body=doc.tobytes(),
-            )
-        with patch("sources.urllib3.request", return_value=response):
-            grid = fetch_grid("run16", GridSource(pdf="2026-11/example.pdf", pairs=1))
-        self.assertEqual(grid.pairs, {(date(2018, 6, 23), "LX35"): {"DAY"}})
-
-    def test_grid_rejects_missing_headers_and_shifts(self):
-        header = [(20, 30, "9/1/2026")]
-        days = [(80 + day * 20, 30, str(day)) for day in range(1, 31)]
-        for words, message in [
-            ([], "No monthly schedule headers"),
-            (header + days[:-1], "Incomplete day header"),
-            (header + days, "Missing shift rows"),
-        ]:
-            with (
-                self.subTest(message=message),
-                self.assertRaisesRegex(ValueError, message),
-            ):
-                parse_grid(words, PDF_URL)
-
     def test_backfill_checks_manifests_before_fetching_and_preserves_review(self):
         with (
             tempfile.TemporaryDirectory() as tmp,
@@ -78,7 +73,7 @@ class BackfillTests(unittest.TestCase):
             active = SETTINGS | {"start": "2026-10-01"}
             (root / "lcls/active.json").write_text(json.dumps(active))
             history = root / "lcls/history.json"
-            source = {"pdf": SETTINGS["pdf"], "pairs": 1}
+            source = {"pdf": SETTINGS["pdf"]}
             settings = {
                 "start": "2026-09-01",
                 "end_exclusive": "2026-10-01",
@@ -110,13 +105,14 @@ class BackfillTests(unittest.TestCase):
 
             (root / "review").rename(root / "previous")
             event_id = json.loads(raw)["events"][0]["id"]
-            history.write_text(
-                json.dumps(settings | {"instrument_flags": {event_id: ["intersects"]}})
-            )
-            with self.assertRaisesRegex(ValueError, "instrument_flags"):
-                main(root)
+            # The feeds and the grid compute these.
+            for computed in ["intersects", "grid_disagreement"]:
+                flags = {"instrument_flags": {event_id: [computed]}}
+                history.write_text(json.dumps(settings | flags))
+                with self.assertRaisesRegex(ValueError, "instrument_flags"):
+                    main(root)
 
-            flags = ["roster_disagreement", "grid_disagreement"]
+            flags = ["roster_disagreement", "no_instrument_confirmation"]
             history.write_text(
                 json.dumps(settings | {"instrument_flags": {event_id: flags}})
             )
@@ -127,23 +123,20 @@ class BackfillTests(unittest.TestCase):
             self.assertEqual(candidate["cycle_evidence"], "pdf_date")
 
     def test_multi_day_proposal_and_shared_cycle_are_not_interchangeable(self):
-        month = date(2026, 3, 1)
+        months = [date(2026, 3, 1)]
         grids = {
-            "run25": Grid(
-                {month},
-                {
-                    (month, "1012510"): {"NIGHT"},
-                    (date(2026, 3, 5), "1015854"): {"DAY"},
-                },
-                PDF_URL,
+            "run25": grid(
+                "run25",
+                months,
+                slot("1012510", date(2026, 3, 1), Shift.NIGHT),
+                slot("1015854", date(2026, 3, 5), Shift.DAY),
+                slot("1015000", date(2026, 3, 3), Shift.DAY),
             ),
-            "run26": Grid(
-                {month},
-                {
-                    (date(2026, 3, 4), "1012510"): {"DAY"},
-                    (date(2026, 3, 8), "1015920"): {"DAY"},
-                },
-                PDF_URL,
+            "run26": grid(
+                "run26",
+                months,
+                slot("1012510", date(2026, 3, 4), Shift.DAY),
+                slot("1015920", date(2026, 3, 8), Shift.DAY),
             ),
         }
         early = event("1012510", "2026-03-02T08:30:00+00:00")
@@ -161,12 +154,16 @@ class BackfillTests(unittest.TestCase):
             event("1019999", late.start.isoformat()),
         ]
         schedules, report = compare(grids, events)
-        for cycle, expected in [("run25", early), ("run26", late)]:
+        # Early starts after midnight, inside its night shift.
+        for cycle, expected, evidence in [
+            ("run25", early, "pdf_date"),
+            ("run26", late, "pdf_proposal"),
+        ]:
             self.assertEqual(
                 [row.model_dump() for row in schedules[cycle].events],
                 [
                     expected.model_dump()
-                    | {"cycle_evidence": "pdf_proposal", "quality_flags": []}
+                    | {"cycle_evidence": evidence, "quality_flags": []}
                 ],
             )
         self.assertEqual(
@@ -180,7 +177,7 @@ class BackfillTests(unittest.TestCase):
         )
         self.assertEqual(
             [item["reason"] for item in report["pdf_discrepancies"]],
-            ["after_midnight", "adjacent_day"],
+            ["no_feed_proposal", "no_event_in_slot"],
         )
 
     def test_empty_cycle_keeps_diagnostics_without_writing_candidates(self):
@@ -199,7 +196,7 @@ class BackfillTests(unittest.TestCase):
             history = {
                 "start": "2026-09-01",
                 "end_exclusive": "2026-10-01",
-                "cycles": {"run26": {"pdf": SETTINGS["pdf"], "pairs": 1}},
+                "cycles": {"run26": {"pdf": SETTINGS["pdf"]}},
             }
             (root / "lcls/history.json").write_text(json.dumps(history))
             with self.assertRaisesRegex(SystemExit, "run26"):
@@ -215,15 +212,17 @@ class BackfillTests(unittest.TestCase):
     def test_null_proposal_requires_one_printed_pacific_window(self):
         january, march = date(2026, 1, 1), date(2026, 3, 1)
         grids = {
-            "run25": Grid(
-                {january, march},
-                {(january, "1012510"): {"DAY"}, (march, "1012510"): {"NIGHT"}},
-                PDF_URL,
+            "run25": grid(
+                "run25",
+                [january, march],
+                slot("1012510", january, Shift.DAY),
+                slot("1012510", march, Shift.NIGHT),
             ),
-            "run26": Grid(
-                {march},
-                {(march, "1015854"): {"DAY"}, (date(2026, 3, 3), "1015854"): {"DAY"}},
-                PDF_URL,
+            "run26": grid(
+                "run26",
+                [march],
+                slot("1015854", march, Shift.DAY),
+                slot("1015854", date(2026, 3, 3), Shift.DAY),
             ),
         }
         missing_month = event(None, "2026-02-15T12:00:00+00:00")
@@ -245,7 +244,7 @@ class BackfillTests(unittest.TestCase):
         )
         self.assertIsNone(unique.proposal_id)
         self.assertEqual(report["cycles"]["run26"]["date_only"], 1)
-        self.assertEqual(report["cycles"]["run26"]["same_day"], 0)
+        self.assertEqual(report["cycles"]["run26"]["slots_with_events"], 0)
         self.assertEqual(
             report["unassigned"],
             [

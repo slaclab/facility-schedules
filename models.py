@@ -15,7 +15,6 @@ from pydantic import (
     ConfigDict,
     Field,
     PlainSerializer,
-    PositiveInt,
     field_validator,
     model_validator,
 )
@@ -128,7 +127,6 @@ class Window(Model):
 
 class GridSource(Model):
     pdf: str = Field(pattern=rf"^{PDF_PATH}$")
-    pairs: PositiveInt
 
 
 class ActiveConfig(GridSource, Window):
@@ -159,9 +157,9 @@ class QualityFlag(StrEnum):
     MULTI_DAY = "multi_day"
 
 
+# Set by hand; the grid's colors compute grid_disagreement.
 InstrumentFlag = Literal[
     QualityFlag.ROSTER_DISAGREEMENT,
-    QualityFlag.GRID_DISAGREEMENT,
     QualityFlag.NO_INSTRUMENT_CONFIRMATION,
 ]
 
@@ -270,6 +268,50 @@ class Schedule(Model):
         return self
 
 
+class Shift(StrEnum):
+    DAY = "day"
+    NIGHT = "night"
+
+
+class Beam(StrEnum):
+    LCLS_NC = "lcls-nc"
+    LCLS_SC = "lcls-sc"
+    MEV_UED = "mev-ued"
+
+
+class GridSlot(Model):
+    beam: Beam
+    shift: Shift
+    # Read from the bar's color; None when the legend lacks it.
+    instrument: Instrument | None
+    endstation: Endstation | None
+    proposal_id: Proposal | None
+    # Printed in place of a proposal number, e.g. COMM or PCS.
+    activity: Annotated[str, Field(pattern=r"^\S+$")] | None
+    first_day: date
+    last_day: date
+
+    @model_validator(mode="after")
+    def check_slot(self) -> Self:
+        if self.last_day < self.first_day:
+            raise ValueError("last_day must not precede first_day")
+        if self.proposal_id and self.activity:
+            raise ValueError("Expected a proposal or an activity, not both")
+        if self.endstation and self.instrument != Instrument.RIX:
+            raise ValueError("Endstations belong to RIX")
+        return self
+
+
+class Grid(Model):
+    schema_version: SchemaVersion
+    facility: Literal["lcls"]
+    cycle: Cycle
+    source: ScheduleSource
+    # First day of each month the grid prints.
+    months: list[date] = Field(min_length=1)
+    slots: list[GridSlot] = Field(min_length=1)
+
+
 class Person(Model):
     name: str = Field(pattern=r"\S")
     given_name: str | None
@@ -349,6 +391,7 @@ if __name__ == "__main__":
         ("schedule.json", Schedule),
         ("cycles.json", ScheduleCycles),
         ("roster.json", Roster),
+        ("grid.json", Grid),
     ):
         (ROOT / "schemas" / filename).write_text(
             json.dumps(schedule_schema(model), indent=2) + "\n"
