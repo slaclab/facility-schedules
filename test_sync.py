@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from datetime import date, datetime
+from itertools import pairwise
 from pathlib import Path
 from unittest.mock import patch
 from uuid import NAMESPACE_URL, UUID, uuid5
@@ -28,7 +29,15 @@ from models import (
     Shift,
     schedule_schema,
 )
-from sync import Cell, build_schedule, event_cells, proposal_id, refresh
+from sync import (
+    Cell,
+    build_schedule,
+    cycle_period,
+    event_cells,
+    proposal_id,
+    refresh,
+    xray_cycles,
+)
 from test_sources import RED, Sheet
 
 SETTINGS = {
@@ -70,8 +79,8 @@ def feed(*events: str) -> HTTPResponse:
     )
 
 
-def local(day: int, hour: int) -> datetime:
-    return datetime(2026, 9, day, hour, tzinfo=PACIFIC)
+def local(day: int, hour: int, month: int = 9) -> datetime:
+    return datetime(2026, month, day, hour, tzinfo=PACIFIC)
 
 
 def calendar_event(proposal: str | None, start: datetime, end: datetime):
@@ -523,6 +532,81 @@ class GridEvidenceTests(unittest.TestCase):
         )
 
 
+class CyclePeriodTests(unittest.TestCase):
+    def period(
+        self, slots, events, roster=frozenset({"1012510", "1012511"})
+    ) -> tuple[datetime | None, datetime | None]:
+        grid = Grid(
+            schema_version=1,
+            facility="lcls",
+            cycle="run27",
+            source=ScheduleSource(schedule=PDF_ROOT + SETTINGS["pdf"]),
+            months=[date(2026, month, 1) for month in (9, 10, 11)],
+            slots=[
+                GridSlot(
+                    beam=Beam.LCLS_NC,
+                    shift=shift,
+                    instrument=Instrument.MFX,
+                    endstation=None,
+                    proposal_id=proposal,
+                    activity=None,
+                    first_day=first,
+                    last_day=last,
+                )
+                for proposal, shift, first, last in slots
+            ],
+        )
+        schedule = build_schedule(
+            "run27", grid, [calendar_event(*event) for event in events]
+        )
+        period = cycle_period(schedule, grid, set(roster))
+        return period.start_time, period.end_time
+
+    def test_cycle_spans_the_shifts_the_grid_and_a_calendar_agree_on(self):
+        day, night = Shift.DAY, Shift.NIGHT
+        slots = [
+            ("1012510", day, date(2026, 9, 3), date(2026, 9, 4)),
+            ("1012511", night, date(2026, 9, 5), date(2026, 9, 5)),
+            ("1019999", day, date(2026, 9, 8), date(2026, 9, 8)),
+        ]
+        events = [
+            # Off its bars, a setup day does not count.
+            ("1012510", local(2, 6), local(2, 18)),
+            # Short events still open the whole shift.
+            ("1012510", local(3, 7), local(3, 9)),
+            ("1012510", local(4, 6), local(4, 18)),
+            ("1012511", local(5, 18), local(6, 6)),
+            # Spills into September 6's day, where no bar is.
+            ("1012511", local(6, 4), local(6, 16)),
+            ("1019999", local(8, 6), local(8, 18)),
+            (None, local(9, 6), local(9, 18)),
+        ]
+        self.assertEqual(self.period(slots, events), (local(3, 6), local(6, 6)))
+        self.assertEqual(self.period(slots, events, set()), (None, None))
+
+    def test_only_full_shifts_set_the_shift_times(self):
+        slots = [("1012510", Shift.DAY, date(2026, 9, 1), date(2026, 9, 3))]
+        full = ("1012510", local(1, 6), local(1, 18))
+        partial = [("1012510", local(day, 8), local(day, 10)) for day in (2, 3)]
+        self.assertEqual(
+            self.period(slots, [full, *partial]), (local(1, 6), local(3, 18))
+        )
+        self.assertEqual(self.period(slots, partial), (None, None))
+
+    def test_each_end_uses_the_shift_times_of_its_month(self):
+        slots = [
+            ("1012510", Shift.DAY, date(2026, 9, 1), date(2026, 9, 1)),
+            ("1012511", Shift.NIGHT, date(2026, 11, 30), date(2026, 11, 30)),
+        ]
+        events = [
+            ("1012510", local(1, 9), local(1, 21)),
+            ("1012511", local(30, 18, month=11), local(1, 6, month=12)),
+        ]
+        self.assertEqual(
+            self.period(slots, events), (local(1, 9), local(1, 6, month=12))
+        )
+
+
 class RepositoryTests(unittest.TestCase):
     def test_schema_matches_published_model(self):
         self.assertEqual(
@@ -630,6 +714,17 @@ class RepositoryTests(unittest.TestCase):
                         for e in rebuilt.events
                     ],
                 )
+
+    def test_committed_cycle_dates_follow_schedules_and_rosters(self):
+        committed = ScheduleCycles.model_validate_json(
+            (LCLS / "xray/cycles.json").read_bytes()
+        )
+        self.assertEqual(committed, xray_cycles(LCLS))
+        dated = [cycle for cycle in committed.cycles if cycle.start_time]
+        self.assertGreaterEqual(len(dated), 16)
+        for earlier, later in pairwise(dated):
+            with self.subTest(cycle=later.name):
+                self.assertLessEqual(earlier.end_time, later.start_time)
 
     def test_archived_schedules(self):
         paths = list(LCLS.glob("run*.json"))
