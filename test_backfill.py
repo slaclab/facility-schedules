@@ -38,11 +38,17 @@ def event(proposal, start: str) -> CalendarEvent:
     )
 
 
-def slot(proposal: str, day: date, shift: Shift) -> GridSlot:
+def slot(
+    proposal: str,
+    day: date,
+    shift: Shift,
+    beam: Beam = Beam.LCLS_NC,
+    instrument: Instrument = Instrument.MFX,
+) -> GridSlot:
     return GridSlot(
-        beam=Beam.LCLS_NC,
+        beam=beam,
         shift=shift,
-        instrument=Instrument.MFX,
+        instrument=instrument,
         endstation=None,
         proposal_id=proposal,
         activity=None,
@@ -179,6 +185,33 @@ class BackfillTests(unittest.TestCase):
             [item["reason"] for item in report["pdf_discrepancies"]],
             ["no_feed_proposal", "no_event_in_slot"],
         )
+
+    def test_ued_bars_neither_widen_cycles_nor_need_a_feed(self):
+        months = [date(2026, 3, 1)]
+        # No calendar covers MeV-UED, and its bars start early.
+        ued = slot("U110", date(2026, 3, 1), Shift.DAY, Beam.MEV_UED, Instrument.UED)
+        grids = {
+            "run25": grid(
+                "run25", months, slot("1012510", date(2026, 3, 2), Shift.DAY)
+            ),
+            "run26": grid(
+                "run26", months, ued, slot("1015854", date(2026, 3, 10), Shift.DAY)
+            ),
+        }
+        unlabelled = event(None, "2026-03-02T17:00:00+00:00")
+        events = [
+            event("1012510", "2026-03-02T16:00:00+00:00"),
+            unlabelled,
+            event("1015854", "2026-03-10T16:00:00+00:00"),
+        ]
+        schedules, report = compare(grids, events)
+        self.assertEqual(
+            [row.id for row in schedules["run25"].events],
+            [events[0].id, unlabelled.id],
+        )
+        self.assertEqual(report["unassigned"], [])
+        self.assertEqual(report["pdf_discrepancies"], [])
+        self.assertEqual(report["cycles"]["run26"]["pdf_slots"], 1)
 
     def test_empty_cycle_keeps_diagnostics_without_writing_candidates(self):
         with (

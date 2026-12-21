@@ -7,6 +7,7 @@ from models import (
     PACIFIC,
     ROOT,
     ActiveConfig,
+    Beam,
     CalendarEvent,
     CycleEvidence,
     Grid,
@@ -16,6 +17,11 @@ from models import (
 )
 from sources import fetch_grid
 from sync import Cell, build_schedule, event_cells, fetch_events, slot_cells
+
+
+def xray_slots(grid: Grid) -> list[GridSlot]:
+    # No calendar covers MeV-UED; its bars start early.
+    return [s for s in grid.slots if s.proposal_id and s.beam != Beam.MEV_UED]
 
 
 def discrepancy(slot: GridSlot, covered: dict[str, set[Cell]]) -> str | None:
@@ -36,7 +42,7 @@ def partition(
     windows = []
     proposals = defaultdict(list)
     for cycle, grid in grids.items():
-        printed = [slot for slot in grid.slots if slot.proposal_id]
+        printed = xray_slots(grid)
         first = min(slot.first_day for slot in printed)
         window = (cycle, first, max(slot.last_day for slot in printed))
         windows.append(window)
@@ -86,7 +92,7 @@ def compare(
     summary = {}
     differences = []
     for cycle, grid in grids.items():
-        printed = [slot for slot in grid.slots if slot.proposal_id]
+        printed = xray_slots(grid)
         matched = 0
         for slot in printed:
             reason = discrepancy(slot, covered)
