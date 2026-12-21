@@ -44,18 +44,20 @@ jobs:
         run: |
           cycle=$(jq -er '.cycle | select(test("^run[0-9]+$"))' lcls/active.json)
           branch="review/lcls-$cycle"
-          path="lcls/$cycle.json"
           echo "BRANCH=$branch" >> "$GITHUB_ENV"
-          echo "SCHEDULE=$path" >> "$GITHUB_ENV"
+          # The grid goes first so the schedule lands last.
+          files="lcls/grids/$cycle.json lcls/$cycle.json"
+          echo "FILES=$files" >> "$GITHUB_ENV"
           ref=HEAD
           if git show-ref --verify --quiet "refs/remotes/origin/$branch"; then
             ref="origin/$branch"
           fi
-          old=$(git ls-tree --format='%(objectname)' "$ref" -- "$path")
-          echo "PREVIOUS=$old" >> "$GITHUB_ENV"
-          if [[ -n "$old" && "$ref" != HEAD ]]; then
-            git show "$ref:$path" > "$path"
-          fi
+          echo "REF=$ref" >> "$GITHUB_ENV"
+          for path in $files; do
+            if [[ "$ref" != HEAD ]] && git cat-file -e "$ref:$path" 2>/dev/null; then
+              git show "$ref:$path" > "$path"
+            fi
+          done
       - name: Validate the schedule PDF and calendars
         run: uv run --locked python sync.py
       - name: Update the review branch only
@@ -63,15 +65,25 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           repo="repos/$GITHUB_REPOSITORY"
-          if [[ "$PREVIOUS" == "$(git hash-object "$SCHEDULE")" ]]; then
+          changed=()
+          for path in $FILES; do
+            old=$(git ls-tree --format='%(objectname)' "$REF" -- "$path")
+            if [[ "$old" != "$(git hash-object "$path")" ]]; then
+              changed+=("$path=$old")
+            fi
+          done
+          if [[ ${#changed[@]} -eq 0 ]]; then
             echo "Schedule unchanged"
             exit 0
           fi
           if ! git show-ref --verify --quiet "refs/remotes/origin/$BRANCH"; then
             gh api --silent "$repo/git/refs" -f ref="refs/heads/$BRANCH" -f sha="$GITHUB_SHA"
           fi
-          jq -n --rawfile data "$SCHEDULE" --arg branch "$BRANCH" --arg sha "$PREVIOUS" \
-            '{message: "Refresh the LCLS schedule", branch: $branch, content: ($data | @base64)}
-             + (if $sha == "" then {} else {sha: $sha} end)' |
-            gh api --silent --method PUT "$repo/contents/$SCHEDULE" --input -
+          for entry in "${changed[@]}"; do
+            path="${entry%=*}"
+            jq -n --rawfile data "$path" --arg branch "$BRANCH" --arg sha "${entry#*=}" \
+              '{message: "Refresh the LCLS schedule", branch: $branch, content: ($data | @base64)}
+               + (if $sha == "" then {} else {sha: $sha} end)' |
+              gh api --silent --method PUT "$repo/contents/$path" --input -
+          done
           echo "Review [$BRANCH]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$BRANCH)" >> "$GITHUB_STEP_SUMMARY"

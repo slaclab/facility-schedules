@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Beam": {
+      "enum": [
+        "lcls-nc",
+        "lcls-sc",
+        "mev-ued"
+      ],
+      "title": "Beam",
+      "type": "string"
+    },
+    "Endstation": {
+      "enum": [
+        "chemrixs",
+        "qrixs"
+      ],
+      "title": "Endstation",
+      "type": "string"
+    },
+    "GridSlot": {
+      "additionalProperties": false,
+      "properties": {
+        "beam": {
+          "$ref": "#/$defs/Beam"
+        },
+        "shift": {
+          "$ref": "#/$defs/Shift"
+        },
+        "instrument": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Instrument"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "endstation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Endstation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proposal_id": {
+          "anyOf": [
+            {
+              "pattern": "^([0-9]{7}|[LXP][0-9]{5}|[LXPU][0-9]{3}|L[A-Z][0-9]{2})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Proposal Id"
+        },
+        "activity": {
+          "anyOf": [
+            {
+              "pattern": "^\\S+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Activity"
+        },
+        "first_day": {
+          "format": "date",
+          "title": "First Day",
+          "type": "string"
+        },
+        "last_day": {
+          "format": "date",
+          "title": "Last Day",
+          "type": "string"
+        }
+      },
+      "required": [
+        "beam",
+        "shift",
+        "instrument",
+        "endstation",
+        "proposal_id",
+        "activity",
+        "first_day",
+        "last_day"
+      ],
+      "title": "GridSlot",
+      "type": "object"
+    },
+    "Instrument": {
+      "enum": [
+        "amo",
+        "sxr",
+        "tmo",
+        "rix",
+        "txi",
+        "xpp",
+        "xcs",
+        "mfx",
+        "cxi",
+        "mec",
+        "ued",
+        "ssc"
+      ],
+      "title": "Instrument",
+      "type": "string"
+    },
+    "ScheduleSource": {
+      "additionalProperties": false,
+      "properties": {
+        "schedule": {
+          "pattern": "^https://lcls\\.slac\\.stanford\\.edu/sites/default/files/[0-9]{4}-[0-9]{2}/[A-Za-z0-9_-]+\\.pdf$",
+          "title": "Schedule",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schedule"
+      ],
+      "title": "ScheduleSource",
+      "type": "object"
+    },
+    "Shift": {
+      "enum": [
+        "day",
+        "night"
+      ],
+      "title": "Shift",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "facility": {
+      "const": "lcls",
+      "title": "Facility",
+      "type": "string"
+    },
+    "cycle": {
+      "pattern": "^run[0-9]+$",
+      "title": "Cycle",
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/$defs/ScheduleSource"
+    },
+    "months": {
+      "items": {
+        "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Months",
+      "type": "array"
+    },
+    "slots": {
+      "items": {
+        "$ref": "#/$defs/GridSlot"
+      },
+      "minItems": 1,
+      "title": "Slots",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "facility",
+    "cycle",
+    "source",
+    "months",
+    "slots"
+  ],
+  "title": "Grid",
+  "type": "object"
+}

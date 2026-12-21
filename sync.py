@@ -2,6 +2,7 @@ import json
 from collections import Counter, defaultdict
 from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
+from typing import NamedTuple
 from uuid import NAMESPACE_URL, UUID, uuid5
 
 import recurring_ical_events
@@ -14,13 +15,19 @@ from models import (
     CalendarEvent,
     CalendarName,
     CycleEvidence,
+    Grid,
+    GridSlot,
     QualityFlag,
     Schedule,
     ScheduleEvent,
-    ScheduleSource,
+    Shift,
     instrument,
 )
-from sources import PROPOSAL, Grid, download, fetch_grid
+from sources import PROPOSAL, download, fetch_grid, save
+
+# Shifts start at 06:00 or 09:00; these split both.
+DAY_START = time(7, 30)
+NIGHT_START = time(19, 30)
 
 SINGLE_FIELDS = {
     "UID",
@@ -64,19 +71,85 @@ def intersecting_ids(events: list[CalendarEvent]) -> set[UUID]:
     return intersecting
 
 
+class Cell(NamedTuple):
+    day: date
+    shift: Shift
+
+
+def cell_bounds(cell: Cell) -> tuple[datetime, datetime]:
+    day_start = datetime.combine(cell.day, DAY_START, PACIFIC)
+    night_start = datetime.combine(cell.day, NIGHT_START, PACIFIC)
+    if cell.shift == Shift.DAY:
+        return day_start, night_start
+    next_day = cell.day + timedelta(days=1)
+    return night_start, datetime.combine(next_day, DAY_START, PACIFIC)
+
+
+def event_cells(event: CalendarEvent) -> list[Cell]:
+    first = event.local_start.date() - timedelta(days=1)
+    days = (event.end.astimezone(PACIFIC).date() - first).days + 1
+    cells = []
+    for offset in range(days):
+        for shift in Shift:
+            cell = Cell(first + timedelta(days=offset), shift)
+            start, end = cell_bounds(cell)
+            # A quarter keeps the 1.5 h a shift spills past its split.
+            if 4 * (min(end, event.end) - max(start, event.start)) >= end - start:
+                cells.append(cell)
+    if cells:
+        return cells
+    # Short events take the shift holding their midpoint.
+    middle = (event.start + (event.end - event.start) / 2).astimezone(PACIFIC)
+    if middle.time() < DAY_START:
+        return [Cell(middle.date() - timedelta(days=1), Shift.NIGHT)]
+    if middle.time() < NIGHT_START:
+        return [Cell(middle.date(), Shift.DAY)]
+    return [Cell(middle.date(), Shift.NIGHT)]
+
+
+def slot_cells(slot: GridSlot) -> set[Cell]:
+    days = (slot.last_day - slot.first_day).days + 1
+    return {
+        Cell(slot.first_day + timedelta(days=offset), slot.shift)
+        for offset in range(days)
+    }
+
+
+def grid_cells(grid: Grid) -> dict[Cell, list[GridSlot]]:
+    cells = defaultdict(list)
+    for slot in grid.slots:
+        for cell in slot_cells(slot):
+            cells[cell].append(slot)
+    return cells
+
+
 def build_schedule(cycle: str, grid: Grid, events: list[CalendarEvent]) -> Schedule:
-    proposals = {pid for _, pid in grid.pairs}
+    proposals = {slot.proposal_id for slot in grid.slots} - {None}
+    cells = grid_cells(grid)
     intersecting = intersecting_ids(events)
     rows = []
     for event in events:
         proposal = event.proposal_id
-        if (event.local_start.date(), proposal) in grid.pairs:
+        matches = [
+            slot
+            for cell in event_cells(event)
+            for slot in cells.get(cell, [])
+            if proposal and slot.proposal_id == proposal
+        ]
+        if matches:
             evidence = CycleEvidence.PDF_DATE
         elif proposal in proposals:
             evidence = CycleEvidence.PDF_PROPOSAL
         else:
             evidence = CycleEvidence.DATE_ONLY
         flags: list[QualityFlag] = []
+        # Off its shifts, the proposal's bars anywhere decide.
+        drawn = matches or [
+            s for s in grid.slots if proposal and s.proposal_id == proposal
+        ]
+        colors = {slot.instrument for slot in drawn} - {None}
+        if colors and event.instrument not in colors:
+            flags.append(QualityFlag.GRID_DISAGREEMENT)
         if event.id in intersecting:
             flags.append(QualityFlag.INTERSECTS)
         if event.end - event.start >= timedelta(days=1):
@@ -91,7 +164,7 @@ def build_schedule(cycle: str, grid: Grid, events: list[CalendarEvent]) -> Sched
         facility="lcls",
         cycle=cycle,
         timezone="America/Los_Angeles",
-        source=ScheduleSource(schedule=grid.url),
+        source=grid.source,
         events=rows,
     )
 
@@ -330,9 +403,9 @@ def refresh(config: ActiveConfig, directory: Path, today: date) -> Path:
     print(f"{cycle}: {len(events)} events, {unmatched} without a unique proposal")
     for calendar in sorted(config.calendars):
         print(f"{calendar}: {counts[calendar]}")
-    temporary = path.with_suffix(".json.tmp")
-    temporary.write_text(schedule.model_dump_json(indent=2) + "\n")
-    temporary.replace(path)
+    save(path, schedule)
+    (directory / "grids").mkdir(exist_ok=True)
+    save(directory / "grids" / f"{cycle}.json", grid)
     return path
 
 

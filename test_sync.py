@@ -1,31 +1,39 @@
 import json
 import tempfile
 import unittest
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from unittest.mock import patch
-from uuid import UUID
+from uuid import NAMESPACE_URL, UUID, uuid5
 
-import pymupdf
 from pydantic import ValidationError
 from urllib3 import HTTPResponse
 
 from models import (
     LCLS,
+    PACIFIC,
+    PDF_ROOT,
     ROOT,
     ActiveConfig,
+    Beam,
+    CalendarEvent,
+    Grid,
+    GridSlot,
     HistoryConfig,
+    Instrument,
     Roster,
     Schedule,
     ScheduleCycles,
+    ScheduleSource,
+    Shift,
     schedule_schema,
 )
-from sync import proposal_id, refresh
+from sync import Cell, build_schedule, event_cells, proposal_id, refresh
+from test_sources import RED, Sheet
 
 SETTINGS = {
     "cycle": "run27",
     "pdf": "2026-11/example.pdf",
-    "pairs": 1,
     "start": "2026-09-01",
     "end_exclusive": "2027-06-01",
     "calendars": {"MFX": "example"},
@@ -40,17 +48,14 @@ SUMMARY:MFX 1012510 Example (Contact)
 DESCRIPTION:private notes"""
 
 
-def pdf() -> HTTPResponse:
-    with pymupdf.open() as doc:
-        page = doc.new_page(width=900, height=160)
-        page.insert_text((20, 30), "9/1/2026")
-        for day in range(1, 31):
-            page.insert_text((80 + day * 25, 30), str(day))
-        page.insert_text((20, 50), "DAY", fontsize=7)
-        page.insert_text((95, 50), "1012510", fontsize=7)
-        return HTTPResponse(
-            status=200, headers={"Content-Type": "application/pdf"}, body=doc.tobytes()
-        )
+def pdf(label: str = "1012510") -> HTTPResponse:
+    sheet = Sheet()
+    day, _ = sheet.month(date(2026, 9, 1), ["Day", "Night"])
+    sheet.bar(day, 1, 1, RED, (1, label))
+    sheet.legend({"MFX": RED})
+    return HTTPResponse(
+        status=200, headers={"Content-Type": "application/pdf"}, body=sheet.pdf()
+    )
 
 
 def feed(*events: str) -> HTTPResponse:
@@ -62,6 +67,22 @@ def feed(*events: str) -> HTTPResponse:
         status=200,
         headers={"Content-Type": "text/calendar; charset=utf-8"},
         body=("\n".join(lines) + "\n").replace("\n", "\r\n").encode(),
+    )
+
+
+def local(day: int, hour: int) -> datetime:
+    return datetime(2026, 9, day, hour, tzinfo=PACIFIC)
+
+
+def calendar_event(proposal: str | None, start: datetime, end: datetime):
+    return CalendarEvent(
+        id=uuid5(NAMESPACE_URL, f"{proposal}/{start}"),
+        calendar="MFX",
+        instrument=Instrument.MFX,
+        proposal_id=proposal,
+        start=start,
+        end=end,
+        last_modified=start,
     )
 
 
@@ -247,13 +268,15 @@ RDATE;VALUE=PERIOD:20270315T010000Z/20270315T030000Z""",
                     [r["start"] for r in rows], ["2026-09-01T07:00:00+00:00"]
                 )
 
-    def test_pdf_failure_preserves_previous_file(self):
-        self.request.side_effect = [pdf(), feed(EVENT), pdf()]
+    def test_grid_without_proposals_preserves_previous_files(self):
+        self.request.side_effect = [pdf(), feed(EVENT), pdf("COMM")]
         path = refresh(CONFIG, self.directory, TODAY)
-        previous = path.read_bytes()
-        with self.assertRaisesRegex(ValueError, "expected 2 PDF pairs, found 1"):
-            refresh(CONFIG.model_copy(update={"pairs": 2}), self.directory, TODAY)
-        self.assertEqual(path.read_bytes(), previous)
+        grid = self.directory / "grids/run27.json"
+        self.assertEqual(Grid.model_validate_json(grid.read_bytes()).cycle, "run27")
+        previous = path.read_bytes(), grid.read_bytes()
+        with self.assertRaisesRegex(ValueError, "no proposals in the grid"):
+            refresh(CONFIG, self.directory, TODAY)
+        self.assertEqual((path.read_bytes(), grid.read_bytes()), previous)
 
     def test_wrong_cycle_baseline_is_not_overwritten(self):
         self.request.side_effect = [pdf(), feed(EVENT), pdf(), feed(EVENT)]
@@ -435,6 +458,71 @@ RDATE;VALUE=PERIOD:20270315T010000Z/20270315T030000Z""",
                 self.assertEqual(proposal_id(title), expected)
 
 
+class GridEvidenceTests(unittest.TestCase):
+    def test_events_take_the_shifts_they_fill(self):
+        august, september = date(2026, 8, 31), date(2026, 9, 1)
+        day, night = Shift.DAY, Shift.NIGHT
+        for start, end, expected in [
+            (local(1, 9), local(1, 21), [(september, day)]),
+            (local(1, 21), local(2, 9), [(september, night)]),
+            (local(1, 6), local(1, 18), [(september, day)]),
+            (local(1, 0), local(1, 12), [(august, night), (september, day)]),
+            (local(1, 10), local(1, 12), [(september, day)]),
+            (local(1, 3), local(1, 4), [(august, night)]),
+            (local(1, 20), local(1, 21), [(september, night)]),
+        ]:
+            with self.subTest(start=start, end=end):
+                self.assertEqual(
+                    event_cells(calendar_event(None, start, end)),
+                    [Cell(*cell) for cell in expected],
+                )
+
+    def test_evidence_and_disagreement_follow_the_bars(self):
+        def slot(proposal, instrument, shift, first, last=None) -> GridSlot:
+            return GridSlot(
+                beam=Beam.LCLS_NC,
+                shift=shift,
+                instrument=instrument,
+                endstation=None,
+                proposal_id=proposal,
+                activity=None,
+                first_day=date(2026, 9, first),
+                last_day=date(2026, 9, last or first),
+            )
+
+        grid = Grid(
+            schema_version=1,
+            facility="lcls",
+            cycle="run27",
+            source=ScheduleSource(schedule=PDF_ROOT + SETTINGS["pdf"]),
+            months=[date(2026, 9, 1)],
+            slots=[
+                slot("1012510", Instrument.MFX, Shift.DAY, 1, 2),
+                slot("1012510", Instrument.CXI, Shift.NIGHT, 3),
+                slot("1012511", Instrument.CXI, Shift.NIGHT, 5),
+                slot("1012512", None, Shift.DAY, 7),
+            ],
+        )
+        cases = [
+            ("1012510", local(1, 9), local(1, 21), "pdf_date", []),
+            # The CXI bar on its shift decides.
+            ("1012510", local(3, 21), local(4, 9), "pdf_date", ["grid_disagreement"]),
+            ("1012510", local(4, 9), local(4, 21), "pdf_proposal", []),
+            ("1012511", local(5, 21), local(6, 9), "pdf_date", ["grid_disagreement"]),
+            # Off its shifts, all its bars decide.
+            ("1012511", local(8, 9), local(8, 21), "pdf_proposal", ["grid_disagreement"]),
+            ("1012512", local(7, 9), local(7, 21), "pdf_date", []),
+            ("1019999", local(10, 9), local(10, 21), "date_only", []),
+            (None, local(11, 9), local(11, 21), "date_only", []),
+        ]  # fmt: skip
+        events = [calendar_event(*case[:3]) for case in cases]
+        schedule = build_schedule("run27", grid, events)
+        self.assertEqual(
+            [(e.cycle_evidence, e.quality_flags) for e in schedule.events],
+            [(evidence, flags) for *_, evidence, flags in cases],
+        )
+
+
 class RepositoryTests(unittest.TestCase):
     def test_schema_matches_published_model(self):
         self.assertEqual(
@@ -447,6 +535,10 @@ class RepositoryTests(unittest.TestCase):
         self.assertEqual(
             json.loads((ROOT / "schemas/roster.json").read_text()),
             schedule_schema(Roster),
+        )
+        self.assertEqual(
+            json.loads((ROOT / "schemas/grid.json").read_text()),
+            schedule_schema(Grid),
         )
 
     def test_cycles_can_have_partial_dates(self):
@@ -495,7 +587,6 @@ class RepositoryTests(unittest.TestCase):
         for change in [
             {"cycle": "../run27"},
             {"pdf": "../example.pdf"},
-            {"pairs": "1"},
             {"start": SETTINGS["end_exclusive"]},
             {"calendars": {"unknown": "a"}},
             {"calendars": {"MFX": "a", "CXI": "a"}},
@@ -503,6 +594,42 @@ class RepositoryTests(unittest.TestCase):
         ]:
             with self.subTest(change=change), self.assertRaises(ValidationError):
                 ActiveConfig.model_validate_json(json.dumps(SETTINGS | change))
+
+    def test_committed_evidence_follows_committed_grids(self):
+        history = HistoryConfig.model_validate_json(
+            (LCLS / "history.json").read_bytes()
+        )
+        paths = sorted(LCLS.glob("run*.json"))
+        self.assertEqual(
+            [p.name for p in paths],
+            sorted(p.name for p in (LCLS / "grids").glob("run*.json")),
+        )
+        for path in paths:
+            with self.subTest(path=path.name):
+                schedule = Schedule.model_validate_json(path.read_bytes())
+                grid = Grid.model_validate_json(
+                    (LCLS / "grids" / path.name).read_bytes()
+                )
+                self.assertEqual(
+                    (grid.cycle, grid.source), (schedule.cycle, schedule.source)
+                )
+                events = [
+                    CalendarEvent.model_validate(
+                        event.model_dump(exclude={"cycle_evidence", "quality_flags"})
+                    )
+                    for event in schedule.events
+                ]
+                rebuilt = build_schedule(schedule.cycle, grid, events)
+                self.assertEqual(
+                    [(e.cycle_evidence, e.quality_flags) for e in schedule.events],
+                    [
+                        (
+                            e.cycle_evidence,
+                            e.quality_flags + history.instrument_flags.get(e.id, []),
+                        )
+                        for e in rebuilt.events
+                    ],
+                )
 
     def test_archived_schedules(self):
         paths = list(LCLS.glob("run*.json"))

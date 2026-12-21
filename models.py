@@ -15,7 +15,7 @@ from pydantic import (
     ConfigDict,
     Field,
     PlainSerializer,
-    PositiveInt,
+    WithJsonSchema,
     field_validator,
     model_validator,
 )
@@ -82,6 +82,35 @@ def check_version(value: object) -> object:
 
 
 SchemaVersion = Annotated[Literal[1], BeforeValidator(check_version)]
+MONTH = r"^[0-9]{4}-(0[1-9]|1[0-2])$"
+
+
+def parse_month(value: object) -> object:
+    if not isinstance(value, str):
+        return value
+    if not re.fullmatch(MONTH, value):
+        raise ValueError("Expected an ISO 8601 month, YYYY-MM")
+    return date.fromisoformat(f"{value}-01")
+
+
+def check_first_day(value: date) -> date:
+    if value.day != 1:
+        raise ValueError("Expected the first day of a month")
+    return value
+
+
+def month_text(value: date) -> str:
+    return f"{value.year:04d}-{value.month:02d}"
+
+
+# JSON says 2026-09; Python holds its first day.
+CalendarMonth = Annotated[
+    date,
+    BeforeValidator(parse_month),
+    AfterValidator(check_first_day),
+    PlainSerializer(month_text, when_used="json"),
+    WithJsonSchema({"type": "string", "pattern": MONTH}),
+]
 
 
 class Model(BaseModel):
@@ -128,7 +157,6 @@ class Window(Model):
 
 class GridSource(Model):
     pdf: str = Field(pattern=rf"^{PDF_PATH}$")
-    pairs: PositiveInt
 
 
 class ActiveConfig(GridSource, Window):
@@ -159,9 +187,9 @@ class QualityFlag(StrEnum):
     MULTI_DAY = "multi_day"
 
 
+# Set by hand; the grid's colors compute grid_disagreement.
 InstrumentFlag = Literal[
     QualityFlag.ROSTER_DISAGREEMENT,
-    QualityFlag.GRID_DISAGREEMENT,
     QualityFlag.NO_INSTRUMENT_CONFIRMATION,
 ]
 
@@ -270,6 +298,50 @@ class Schedule(Model):
         return self
 
 
+class Shift(StrEnum):
+    DAY = "day"
+    NIGHT = "night"
+
+
+class Beam(StrEnum):
+    LCLS_NC = "lcls-nc"
+    LCLS_SC = "lcls-sc"
+    MEV_UED = "mev-ued"
+
+
+class GridSlot(Model):
+    beam: Beam
+    shift: Shift
+    # Read from the bar's color; None when the legend lacks it.
+    instrument: Instrument | None
+    endstation: Endstation | None
+    proposal_id: Proposal | None
+    # Printed in place of a proposal number, e.g. COMM or PCS.
+    activity: Annotated[str, Field(pattern=r"^\S+$")] | None
+    first_day: date
+    last_day: date
+
+    @model_validator(mode="after")
+    def check_slot(self) -> Self:
+        if self.last_day < self.first_day:
+            raise ValueError("last_day must not precede first_day")
+        if self.proposal_id and self.activity:
+            raise ValueError("Expected a proposal or an activity, not both")
+        if self.endstation and self.instrument != Instrument.RIX:
+            raise ValueError("Endstations belong to RIX")
+        return self
+
+
+class Grid(Model):
+    schema_version: SchemaVersion
+    facility: Literal["lcls"]
+    cycle: Cycle
+    source: ScheduleSource
+    # Months the grid prints; Run 21 skips six.
+    months: list[CalendarMonth] = Field(min_length=1)
+    slots: list[GridSlot] = Field(min_length=1)
+
+
 class Person(Model):
     name: str = Field(pattern=r"\S")
     given_name: str | None
@@ -349,6 +421,7 @@ if __name__ == "__main__":
         ("schedule.json", Schedule),
         ("cycles.json", ScheduleCycles),
         ("roster.json", Roster),
+        ("grid.json", Grid),
     ):
         (ROOT / "schemas" / filename).write_text(
             json.dumps(schedule_schema(model), indent=2) + "\n"

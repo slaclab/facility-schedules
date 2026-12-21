@@ -1,36 +1,38 @@
 import json
 from collections import Counter, defaultdict
-from datetime import date, datetime, time, timedelta
+from datetime import datetime, time
 from pathlib import Path
 
 from models import (
     PACIFIC,
     ROOT,
     ActiveConfig,
+    Beam,
     CalendarEvent,
     CycleEvidence,
+    Grid,
+    GridSlot,
     HistoryConfig,
     Schedule,
 )
-from sources import Grid, fetch_grid
-from sync import build_schedule, fetch_events
+from sources import fetch_grid
+from sync import Cell, build_schedule, event_cells, fetch_events, slot_cells
 
 
-def discrepancy(day: date, shifts: set[str], starts: list[datetime]) -> str | None:
-    if not starts:
+def xray_slots(grid: Grid) -> list[GridSlot]:
+    # No calendar covers MeV-UED; its bars start early.
+    return [s for s in grid.slots if s.proposal_id and s.beam != Beam.MEV_UED]
+
+
+def discrepancy(slot: GridSlot, covered: dict[str, set[Cell]]) -> str | None:
+    if slot.proposal_id not in covered:
         return "no_feed_proposal"
-    if any(t.date() == day for t in starts):
+    if slot_cells(slot) & covered[slot.proposal_id]:
         return None
-    if "NIGHT" in shifts and any(
-        t.date() == day + timedelta(days=1) and t.hour < 6 for t in starts
-    ):
-        return "after_midnight"
-    if any(abs((t.date() - day).days) == 1 for t in starts):
-        return "adjacent_day"
-    return "other_date"
+    return "no_event_in_slot"
 
 
-def slot(event: CalendarEvent) -> tuple:
+def event_key(event: CalendarEvent) -> tuple:
     return event.calendar, event.start, event.end, event.proposal_id
 
 
@@ -40,26 +42,31 @@ def partition(
     windows = []
     proposals = defaultdict(list)
     for cycle, grid in grids.items():
-        days = [day for day, _ in grid.pairs]
-        window = (cycle, min(days), max(days))
+        printed = xray_slots(grid)
+        first = min(slot.first_day for slot in printed)
+        window = (cycle, first, max(slot.last_day for slot in printed))
         windows.append(window)
-        for proposal in {pid for _, pid in grid.pairs}:
+        for proposal in {slot.proposal_id for slot in printed}:
             proposals[proposal].append(window)
 
-    slots = Counter(map(slot, events))
+    slots = Counter(map(event_key, events))
     assigned = defaultdict(list)
     unassigned = []
     for event in events:
-        day = event.local_start.date()
+        # Past midnight, a night shift keeps its first day.
+        days = {event.local_start.date(), *(cell.day for cell in event_cells(event))}
         proposal = event.proposal_id
         candidates = windows if proposal is None else proposals.get(proposal, [])
         # A single label can span several shifts.
         eligible = [
             cycle
             for cycle, first, last in candidates
-            if first <= day <= last and day.replace(day=1) in grids[cycle].months
+            if any(
+                first <= day <= last and day.replace(day=1) in grids[cycle].months
+                for day in days
+            )
         ]
-        if slots[slot(event)] > 1:
+        if slots[event_key(event)] > 1:
             reason = "duplicate_event"
         elif not candidates:
             reason = "no_pdf_proposal"
@@ -83,33 +90,35 @@ def compare(
     grids: dict[str, Grid], events: list[CalendarEvent]
 ) -> tuple[dict[str, Schedule], dict]:
     schedules, unassigned = partition(grids, events)
-    starts = defaultdict(list)
+    covered = defaultdict(set)
     for event in events:
-        starts[event.proposal_id].append(event.local_start)
+        covered[event.proposal_id].update(event_cells(event))
     summary = {}
     differences = []
     for cycle, grid in grids.items():
+        printed = xray_slots(grid)
         matched = 0
-        for (day, proposal), shifts in sorted(grid.pairs.items()):
-            reason = discrepancy(day, shifts, starts[proposal])
+        for slot in printed:
+            reason = discrepancy(slot, covered)
             if reason is None:
                 matched += 1
             else:
                 differences.append(
                     {
                         "cycle": cycle,
-                        "date": day.isoformat(),
-                        "proposal_id": proposal,
-                        "shifts": sorted(shifts),
+                        "first_day": slot.first_day.isoformat(),
+                        "last_day": slot.last_day.isoformat(),
+                        "shift": slot.shift,
+                        "proposal_id": slot.proposal_id,
                         "reason": reason,
                     }
                 )
         candidates = schedules[cycle].events if cycle in schedules else []
         summary[cycle] = {
-            "first_label": min(grid.pairs)[0].isoformat(),
-            "last_label": max(grid.pairs)[0].isoformat(),
-            "pdf_pairs": len(grid.pairs),
-            "same_day": matched,
+            "first_day": min(slot.first_day for slot in printed).isoformat(),
+            "last_day": max(slot.last_day for slot in printed).isoformat(),
+            "pdf_slots": len(printed),
+            "slots_with_events": matched,
             "candidates": len(candidates),
             "date_only": sum(
                 event.cycle_evidence == CycleEvidence.DATE_ONLY for event in candidates

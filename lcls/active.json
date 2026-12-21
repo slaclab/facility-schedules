@@ -1,7 +1,6 @@
 {
   "cycle": "run27",
   "pdf": "2026-11/LCLS_Run27_Schedule-v4.pdf",
-  "pairs": 186,
   "start": "2026-09-01",
   "end_exclusive": "2027-06-01",
   "calendars": {
