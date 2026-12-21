@@ -464,7 +464,7 @@ def fetch_events(
 
 def refresh(
     config: ActiveConfig, directory: Path, today: date, grid: Grid | None = None
-) -> Path:
+) -> Path | None:
     cycle = config.cycle
     start = datetime.combine(config.start, time.min, PACIFIC)
     end = datetime.combine(config.end_exclusive, time.min, PACIFIC)
@@ -474,9 +474,13 @@ def refresh(
 
     grid = grid or fetch_grid(cycle, config)
     events = fetch_events(config.calendars, start, end)
+    path = directory / f"{cycle}.json"
+    # A new run's PDF can precede its calendar events.
+    if not events and not path.exists():
+        print(f"{cycle}: no events yet")
+        return None
     schedule = build_schedule(cycle, grid, events)
 
-    path = directory / f"{cycle}.json"
     counts = Counter(event.calendar for event in events)
     if path.exists():
         previous = Schedule.model_validate_json(path.read_bytes())
@@ -531,8 +535,10 @@ def main(directory: Path = LCLS, today: date | None = None) -> None:
         if today < month_after(cycle_grid.months[-1]):
             config = cycle_config(cycle_grid, listing.calendars)
             refresh(config, directory, today, cycle_grid)
-    save_rosters(directory / "rosters", [fetch_roster(active.cycle, active)])
-    save(path, active)
+    # A new run takes over with its first snapshot.
+    if (directory / f"{active.cycle}.json").exists():
+        save_rosters(directory / "rosters", [fetch_roster(active.cycle, active)])
+        save(path, active)
     save(directory / "xray/cycles.json", xray_cycles(directory))
 
 

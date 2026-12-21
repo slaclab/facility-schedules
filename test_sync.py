@@ -744,6 +744,19 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(len(urls), 2 + len(HUTCHES))
         self.assertFalse((self.directory / "run27.json").exists())
 
+    def test_a_new_run_waits_for_its_first_events(self):
+        self.discover(date(2027, 5, 15), self.FEED[:1])
+        self.assertEqual(self.schedule("run27"), [("1012510", CycleEvidence.PDF_DATE)])
+        self.assertFalse((self.directory / "run28.json").exists())
+        self.assertFalse((self.directory / "grids/run28.json").exists())
+        self.roster.assert_not_called()
+        active = (self.directory / "active.json").read_bytes()
+        self.assertEqual(ActiveConfig.model_validate_json(active), CONFIG)
+        cycles = ScheduleCycles.model_validate_json(
+            (self.directory / "xray/cycles.json").read_bytes()
+        )
+        self.assertEqual([cycle.name for cycle in cycles.cycles], ["run27"])
+
     def test_the_schedules_page_never_goes_back_a_run(self):
         self.request.side_effect = [self.page("2026-07/LCLS_Run26_Schedule-v7.pdf")]
         with self.assertRaisesRegex(ValueError, "lists run26 after run27"):
