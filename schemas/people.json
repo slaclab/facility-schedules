@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Identity": {
+      "additionalProperties": false,
+      "properties": {
+        "given_name": {
+          "anyOf": [
+            {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Given Name"
+        },
+        "family_name": {
+          "pattern": "\\S",
+          "title": "Family Name",
+          "type": "string"
+        },
+        "match": {
+          "$ref": "#/$defs/IdentityMatch"
+        },
+        "orcid": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Orcid"
+        },
+        "google_scholar": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Google Scholar"
+        },
+        "roster_names": {
+          "items": {
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Roster Names",
+          "type": "array"
+        }
+      },
+      "required": [
+        "given_name",
+        "family_name",
+        "match",
+        "orcid",
+        "google_scholar",
+        "roster_names"
+      ],
+      "title": "Identity",
+      "type": "object"
+    },
+    "IdentityMatch": {
+      "enum": [
+        "confirmed",
+        "unsure",
+        "not_found",
+        "unreviewed"
+      ],
+      "title": "IdentityMatch",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "facility": {
+      "const": "lcls",
+      "title": "Facility",
+      "type": "string"
+    },
+    "people": {
+      "items": {
+        "$ref": "#/$defs/Identity"
+      },
+      "minItems": 1,
+      "title": "People",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "facility",
+    "people"
+  ],
+  "title": "People",
+  "type": "object"
+}

@@ -1,5 +1,7 @@
 import json
+import tempfile
 import unittest
+from pathlib import Path
 
 import pymupdf
 from pydantic import ValidationError
@@ -10,11 +12,14 @@ from models import (
     CategorizedRosterEntry,
     Category,
     Endstation,
+    IdentityMatch,
     Instrument,
+    People,
     Roster,
     RosterEntry,
 )
-from rosters import contact, parse_roster, person, printed_splits
+from rosters import contact, hold_new_people, parse_roster, person, printed_splits
+from sources import save
 
 COLUMNS = ["Prop No", "Spokesperson", "Category", "Title", "POC", "Inst"]
 ENTRY = {
@@ -217,6 +222,92 @@ class RosterTests(unittest.TestCase):
                 self.assertEqual(person(someone.name, splits), someone)
         names = json.loads((LCLS / "xray/cycles.json").read_text())["cycles"]
         self.assertLessEqual({p.stem for p in paths}, {c["name"] for c in names})
+
+
+ORCID = "0000-0002-1825-0097"
+
+
+def people(*identities: dict) -> People:
+    raw = {"schema_version": 1, "facility": "lcls", "people": list(identities)}
+    return People.model_validate_json(json.dumps(raw))
+
+
+def identity(printed: str, match: str = "confirmed", **ids: str | None) -> dict:
+    return {
+        "given_name": "Josiah",
+        "family_name": "Carberry",
+        "match": match,
+        "orcid": ORCID if match == "confirmed" else None,
+        "google_scholar": None,
+        "roster_names": [printed],
+    } | ids
+
+
+class PeopleTests(unittest.TestCase):
+    def test_orcids_carry_a_valid_check_digit(self):
+        for orcid in (ORCID, "0000-0002-1694-233X"):
+            people(identity("Josiah Carberry", orcid=orcid))
+        with self.assertRaisesRegex(ValidationError, "check digit"):
+            people(identity("Josiah Carberry", orcid="0000-0002-1825-0098"))
+
+    def test_only_confirmed_people_have_ids(self):
+        for wrong in (
+            identity("Carberry", orcid=None),
+            identity("Carberry", "unsure", orcid=ORCID),
+            identity("Carberry", "not_found", google_scholar="Ut8gtycAAAAJ"),
+        ):
+            with self.subTest(wrong=wrong), self.assertRaises(ValidationError):
+                people(wrong)
+
+    def test_a_roster_name_or_orcid_belongs_to_one_person(self):
+        for twice in (
+            [identity("Carberry", "unsure"), identity("Carberry", "not_found")],
+            [identity("Carberry"), identity("Carberry, Josiah")],
+        ):
+            with (
+                self.subTest(twice=twice),
+                self.assertRaisesRegex(ValidationError, "one person"),
+            ):
+                people(*twice)
+
+    def test_new_names_wait_for_review(self):
+        with tempfile.TemporaryDirectory() as name:
+            directory = Path(name)
+            (directory / "rosters").mkdir()
+            known = identity("Carberry, Josiah", "unsure")
+            gone = identity("No Longer Printed", "unreviewed")
+            save(directory / "people.json", people(known, gone))
+            entries = [
+                ENTRY | {"spokesperson": person(name).model_dump()}
+                for name in ("Carberry, Josiah", "Lovelace, Ada", "Ada Lovelace")
+            ]
+            save(directory / "rosters/run27.json", roster_json(entries))
+            # A second pass changes nothing.
+            for _ in range(2):
+                hold_new_people(directory)
+                listed = People.model_validate_json(
+                    (directory / "people.json").read_bytes()
+                ).people
+                self.assertEqual(
+                    [(p.match, p.roster_names) for p in listed],
+                    [
+                        (IdentityMatch.UNSURE, ["Carberry, Josiah"]),
+                        (IdentityMatch.UNREVIEWED, ["Garratt"]),
+                        (IdentityMatch.UNREVIEWED, ["Ada Lovelace", "Lovelace, Ada"]),
+                    ],
+                )
+
+    def test_everyone_printed_in_rosters_is_listed(self):
+        found = People.model_validate_json((LCLS / "people.json").read_bytes())
+        printed = {
+            someone.name
+            for path in (LCLS / "rosters").glob("run*.json")
+            for row in Roster.model_validate_json(path.read_bytes()).entries
+            for someone in (row.spokesperson, getattr(row, "point_of_contact", None))
+            if someone
+        }
+        names = {name for person in found.people for name in person.roster_names}
+        self.assertLessEqual(printed, names)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
 import re
+from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from enum import Enum, auto
 from itertools import pairwise
@@ -19,7 +20,10 @@ from models import (
     Endstation,
     GridSource,
     HistoryConfig,
+    Identity,
+    IdentityMatch,
     Instrument,
+    People,
     Person,
     Roster,
     RosterEntry,
@@ -235,6 +239,35 @@ def save_rosters(directory: Path, fetched: list[Roster]) -> None:
         print(f"{roster.cycle}: {len(roster.entries)} entries")
 
 
+def hold_new_people(directory: Path) -> None:
+    """Lists newly printed names last in people.json, for someone to review."""
+    path = directory / "people.json"
+    people = People.model_validate_json(path.read_bytes())
+    reviewed = [p for p in people.people if p.match != IdentityMatch.UNREVIEWED]
+    known = {name for someone in reviewed for name in someone.roster_names}
+    held = defaultdict(set)
+    for roster in (directory / "rosters").glob("run*.json"):
+        for row in Roster.model_validate_json(roster.read_bytes()).entries:
+            for someone in (row.spokesperson, getattr(row, "point_of_contact", None)):
+                if someone and someone.name not in known:
+                    held[someone.family_name, someone.given_name or ""].add(
+                        someone.name
+                    )
+    unreviewed = [
+        Identity(
+            given_name=given or None,
+            family_name=family,
+            match=IdentityMatch.UNREVIEWED,
+            orcid=None,
+            google_scholar=None,
+            roster_names=sorted(names),
+        )
+        for (family, given), names in sorted(held.items())
+    ]
+    save(path, people.model_copy(update={"people": [*reviewed, *unreviewed]}))
+    print(f"people: {len(unreviewed)} unreviewed")
+
+
 def main() -> None:
     history = HistoryConfig.model_validate_json((LCLS / "history.json").read_bytes())
     active = ActiveConfig.model_validate_json((LCLS / "active.json").read_bytes())
@@ -244,6 +277,7 @@ def main() -> None:
     save_rosters(
         directory, [fetch_roster(cycle, source) for cycle, source in sources.items()]
     )
+    hold_new_people(LCLS)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
 import json
+import shutil
 import tempfile
 import unittest
 from datetime import date, datetime
@@ -26,7 +27,9 @@ from models import (
     Grid,
     GridSlot,
     HistoryConfig,
+    IdentityMatch,
     Instrument,
+    People,
     Roster,
     RosterEntry,
     Schedule,
@@ -35,6 +38,7 @@ from models import (
     Shift,
     schedule_schema,
 )
+from rosters import person
 from sources import SCHEDULES, save
 from sync import (
     Cell,
@@ -647,6 +651,7 @@ class DiscoveryTests(unittest.TestCase):
         for name in ("grids", "rosters", "xray"):
             (self.directory / name).mkdir()
         save(self.directory / "active.json", CONFIG)
+        shutil.copy(LCLS / "people.json", self.directory)
         cycles = ScheduleCycles(name="X-ray", cycles=[CyclePeriod(name="run27")])
         save(self.directory / "xray/cycles.json", cycles)
         # Run 27's grid prints through May 2027.
@@ -707,7 +712,7 @@ class DiscoveryTests(unittest.TestCase):
                     activity=None,
                     instrument=Instrument.MFX,
                     endstation=None,
-                    spokesperson=None,
+                    spokesperson=person("Countess Lovelace"),
                     title="Example",
                 )
             ],
@@ -749,6 +754,17 @@ class DiscoveryTests(unittest.TestCase):
         )
         self.assertEqual([cycle.name for cycle in cycles.cycles], ["run27", "run28"])
         self.assertTrue((self.directory / "rosters/run28.json").exists())
+        listed = People.model_validate_json(
+            (self.directory / "people.json").read_bytes()
+        )
+        self.assertEqual(
+            [
+                (p.match, p.roster_names)
+                for p in listed.people
+                if p.match == IdentityMatch.UNREVIEWED
+            ],
+            [(IdentityMatch.UNREVIEWED, ["Countess Lovelace"])],
+        )
 
     def test_a_finished_run_stops_refreshing(self):
         urls = self.discover(date(2027, 6, 10))
@@ -865,6 +881,10 @@ class RepositoryTests(unittest.TestCase):
         self.assertEqual(
             json.loads((ROOT / "schemas/grid.json").read_text()),
             schedule_schema(Grid),
+        )
+        self.assertEqual(
+            json.loads((ROOT / "schemas/people.json").read_text()),
+            schedule_schema(People),
         )
 
     def test_cycles_can_have_partial_dates(self):

@@ -29,7 +29,7 @@ from models import (
     Shift,
     instrument,
 )
-from rosters import fetch_roster, save_rosters
+from rosters import fetch_roster, hold_new_people, save_rosters
 from sources import (
     PROPOSAL,
     SCHEDULES,
@@ -578,6 +578,7 @@ def main(directory: Path = LCLS, today: date | None = None) -> None:
     # A new run takes over with its first snapshot.
     if (directory / f"{active.cycle}.json").exists():
         save_rosters(directory / "rosters", [fetch_roster(active.cycle, active)])
+        hold_new_people(directory)
         save(path, active)
     save(directory / "xray/cycles.json", xray_cycles(directory))
 
