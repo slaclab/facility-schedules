@@ -1,8 +1,10 @@
+import json
 import unittest
 from calendar import monthrange
 from datetime import date
 
 import pymupdf
+from pydantic import ValidationError
 
 from models import PDF_ROOT, Beam, Endstation, Grid, Instrument, Shift
 from sources import Color, Word, page_words, parse_grid, parse_months
@@ -145,6 +147,24 @@ class GridTests(unittest.TestCase):
                 (date(2026, 10, 1), date(2026, 10, 1), NIGHT, "1012540"),
             ],
         )
+
+    def test_months_are_written_as_iso_months(self):
+        sheet = Sheet()
+        (day,) = sheet.month(date(2026, 9, 1), ["Day"])
+        sheet.bar(day, 1, 1, RED, (1, "1012510"))
+        raw = json.loads(parse_grid(sheet.pdf(), "run27", URL).model_dump_json())
+        self.assertEqual(raw["months"], ["2026-09"])
+        for month in ["2026-09-01", "2026-13", "2026-9"]:
+            with (
+                self.subTest(month=month),
+                self.assertRaisesRegex(ValidationError, "months"),
+            ):
+                Grid.model_validate_json(json.dumps(raw | {"months": [month]}))
+        with self.assertRaisesRegex(ValidationError, "months"):
+            Grid.model_validate(
+                Grid.model_validate_json(json.dumps(raw)).model_dump()
+                | {"months": [date(2026, 9, 2)]}
+            )
 
     def test_day_columns_follow_header_positions_and_later_pages_are_skipped(self):
         sheet = Sheet()

@@ -6,11 +6,11 @@
     "schedule": "https://lcls.slac.stanford.edu/sites/default/files/2023-10/LCLS-scheduling-run_17-v3_0.pdf"
   },
   "months": [
-    "2018-08-01",
-    "2018-09-01",
-    "2018-10-01",
-    "2018-11-01",
-    "2018-12-01"
+    "2018-08",
+    "2018-09",
+    "2018-10",
+    "2018-11",
+    "2018-12"
   ],
   "slots": [
     {

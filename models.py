@@ -15,6 +15,7 @@ from pydantic import (
     ConfigDict,
     Field,
     PlainSerializer,
+    WithJsonSchema,
     field_validator,
     model_validator,
 )
@@ -81,6 +82,35 @@ def check_version(value: object) -> object:
 
 
 SchemaVersion = Annotated[Literal[1], BeforeValidator(check_version)]
+MONTH = r"^[0-9]{4}-(0[1-9]|1[0-2])$"
+
+
+def parse_month(value: object) -> object:
+    if not isinstance(value, str):
+        return value
+    if not re.fullmatch(MONTH, value):
+        raise ValueError("Expected an ISO 8601 month, YYYY-MM")
+    return date.fromisoformat(f"{value}-01")
+
+
+def check_first_day(value: date) -> date:
+    if value.day != 1:
+        raise ValueError("Expected the first day of a month")
+    return value
+
+
+def month_text(value: date) -> str:
+    return f"{value.year:04d}-{value.month:02d}"
+
+
+# JSON says 2026-09; Python holds its first day.
+CalendarMonth = Annotated[
+    date,
+    BeforeValidator(parse_month),
+    AfterValidator(check_first_day),
+    PlainSerializer(month_text, when_used="json"),
+    WithJsonSchema({"type": "string", "pattern": MONTH}),
+]
 
 
 class Model(BaseModel):
@@ -307,8 +337,8 @@ class Grid(Model):
     facility: Literal["lcls"]
     cycle: Cycle
     source: ScheduleSource
-    # First day of each month the grid prints.
-    months: list[date] = Field(min_length=1)
+    # Months the grid prints; Run 21 skips six.
+    months: list[CalendarMonth] = Field(min_length=1)
     slots: list[GridSlot] = Field(min_length=1)
 
 
