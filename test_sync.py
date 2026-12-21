@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from datetime import date, datetime
+from itertools import pairwise
 from pathlib import Path
 from unittest.mock import patch
 from uuid import NAMESPACE_URL, UUID, uuid5
@@ -17,6 +18,8 @@ from models import (
     ActiveConfig,
     Beam,
     CalendarEvent,
+    CycleEvidence,
+    CyclePeriod,
     Grid,
     GridSlot,
     HistoryConfig,
@@ -24,11 +27,20 @@ from models import (
     Roster,
     Schedule,
     ScheduleCycles,
+    ScheduleEvent,
     ScheduleSource,
     Shift,
     schedule_schema,
 )
-from sync import Cell, build_schedule, event_cells, proposal_id, refresh
+from sync import (
+    Cell,
+    build_schedule,
+    cycle_period,
+    event_cells,
+    proposal_id,
+    refresh,
+    xray_cycles,
+)
 from test_sources import RED, Sheet
 
 SETTINGS = {
@@ -523,6 +535,35 @@ class GridEvidenceTests(unittest.TestCase):
         )
 
 
+class CyclePeriodTests(unittest.TestCase):
+    def test_cycle_spans_shifts_the_grid_and_a_calendar_agree_on(self):
+        def row(proposal, start, end, evidence) -> ScheduleEvent:
+            event = calendar_event(proposal, start, end)
+            return ScheduleEvent(**event.model_dump(), cycle_evidence=evidence)
+
+        pdf_date, pdf_proposal = CycleEvidence.PDF_DATE, CycleEvidence.PDF_PROPOSAL
+        schedule = Schedule(
+            schema_version=1,
+            facility="lcls",
+            cycle="run27",
+            timezone="America/Los_Angeles",
+            source=ScheduleSource(schedule=PDF_ROOT + SETTINGS["pdf"]),
+            events=[
+                # Setup before the first bar, then another run's proposal.
+                row("1012510", local(2, 9), local(2, 21), pdf_proposal),
+                row("1012510", local(3, 9), local(3, 21), pdf_date),
+                row("1012511", local(5, 21), local(6, 9), pdf_date),
+                row("1019999", local(8, 9), local(8, 21), pdf_date),
+                row(None, local(9, 9), local(9, 21), CycleEvidence.DATE_ONLY),
+            ],
+        )
+        period = cycle_period(schedule, {"1012510", "1012511"})
+        self.assertEqual(
+            (period.start_time, period.end_time), (local(3, 9), local(6, 9))
+        )
+        self.assertEqual(cycle_period(schedule, set()), CyclePeriod(name="run27"))
+
+
 class RepositoryTests(unittest.TestCase):
     def test_schema_matches_published_model(self):
         self.assertEqual(
@@ -630,6 +671,17 @@ class RepositoryTests(unittest.TestCase):
                         for e in rebuilt.events
                     ],
                 )
+
+    def test_committed_cycle_dates_follow_schedules_and_rosters(self):
+        committed = ScheduleCycles.model_validate_json(
+            (LCLS / "xray/cycles.json").read_bytes()
+        )
+        self.assertEqual(committed, xray_cycles(LCLS))
+        dated = [cycle for cycle in committed.cycles if cycle.start_time]
+        self.assertGreaterEqual(len(dated), 16)
+        for earlier, later in pairwise(dated):
+            with self.subTest(cycle=later.name):
+                self.assertLessEqual(earlier.end_time, later.start_time)
 
     def test_archived_schedules(self):
         paths = list(LCLS.glob("run*.json"))

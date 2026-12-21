@@ -10,7 +10,7 @@ reviewer decides what reaches `main`.
 | `lcls/run<N>.json` | One X-ray cycle's events ([schema](schemas/schedule.json)) |
 | `lcls/grids/run<N>.json` | That cycle's PDF grid as dated shift slots, colored by instrument ([schema](schemas/grid.json)) |
 | `lcls/rosters/run<N>.json` | The proposal table printed under that cycle's PDF grid ([schema](schemas/roster.json)) |
-| `lcls/xray/cycles.json`, `lcls/mev-ued/cycles.json` | Each schedule's cycles ([schema](schemas/cycles.json)) |
+| `lcls/xray/cycles.json`, `lcls/mev-ued/cycles.json` | Each schedule's cycles ([schema](schemas/cycles.json)). An X-ray cycle runs from the first to the last shift its grid and calendars agree on, for its roster's proposals |
 | `lcls/active.json` | The cycle, window, PDF and calendars the refresh uses |
 | `lcls/history.json` | Pinned PDFs for the Runs 12–26 backfill |
 
@@ -23,7 +23,7 @@ names included.
 
 ```sh
 uv run --locked python -m unittest
-uv run --locked python sync.py      # refresh the active snapshot locally
+uv run --locked python sync.py      # refresh the active snapshot and X-ray cycle dates
 uv run --locked python backfill.py  # Runs 12–26 candidates into review/
 uv run --locked python rosters.py   # rewrite lcls/rosters/ from the pinned PDFs
 uv run --locked python sources.py   # rewrite lcls/grids/ from the pinned PDFs

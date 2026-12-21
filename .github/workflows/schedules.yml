@@ -45,8 +45,8 @@ jobs:
           cycle=$(jq -er '.cycle | select(test("^run[0-9]+$"))' lcls/active.json)
           branch="review/lcls-$cycle"
           echo "BRANCH=$branch" >> "$GITHUB_ENV"
-          # The grid goes first so the schedule lands last.
-          files="lcls/grids/$cycle.json lcls/$cycle.json"
+          # The schedule lands last, after what derives from it.
+          files="lcls/grids/$cycle.json lcls/xray/cycles.json lcls/$cycle.json"
           echo "FILES=$files" >> "$GITHUB_ENV"
           ref=HEAD
           if git show-ref --verify --quiet "refs/remotes/origin/$branch"; then

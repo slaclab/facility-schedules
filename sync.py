@@ -15,10 +15,13 @@ from models import (
     CalendarEvent,
     CalendarName,
     CycleEvidence,
+    CyclePeriod,
     Grid,
     GridSlot,
     QualityFlag,
+    Roster,
     Schedule,
+    ScheduleCycles,
     ScheduleEvent,
     Shift,
     instrument,
@@ -167,6 +170,40 @@ def build_schedule(cycle: str, grid: Grid, events: list[CalendarEvent]) -> Sched
         source=grid.source,
         events=rows,
     )
+
+
+def cycle_period(schedule: Schedule, proposals: set[str]) -> CyclePeriod:
+    # Shifts that both the grid and a calendar place.
+    agreed = [
+        event
+        for event in schedule.events
+        if event.proposal_id in proposals
+        and event.cycle_evidence == CycleEvidence.PDF_DATE
+    ]
+    if not agreed:
+        return CyclePeriod(name=schedule.cycle)
+    return CyclePeriod(
+        name=schedule.cycle,
+        start_time=min(event.start for event in agreed),
+        end_time=max(event.end for event in agreed),
+    )
+
+
+def xray_cycles(directory: Path) -> ScheduleCycles:
+    path = directory / "xray/cycles.json"
+    cycles = ScheduleCycles.model_validate_json(path.read_bytes())
+    periods = []
+    for cycle in cycles.cycles:
+        schedule = directory / f"{cycle.name}.json"
+        roster = directory / "rosters" / f"{cycle.name}.json"
+        if schedule.exists() and roster.exists():
+            entries = Roster.model_validate_json(roster.read_bytes()).entries
+            proposals = {entry.proposal_id for entry in entries if entry.proposal_id}
+            cycle = cycle_period(
+                Schedule.model_validate_json(schedule.read_bytes()), proposals
+            )
+        periods.append(cycle)
+    return ScheduleCycles(name=cycles.name, cycles=periods)
 
 
 def validate_recurrence(event: Event, calendar: str) -> None:
@@ -412,6 +449,7 @@ def refresh(config: ActiveConfig, directory: Path, today: date) -> Path:
 def main() -> None:
     config = ActiveConfig.model_validate_json((LCLS / "active.json").read_bytes())
     refresh(config, LCLS, datetime.now(PACIFIC).date())
+    save(LCLS / "xray/cycles.json", xray_cycles(LCLS))
 
 
 if __name__ == "__main__":
