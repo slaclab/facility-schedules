@@ -511,11 +511,7 @@
         "family_name": "Sims"
       },
       "title": "Shock Response of BCC-structured High Entropy Alloys: From Disorder to Discovery",
-      "point_of_contact": {
-        "name": "N/A",
-        "given_name": null,
-        "family_name": "N/A"
-      },
+      "point_of_contact": null,
       "category": "DC&S"
     },
     {
@@ -1537,11 +1533,7 @@
         "family_name": "Hansson"
       },
       "title": "Detector commissioning",
-      "point_of_contact": {
-        "name": "#N/A",
-        "given_name": null,
-        "family_name": "#N/A"
-      },
+      "point_of_contact": null,
       "category": "In-House"
     },
     {

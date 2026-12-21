@@ -50,6 +50,8 @@ PARTICLES = {"van", "von", "de", "der", "den", "da", "di", "del", "du", "le", "l
 # "(SP)", nicknames like "(Alex)", and one unclosed "(SP".
 ASIDE = re.compile(r"\([^)]*\)?")
 GAP = 4
+# Run 25 prints these where a contact is missing.
+NOBODY = re.compile(r"#?N/A", re.IGNORECASE)
 NO_SPLITS: Mapping[str, str] = MappingProxyType({})
 
 
@@ -68,7 +70,7 @@ def name_key(name: str) -> str:
 
 
 def person(name: str, splits: Mapping[str, str] = NO_SPLITS) -> Person | None:
-    if not name:
+    if not name or NOBODY.fullmatch(name):
         return None
     bare = bare_name(name)
     if "," in bare:
@@ -113,7 +115,7 @@ def resplit(roster: Roster, splits: Mapping[str, str]) -> Roster:
 
 
 def contact(name: str) -> Person | None:
-    if not name:
+    if not name or NOBODY.fullmatch(name):
         return None
     words = name.split()
     # POC prints family names; initials separate namesakes: "Lee SX".

@@ -120,7 +120,9 @@ class RosterTests(unittest.TestCase):
         check("Lee SX", "Lee")
         check("van Driel", "van Driel")
         check("Sosa Alfaro", "Sosa Alfaro")
-        self.assertIsNone(contact(""))
+        for missing in ("", "N/A", "#N/A"):
+            self.assertIsNone(contact(missing))
+            self.assertIsNone(person(missing))
 
     def test_ruled_table_continues_across_pages(self):
         header, entries = parse_roster(
