@@ -112,32 +112,37 @@ class SnapshotTests(unittest.TestCase):
             },
         )
 
-    def test_flags_cover_nested_overlaps_but_not_adjacent_or_other_calendars(self):
+    def test_overlap_flags_only_rival_proposals_in_one_calendar(self):
+        def event(uid: str, start: str, end: str, summary: str) -> str:
+            return EVENT.replace("internal-id", uid).replace(
+                "DTSTART:20260901T070000Z\nDTEND:20260901T190000Z\n"
+                "SUMMARY:MFX 1012510 Example (Contact)",
+                f"DTSTART:{start}\nDTEND:{end}\nSUMMARY:{summary}",
+            )
+
         config = CONFIG.model_copy(update={"calendars": {"MFX": "a", "CXI": "b"}})
-        long = EVENT.replace("internal-id", "long").replace(
-            "20260901T190000Z", "20260902T070000Z"
-        )
-        nested = (
-            EVENT.replace("internal-id", "nested")
-            .replace("070000Z", "200000Z")
-            .replace("190000Z", "210000Z")
-        )
-        adjacent = EVENT.replace("internal-id", "next").replace("20260901", "20260902")
+        # The no-proposal day ends last, hiding the shift from a naive sweep.
+        day = event("day", "20260901T070000Z", "20260902T070000Z", "MFX checkout")
+        repeat = event("repeat", "20260901T080000Z", "20260901T090000Z", "1012510")
+        rival = event("rival", "20260901T180000Z", "20260901T210000Z", "1012511")
+        later = event("later", "20260902T070000Z", "20260902T190000Z", "1012511")
+        other = event("other", "20260901T070000Z", "20260901T190000Z", "1012511")
         self.request.side_effect = [
             pdf(),
-            feed(nested, adjacent, long, EVENT),
-            feed(EVENT),
+            feed(later, rival, repeat, day, EVENT),
+            feed(other),
         ]
         path = refresh(config, self.directory, TODAY)
         events = json.loads(path.read_text())["events"]
         self.assertEqual(
-            [(e["calendar"], e["quality_flags"]) for e in events],
+            [(e["calendar"], e["proposal_id"], e["quality_flags"]) for e in events],
             [
-                ("CXI", []),
-                ("MFX", ["overlap"]),
-                ("MFX", ["overlap", "multi_day"]),
-                ("MFX", ["overlap"]),
-                ("MFX", []),
+                ("CXI", "1012511", []),
+                ("MFX", "1012510", ["overlap"]),
+                ("MFX", None, ["multi_day"]),
+                ("MFX", "1012510", []),
+                ("MFX", "1012511", ["overlap"]),
+                ("MFX", "1012511", []),
             ],
         )
 

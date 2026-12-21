@@ -709,9 +709,7 @@
       "end": "2020-09-13T04:00:00+00:00",
       "last_modified": "2020-09-09T15:41:14+00:00",
       "cycle_evidence": "date_only",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "010d6b46-37ad-5530-a797-d136de84f095",
@@ -722,9 +720,7 @@
       "end": "2020-09-13T04:00:00+00:00",
       "last_modified": "2020-09-09T23:04:58+00:00",
       "cycle_evidence": "pdf_proposal",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "735fa9d6-cfb4-5360-a5c5-6d23a4078b71",
@@ -757,9 +753,7 @@
       "end": "2020-09-14T04:00:00+00:00",
       "last_modified": "2020-09-09T15:41:27+00:00",
       "cycle_evidence": "date_only",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "c20b4fe5-abfd-503b-a988-fedf3226a7b0",
@@ -770,9 +764,7 @@
       "end": "2020-09-14T04:00:00+00:00",
       "last_modified": "2020-09-09T23:04:51+00:00",
       "cycle_evidence": "pdf_proposal",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "90c7dd16-80d0-5b1e-96ea-4e86bbc0aece",
@@ -805,9 +797,7 @@
       "end": "2020-09-15T04:00:00+00:00",
       "last_modified": "2020-09-09T15:41:36+00:00",
       "cycle_evidence": "date_only",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "0b67c427-86d0-53cb-91b9-ce39ce7733b7",
@@ -818,9 +808,7 @@
       "end": "2020-09-15T04:00:00+00:00",
       "last_modified": "2020-09-09T23:04:34+00:00",
       "cycle_evidence": "pdf_proposal",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "48650605-1aa6-5666-b948-76c236a24feb",
@@ -1165,9 +1153,7 @@
       "end": "2020-09-27T04:00:00+00:00",
       "last_modified": "2020-08-13T05:24:17+00:00",
       "cycle_evidence": "date_only",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "c2b32699-cbe0-5a92-9de4-bca51498e45e",
@@ -1178,9 +1164,7 @@
       "end": "2020-09-27T04:00:00+00:00",
       "last_modified": "2020-09-21T20:13:30+00:00",
       "cycle_evidence": "pdf_proposal",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "2b879ceb-1cf5-5535-82ed-a9580188077a",
@@ -1235,9 +1219,7 @@
       "end": "2020-09-29T04:00:00+00:00",
       "last_modified": "2020-08-13T05:24:29+00:00",
       "cycle_evidence": "date_only",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "0a8b72b4-5ea8-5e75-9564-4f70b23b003a",
@@ -1248,9 +1230,7 @@
       "end": "2020-09-29T04:00:00+00:00",
       "last_modified": "2020-09-21T20:15:08+00:00",
       "cycle_evidence": "pdf_date",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "426ac775-1cfe-54bd-8ebc-aecc12b1219d",
@@ -1283,9 +1263,7 @@
       "end": "2020-09-30T04:00:00+00:00",
       "last_modified": "2020-09-22T00:58:06+00:00",
       "cycle_evidence": "date_only",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "bae45c82-04c7-5f2d-b64b-bb131eb987ca",
@@ -1296,9 +1274,7 @@
       "end": "2020-09-30T04:00:00+00:00",
       "last_modified": "2020-09-21T20:15:02+00:00",
       "cycle_evidence": "pdf_proposal",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "3cb23ff3-a5c5-597c-bfbb-4f054f03184d",

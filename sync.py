@@ -1,5 +1,5 @@
 import json
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 from uuid import NAMESPACE_URL, UUID, uuid5
@@ -50,15 +50,17 @@ def utc(instant: date, label: str, field: str) -> datetime:
 
 
 def overlapping_ids(events: list[CalendarEvent]) -> set[UUID]:
-    latest: dict[CalendarName, CalendarEvent] = {}
+    running: dict[CalendarName, list[CalendarEvent]] = defaultdict(list)
     overlaps = set()
     for event in sorted(events, key=lambda e: e.start):
-        previous = latest.get(event.calendar)
-        if previous and event.start < previous.end:
-            overlaps.update((previous.id, event.id))
-        # Nested events can end earlier.
-        if previous is None or event.end > previous.end:
-            latest[event.calendar] = event
+        current = [e for e in running[event.calendar] if event.start < e.end]
+        # Only rival proposals leave the slot ambiguous.
+        for other in current:
+            if None not in (event.proposal_id, other.proposal_id) and (
+                event.proposal_id != other.proposal_id
+            ):
+                overlaps.update((other.id, event.id))
+        running[event.calendar] = [*current, event]
     return overlaps
 
 

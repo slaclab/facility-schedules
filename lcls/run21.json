@@ -1284,9 +1284,7 @@
       "end": "2023-07-16T15:00:00+00:00",
       "last_modified": "2023-09-20T22:38:57+00:00",
       "cycle_evidence": "date_only",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "5ff3bebc-f5bd-55a7-a3ef-f4a17d5b75af",
@@ -1308,9 +1306,7 @@
       "end": "2023-07-17T01:00:00+00:00",
       "last_modified": "2023-07-16T21:09:59+00:00",
       "cycle_evidence": "date_only",
-      "quality_flags": [
-        "overlap"
-      ]
+      "quality_flags": []
     },
     {
       "id": "97c34338-2b0b-5269-b20b-501b23325868",
