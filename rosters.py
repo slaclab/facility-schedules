@@ -11,7 +11,6 @@ import pymupdf
 from models import (
     LCLS,
     PDF_ROOT,
-    ActiveConfig,
     AnyRosterEntry,
     BaseRosterEntry,
     CategorizedRosterEntry,
@@ -19,7 +18,6 @@ from models import (
     ContactRosterEntry,
     Endstation,
     GridSource,
-    HistoryConfig,
     Identity,
     IdentityMatch,
     Instrument,
@@ -29,7 +27,7 @@ from models import (
     RosterEntry,
     ScheduleSource,
 )
-from sources import download, proposal_number, save
+from sources import download, pinned_pdfs, proposal_number, save
 
 
 class Column(Enum):
@@ -269,9 +267,7 @@ def hold_new_people(directory: Path) -> None:
 
 
 def main() -> None:
-    history = HistoryConfig.model_validate_json((LCLS / "history.json").read_bytes())
-    active = ActiveConfig.model_validate_json((LCLS / "active.json").read_bytes())
-    sources = history.cycles | {active.cycle: active}
+    sources = pinned_pdfs(LCLS)
     directory = LCLS / "rosters"
     directory.mkdir(exist_ok=True)
     save_rosters(

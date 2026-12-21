@@ -498,12 +498,27 @@ def fetch_grid(cycle: str, source: GridSource) -> Grid:
     return grid
 
 
+def pinned_pdfs(directory: Path) -> dict[str, GridSource]:
+    """Every run's PDF; a finished run's grid keeps the last one it used."""
+    grids = [
+        Grid.model_validate_json(path.read_bytes())
+        for path in (directory / "grids").glob("run*.json")
+    ]
+    pins = {
+        grid.cycle: GridSource(pdf=grid.source.schedule.removeprefix(PDF_ROOT))
+        for grid in grids
+    }
+    history = HistoryConfig.model_validate_json(
+        (directory / "history.json").read_bytes()
+    )
+    active = ActiveConfig.model_validate_json((directory / "active.json").read_bytes())
+    return pins | history.cycles | {active.cycle: active}
+
+
 def main() -> None:
-    history = HistoryConfig.model_validate_json((LCLS / "history.json").read_bytes())
-    active = ActiveConfig.model_validate_json((LCLS / "active.json").read_bytes())
     directory = LCLS / "grids"
     directory.mkdir(exist_ok=True)
-    for cycle, source in (history.cycles | {active.cycle: active}).items():
+    for cycle, source in pinned_pdfs(LCLS).items():
         grid = fetch_grid(cycle, source)
         save(directory / f"{cycle}.json", grid)
         print(f"{cycle}: {len(grid.slots)} slots")
