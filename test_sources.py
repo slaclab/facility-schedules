@@ -155,6 +155,7 @@ class SchedulesPageTests(unittest.TestCase):
             ([*run28, run28[0].replace("v1", "v2")], HUTCHES, "Several Run 28"),
             (run28, [*HUTCHES, ("New Hutch", "new")], "Unknown hutch"),
             (run28, without_mfx, r"Missing hutch calendars: \['MFX'\]"),
+            (run28, [*HUTCHES, ("MFX", "other")], "Several MFX calendars"),
         ]:
             with (
                 self.subTest(message=message),

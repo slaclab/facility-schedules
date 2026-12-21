@@ -141,7 +141,9 @@ def parse_schedules(page: str) -> Listing:
             pdfs[int(match[1])].add(path)
         feed = CALENDAR_FEED.fullmatch(link.href)
         if feed and link.heading == EXPERIMENT_CALENDARS:
-            calendars[link.text.replace(" ", "-")] = feed[1]
+            name = link.text.replace(" ", "-")
+            if calendars.setdefault(name, feed[1]) != feed[1]:
+                raise ValueError(f"Several {name} calendars")
     if not pdfs:
         raise ValueError("No schedule PDF on the schedules page")
     # The next run's PDF appears early.
