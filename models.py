@@ -74,6 +74,16 @@ Instant = Annotated[
 ]
 
 
+def check_version(value: object) -> object:
+    # Literal[1] alone accepts JSON true, which equals 1.
+    if type(value) is not int:
+        raise ValueError("Expected an integer schema version")
+    return value
+
+
+SchemaVersion = Annotated[Literal[1], BeforeValidator(check_version)]
+
+
 class Model(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, hide_input_in_errors=True)
 
@@ -243,19 +253,12 @@ class ScheduleSource(Model):
 
 
 class Schedule(Model):
-    schema_version: Literal[1]
+    schema_version: SchemaVersion
     facility: Literal["lcls"]
     cycle: Cycle
     timezone: Literal["America/Los_Angeles"]
     source: ScheduleSource
     events: list[ScheduleEvent] = Field(min_length=1)
-
-    @field_validator("schema_version", mode="before")
-    @classmethod
-    def check_version(cls, value: object) -> object:
-        if type(value) is not int:
-            raise ValueError("Expected an integer schema version")
-        return value
 
     @model_validator(mode="after")
     def unique_ids(self) -> Self:
@@ -321,7 +324,7 @@ AnyRosterEntry = RosterEntry | ContactRosterEntry | CategorizedRosterEntry
 
 
 class Roster(Model):
-    schema_version: Literal[1]
+    schema_version: SchemaVersion
     facility: Literal["lcls"]
     cycle: Cycle
     source: ScheduleSource

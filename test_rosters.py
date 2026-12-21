@@ -195,6 +195,11 @@ class RosterTests(unittest.TestCase):
                 roster_json([ENTRY]).model_dump() | {"entries": mixed}
             )
 
+    def test_schema_version_true_is_not_one(self):
+        raw = roster_json([ENTRY]).model_dump(mode="json") | {"schema_version": True}
+        with self.assertRaisesRegex(ValidationError, "schema_version"):
+            Roster.model_validate_json(json.dumps(raw))
+
     def test_committed_rosters(self):
         paths = list((LCLS / "rosters").glob("run*.json"))
         self.assertTrue(paths)
