@@ -152,10 +152,12 @@ def parse_schedules(page: str) -> Listing:
     unknown = calendars.keys() - set(names)
     if unknown:
         raise ValueError(f"Unknown hutch calendars: {sorted(unknown)}")
+    # A new run has no snapshot to catch a lost calendar.
+    missing = set(names) - calendars.keys()
+    if missing:
+        raise ValueError(f"Missing hutch calendars: {sorted(missing)}")
     (pdf,) = pdfs[run]
-    return Listing(
-        f"run{run}", pdf, {name: calendars[name] for name in names if name in calendars}
-    )
+    return Listing(f"run{run}", pdf, {name: calendars[name] for name in names})
 
 
 def proposal_number(text: str) -> str | None:

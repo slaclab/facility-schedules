@@ -4,6 +4,7 @@ import unittest
 from datetime import date, datetime
 from itertools import pairwise
 from pathlib import Path
+from typing import get_args
 from unittest.mock import patch
 from uuid import NAMESPACE_URL, UUID, uuid5
 
@@ -18,6 +19,7 @@ from models import (
     ActiveConfig,
     Beam,
     CalendarEvent,
+    CalendarName,
     CycleEvidence,
     CyclePeriod,
     Grid,
@@ -43,7 +45,7 @@ from sync import (
     refresh,
     xray_cycles,
 )
-from test_sources import RED, Sheet, schedules_page
+from test_sources import HUTCHES, RED, Sheet, schedules_page
 
 SETTINGS = {
     "cycle": "run27",
@@ -660,22 +662,28 @@ class DiscoveryTests(unittest.TestCase):
         save(self.directory / "grids/run27.json", last)
 
     def page(self, pdf: str) -> HTTPResponse:
-        body = schedules_page([PDF_ROOT + pdf], {"MFX": "renamed"}).encode()
+        # Sources differ from active.json's, so refreshes must use the page.
+        hutches = [(label, f"page-{source}") for label, source in HUTCHES]
+        body = schedules_page([PDF_ROOT + pdf], hutches).encode()
         headers = {"Content-Type": "text/html; charset=UTF-8"}
         return HTTPResponse(status=200, headers=headers, body=body)
 
-    def discover(self, today: date) -> list[str]:
+    def discover(self, today: date, events: tuple[str, ...] = FEED) -> list[str]:
         sheet = Sheet()
         day, _ = sheet.month(date(2027, 6, 1), ["Day", "Night"])
         sheet.bar(day, 1, 1, RED, (1, "1012511"))
         sheet.legend({"MFX": RED})
         headers = {"Content-Type": "application/pdf"}
-        self.request.side_effect = [
-            self.page(self.NEXT_PDF),
-            HTTPResponse(status=200, headers=headers, body=sheet.pdf()),
-            feed(*self.FEED),
-            feed(*self.FEED),
-        ]
+        grid = HTTPResponse(status=200, headers=headers, body=sheet.pdf())
+
+        def respond(method: str, url: str, **options: object) -> HTTPResponse:
+            if url == SCHEDULES:
+                return self.page(self.NEXT_PDF)
+            if url.endswith(".pdf"):
+                return grid
+            return feed(*events) if "page-mfx" in url else feed()
+
+        self.request.side_effect = respond
         self.roster.return_value = Roster(
             schema_version=1,
             facility="lcls",
@@ -713,13 +721,15 @@ class DiscoveryTests(unittest.TestCase):
                 pdf=self.NEXT_PDF,
                 start=date(2027, 6, 1),
                 end_exclusive=date(2027, 7, 1),
-                calendars={"MFX": "renamed"},
+                calendars={
+                    name: f"page-{name.lower()}" for name in get_args(CalendarName)
+                },
             ),
         )
         # Run 27 reuses its committed grid.
         self.assertEqual(urls[:2], [SCHEDULES, PDF_ROOT + self.NEXT_PDF])
-        self.assertEqual(len(urls), 4)
-        self.assertTrue(all("renamed" in url for url in urls[2:]))
+        self.assertEqual(len(urls), 2 + 2 * len(HUTCHES))
+        self.assertTrue(all("page-" in url for url in urls[2:]))
         pdf_date = CycleEvidence.PDF_DATE
         self.assertEqual(self.schedule("run27"), [("1012510", pdf_date)])
         self.assertEqual(self.schedule("run28"), [("1012511", pdf_date)])
@@ -731,7 +741,7 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_a_finished_run_stops_refreshing(self):
         urls = self.discover(date(2027, 6, 10))
-        self.assertEqual(len(urls), 3)
+        self.assertEqual(len(urls), 2 + len(HUTCHES))
         self.assertFalse((self.directory / "run27.json").exists())
 
     def test_the_schedules_page_never_goes_back_a_run(self):
