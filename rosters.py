@@ -1,6 +1,8 @@
 import re
+from collections.abc import Iterable, Mapping
 from enum import Enum, auto
 from itertools import pairwise
+from types import MappingProxyType
 
 import pymupdf
 
@@ -48,6 +50,7 @@ PARTICLES = {"van", "von", "de", "der", "den", "da", "di", "del", "du", "le", "l
 # "(SP)", nicknames like "(Alex)", and one unclosed "(SP".
 ASIDE = re.compile(r"\([^)]*\)?")
 GAP = 4
+NO_SPLITS: Mapping[str, int] = MappingProxyType({})
 
 
 def clean(cell: str | None) -> str:
@@ -55,19 +58,47 @@ def clean(cell: str | None) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def person(name: str) -> Person | None:
+def bare_name(name: str) -> str:
+    return re.sub(r"\s+", " ", ASIDE.sub(" ", name)).strip()
+
+
+def person(name: str, splits: Mapping[str, int] = NO_SPLITS) -> Person | None:
     if not name:
         return None
-    bare = re.sub(r"\s+", " ", ASIDE.sub(" ", name)).strip()
+    bare = bare_name(name)
     if "," in bare:
         family, given = (part.strip() for part in bare.split(",", 1))
     else:
         words = bare.split()
-        cut = len(words) - 1
-        while cut > 1 and words[cut - 1].lower() in PARTICLES:
-            cut -= 1
+        if bare.casefold() in splits:
+            cut = len(words) - splits[bare.casefold()]
+        else:
+            cut = len(words) - 1
+            while cut > 1 and words[cut - 1].lower() in PARTICLES:
+                cut -= 1
         given, family = " ".join(words[:cut]), " ".join(words[cut:])
     return Person(name=name, given_name=given or None, family_name=family)
+
+
+def printed_splits(people: Iterable[Person]) -> dict[str, int]:
+    # "Valdivia Leiva, Maria Pia" in one run splits
+    # "Maria Pia Valdivia Leiva" in another.
+    splits = {}
+    for someone in people:
+        if someone.given_name and "," in bare_name(someone.name):
+            full = f"{someone.given_name} {someone.family_name}"
+            splits[full.casefold()] = len(someone.family_name.split())
+    return splits
+
+
+def resplit(roster: Roster, splits: Mapping[str, int]) -> Roster:
+    entries = [
+        row.model_copy(update={"spokesperson": person(row.spokesperson.name, splits)})
+        if row.spokesperson
+        else row
+        for row in roster.entries
+    ]
+    return roster.model_copy(update={"entries": entries})
 
 
 def contact(name: str) -> Person | None:
@@ -186,13 +217,20 @@ def main() -> None:
     sources = history.cycles | {active.cycle: active}
     directory = LCLS / "rosters"
     directory.mkdir(exist_ok=True)
-    for cycle, source in sources.items():
-        roster = fetch_roster(cycle, source)
-        path = directory / f"{cycle}.json"
+    rosters = [fetch_roster(cycle, source) for cycle, source in sources.items()]
+    splits = printed_splits(
+        row.spokesperson
+        for roster in rosters
+        for row in roster.entries
+        if row.spokesperson
+    )
+    for fetched in rosters:
+        roster = resplit(fetched, splits)
+        path = directory / f"{roster.cycle}.json"
         temporary = path.with_suffix(".json.tmp")
         temporary.write_text(roster.model_dump_json(indent=2) + "\n")
         temporary.replace(path)
-        print(f"{cycle}: {len(roster.entries)} entries")
+        print(f"{roster.cycle}: {len(roster.entries)} entries")
 
 
 if __name__ == "__main__":

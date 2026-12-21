@@ -14,7 +14,7 @@ from models import (
     Roster,
     RosterEntry,
 )
-from rosters import contact, parse_roster, person
+from rosters import contact, parse_roster, person, printed_splits
 
 COLUMNS = ["Prop No", "Spokesperson", "Category", "Title", "POC", "Inst"]
 ENTRY = {
@@ -87,6 +87,21 @@ class RosterTests(unittest.TestCase):
         check("Christopher Schofield (SP", "Christopher", "Schofield")
         check("Woodhouse", None, "Woodhouse")
         self.assertIsNone(person(""))
+
+    def test_comma_order_splits_the_same_name_printed_plainly(self):
+        splits = printed_splits(
+            [person("Valdivia Leiva, Maria Pia"), person("Linda Young")]
+        )
+        for name in ("Maria Pia Valdivia Leiva", "MARIA PIA VALDIVIA LEIVA (SP)"):
+            parsed = person(name, splits)
+            self.assertEqual(parsed.name, name)
+            self.assertEqual(
+                (parsed.given_name.casefold(), parsed.family_name.casefold()),
+                ("maria pia", "valdivia leiva"),
+            )
+        self.assertEqual(
+            person("Tim Brandt van Driel", splits).given_name, "Tim Brandt"
+        )
 
     def test_contacts_are_family_names(self):
         def check(name, family):
@@ -173,10 +188,18 @@ class RosterTests(unittest.TestCase):
     def test_committed_rosters(self):
         paths = list((LCLS / "rosters").glob("run*.json"))
         self.assertTrue(paths)
+        people = []
         for path in paths:
             with self.subTest(path=path.name):
                 roster = Roster.model_validate_json(path.read_bytes())
                 self.assertEqual(roster.cycle, path.stem)
+                people += [
+                    row.spokesperson for row in roster.entries if row.spokesperson
+                ]
+        splits = printed_splits(people)
+        for someone in people:
+            with self.subTest(name=someone.name):
+                self.assertEqual(person(someone.name, splits), someone)
         names = json.loads((LCLS / "xray/cycles.json").read_text())["cycles"]
         self.assertLessEqual({p.stem for p in paths}, {c["name"] for c in names})
 

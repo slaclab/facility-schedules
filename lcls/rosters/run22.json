@@ -655,8 +655,8 @@
       "endstation": null,
       "spokesperson": {
         "name": "Jose Martin Garcia (SP)",
-        "given_name": "Jose Martin",
-        "family_name": "Garcia"
+        "given_name": "Jose",
+        "family_name": "Martin Garcia"
       },
       "title": "PROTEIN CRYSTAL SCREENING: Preliminary SFX experiments of the PBP2a: A medically relevant protein from methicillin-resistant Staphylococcus aureus"
     },
@@ -667,8 +667,8 @@
       "endstation": null,
       "spokesperson": {
         "name": "Anoop Rama Damodaran (SP)",
-        "given_name": "Anoop Rama",
-        "family_name": "Damodaran"
+        "given_name": "Anoop",
+        "family_name": "Rama Damodaran"
       },
       "title": "PROTEIN CRYSTAL SCREENING: Optimizing Crystals of M. tuberculosis’ DosS Heme Sensor for XFEL Studies"
     },
