@@ -18,27 +18,32 @@ from models import (
     ActiveConfig,
     Beam,
     CalendarEvent,
+    CycleEvidence,
+    CyclePeriod,
     Grid,
     GridSlot,
     HistoryConfig,
     Instrument,
     Roster,
+    RosterEntry,
     Schedule,
     ScheduleCycles,
     ScheduleSource,
     Shift,
     schedule_schema,
 )
+from sources import SCHEDULES, save
 from sync import (
     Cell,
     build_schedule,
     cycle_period,
     event_cells,
+    main,
     proposal_id,
     refresh,
     xray_cycles,
 )
-from test_sources import RED, Sheet
+from test_sources import RED, Sheet, schedules_page
 
 SETTINGS = {
     "cycle": "run27",
@@ -605,6 +610,135 @@ class CyclePeriodTests(unittest.TestCase):
         self.assertEqual(
             self.period(slots, events), (local(1, 9), local(1, 6, month=12))
         )
+
+
+class DiscoveryTests(unittest.TestCase):
+    NEXT_PDF = "2027-04/LCLS_Run28_Schedule-v1.pdf"
+    # Each run keeps its window's events.
+    FEED = (
+        (
+            "UID:last\nLAST-MODIFIED:20270101T000000Z\nSUMMARY:MFX 1012510\n"
+            "DTSTART:20270514T140000Z\nDTEND:20270515T020000Z"
+        ),
+        (
+            "UID:next\nLAST-MODIFIED:20270101T000000Z\nSUMMARY:MFX 1012511\n"
+            "DTSTART:20270601T130000Z\nDTEND:20270602T010000Z"
+        ),
+    )
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.directory = Path(directory.name)
+        self.request = self.enterContext(patch("sources.urllib3.request"))
+        self.roster = self.enterContext(patch("sync.fetch_roster"))
+        for name in ("grids", "rosters", "xray"):
+            (self.directory / name).mkdir()
+        save(self.directory / "active.json", CONFIG)
+        cycles = ScheduleCycles(name="X-ray", cycles=[CyclePeriod(name="run27")])
+        save(self.directory / "xray/cycles.json", cycles)
+        # Run 27's grid prints through May 2027.
+        last = Grid(
+            schema_version=1,
+            facility="lcls",
+            cycle="run27",
+            source=ScheduleSource(schedule=PDF_ROOT + SETTINGS["pdf"]),
+            months=[date(2027, 5, 1)],
+            slots=[
+                GridSlot(
+                    beam=Beam.LCLS_NC,
+                    shift=Shift.DAY,
+                    instrument=Instrument.MFX,
+                    endstation=None,
+                    proposal_id="1012510",
+                    activity=None,
+                    first_day=date(2027, 5, 14),
+                    last_day=date(2027, 5, 14),
+                )
+            ],
+        )
+        save(self.directory / "grids/run27.json", last)
+
+    def page(self, pdf: str) -> HTTPResponse:
+        body = schedules_page([PDF_ROOT + pdf], {"MFX": "renamed"}).encode()
+        headers = {"Content-Type": "text/html; charset=UTF-8"}
+        return HTTPResponse(status=200, headers=headers, body=body)
+
+    def discover(self, today: date) -> list[str]:
+        sheet = Sheet()
+        day, _ = sheet.month(date(2027, 6, 1), ["Day", "Night"])
+        sheet.bar(day, 1, 1, RED, (1, "1012511"))
+        sheet.legend({"MFX": RED})
+        headers = {"Content-Type": "application/pdf"}
+        self.request.side_effect = [
+            self.page(self.NEXT_PDF),
+            HTTPResponse(status=200, headers=headers, body=sheet.pdf()),
+            feed(*self.FEED),
+            feed(*self.FEED),
+        ]
+        self.roster.return_value = Roster(
+            schema_version=1,
+            facility="lcls",
+            cycle="run28",
+            source=ScheduleSource(schedule=PDF_ROOT + self.NEXT_PDF),
+            columns=["Prop No", "Spokesperson", "Title", "Inst"],
+            entries=[
+                RosterEntry(
+                    proposal_id="1012511",
+                    activity=None,
+                    instrument=Instrument.MFX,
+                    endstation=None,
+                    spokesperson=None,
+                    title="Example",
+                )
+            ],
+        )
+        main(self.directory, today)
+        return [call.args[1] for call in self.request.call_args_list]
+
+    def schedule(self, cycle: str) -> list[tuple[str | None, CycleEvidence]]:
+        path = self.directory / f"{cycle}.json"
+        schedule = Schedule.model_validate_json(path.read_bytes())
+        return [(event.proposal_id, event.cycle_evidence) for event in schedule.events]
+
+    def test_a_new_run_takes_over_while_the_last_one_finishes(self):
+        urls = self.discover(date(2027, 5, 15))
+        active = ActiveConfig.model_validate_json(
+            (self.directory / "active.json").read_bytes()
+        )
+        self.assertEqual(
+            active,
+            ActiveConfig(
+                cycle="run28",
+                pdf=self.NEXT_PDF,
+                start=date(2027, 6, 1),
+                end_exclusive=date(2027, 7, 1),
+                calendars={"MFX": "renamed"},
+            ),
+        )
+        # Run 27 reuses its committed grid.
+        self.assertEqual(urls[:2], [SCHEDULES, PDF_ROOT + self.NEXT_PDF])
+        self.assertEqual(len(urls), 4)
+        self.assertTrue(all("renamed" in url for url in urls[2:]))
+        pdf_date = CycleEvidence.PDF_DATE
+        self.assertEqual(self.schedule("run27"), [("1012510", pdf_date)])
+        self.assertEqual(self.schedule("run28"), [("1012511", pdf_date)])
+        cycles = ScheduleCycles.model_validate_json(
+            (self.directory / "xray/cycles.json").read_bytes()
+        )
+        self.assertEqual([cycle.name for cycle in cycles.cycles], ["run27", "run28"])
+        self.assertTrue((self.directory / "rosters/run28.json").exists())
+
+    def test_a_finished_run_stops_refreshing(self):
+        urls = self.discover(date(2027, 6, 10))
+        self.assertEqual(len(urls), 3)
+        self.assertFalse((self.directory / "run27.json").exists())
+
+    def test_the_schedules_page_never_goes_back_a_run(self):
+        self.request.side_effect = [self.page("2026-07/LCLS_Run26_Schedule-v7.pdf")]
+        with self.assertRaisesRegex(ValueError, "lists run26 after run27"):
+            main(self.directory, date(2027, 5, 15))
+        self.assertEqual(self.request.call_count, 1)
 
 
 class RepositoryTests(unittest.TestCase):

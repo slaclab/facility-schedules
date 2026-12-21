@@ -11,6 +11,7 @@ from icalendar import Calendar, Event, vDDDTypes
 from models import (
     LCLS,
     PACIFIC,
+    PDF_ROOT,
     ActiveConfig,
     CalendarEvent,
     CalendarName,
@@ -18,6 +19,7 @@ from models import (
     CyclePeriod,
     Grid,
     GridSlot,
+    GridSource,
     QualityFlag,
     Roster,
     Schedule,
@@ -26,7 +28,15 @@ from models import (
     Shift,
     instrument,
 )
-from sources import PROPOSAL, download, fetch_grid, save
+from rosters import fetch_roster, save_rosters
+from sources import (
+    PROPOSAL,
+    SCHEDULES,
+    download,
+    fetch_grid,
+    parse_schedules,
+    save,
+)
 
 # Shifts start at 06:00 or 09:00; these split both.
 DAY_START = time(7, 30)
@@ -214,11 +224,21 @@ def cycle_period(schedule: Schedule, grid: Grid, proposals: set[str]) -> CyclePe
     )
 
 
+def run_number(cycle: str) -> int:
+    return int(cycle.removeprefix("run"))
+
+
 def xray_cycles(directory: Path) -> ScheduleCycles:
     path = directory / "xray/cycles.json"
     cycles = ScheduleCycles.model_validate_json(path.read_bytes())
+    listed = {cycle.name for cycle in cycles.cycles}
+    # A new run's first snapshot adds it.
+    new = sorted(
+        (p.stem for p in directory.glob("run*.json") if p.stem not in listed),
+        key=run_number,
+    )
     periods = []
-    for cycle in cycles.cycles:
+    for cycle in [*cycles.cycles, *(CyclePeriod(name=name) for name in new)]:
         schedule = directory / f"{cycle.name}.json"
         grid = directory / "grids" / f"{cycle.name}.json"
         roster = directory / "rosters" / f"{cycle.name}.json"
@@ -442,14 +462,17 @@ def fetch_events(
     )
 
 
-def refresh(config: ActiveConfig, directory: Path, today: date) -> Path:
+def refresh(
+    config: ActiveConfig, directory: Path, today: date, grid: Grid | None = None
+) -> Path:
     cycle = config.cycle
     start = datetime.combine(config.start, time.min, PACIFIC)
     end = datetime.combine(config.end_exclusive, time.min, PACIFIC)
-    if not start.date() <= today < end.date():
-        raise ValueError("Outside the active window; review lcls/active.json")
+    # Calendars fill ahead, so refreshes start early.
+    if today >= end.date():
+        raise ValueError(f"Outside {cycle}'s window")
 
-    grid = fetch_grid(cycle, config)
+    grid = grid or fetch_grid(cycle, config)
     events = fetch_events(config.calendars, start, end)
     schedule = build_schedule(cycle, grid, events)
 
@@ -474,10 +497,43 @@ def refresh(config: ActiveConfig, directory: Path, today: date) -> Path:
     return path
 
 
-def main() -> None:
-    config = ActiveConfig.model_validate_json((LCLS / "active.json").read_bytes())
-    refresh(config, LCLS, datetime.now(PACIFIC).date())
-    save(LCLS / "xray/cycles.json", xray_cycles(LCLS))
+def month_after(month: date) -> date:
+    return (month.replace(day=28) + timedelta(days=4)).replace(day=1)
+
+
+def cycle_config(grid: Grid, calendars: dict[CalendarName, str]) -> ActiveConfig:
+    return ActiveConfig(
+        cycle=grid.cycle,
+        pdf=grid.source.schedule.removeprefix(PDF_ROOT),
+        start=grid.months[0],
+        end_exclusive=month_after(grid.months[-1]),
+        calendars=calendars,
+    )
+
+
+def main(directory: Path = LCLS, today: date | None = None) -> None:
+    today = today or datetime.now(PACIFIC).date()
+    page = download(SCHEDULES, "schedules page", "text/html").decode()
+    listing = parse_schedules(page)
+    path = directory / "active.json"
+    previous = ActiveConfig.model_validate_json(path.read_bytes())
+    if run_number(listing.cycle) < run_number(previous.cycle):
+        raise ValueError(f"Schedules page lists {listing.cycle} after {previous.cycle}")
+    grid = fetch_grid(listing.cycle, GridSource(pdf=listing.pdf))
+    active = cycle_config(grid, listing.calendars)
+    earlier = [
+        Grid.model_validate_json(path.read_bytes())
+        for path in sorted((directory / "grids").glob("run*.json"))
+        if path.stem != active.cycle
+    ]
+    # Runs refresh through their last printed month.
+    for cycle_grid in [*earlier, grid]:
+        if today < month_after(cycle_grid.months[-1]):
+            config = cycle_config(cycle_grid, listing.calendars)
+            refresh(config, directory, today, cycle_grid)
+    save_rosters(directory / "rosters", [fetch_roster(active.cycle, active)])
+    save(path, active)
+    save(directory / "xray/cycles.json", xray_cycles(directory))
 
 
 if __name__ == "__main__":

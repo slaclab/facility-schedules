@@ -31,7 +31,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
+      actions: write
       contents: write
+      pull-requests: write
+    env:
+      BRANCH: bot/lcls-refresh
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -40,50 +44,63 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.13"
-      - name: Select the previous candidate
+      - name: Start from the open refresh
         run: |
-          cycle=$(jq -er '.cycle | select(test("^run[0-9]+$"))' lcls/active.json)
-          branch="review/lcls-$cycle"
-          echo "BRANCH=$branch" >> "$GITHUB_ENV"
-          # The schedule lands last, after what derives from it.
-          files="lcls/grids/$cycle.json lcls/xray/cycles.json lcls/$cycle.json"
-          echo "FILES=$files" >> "$GITHUB_ENV"
           ref=HEAD
-          if git show-ref --verify --quiet "refs/remotes/origin/$branch"; then
-            ref="origin/$branch"
+          if git show-ref --verify --quiet "refs/remotes/origin/$BRANCH"; then
+            ref="origin/$BRANCH"
+            # Main's code, the branch's changed data.
+            git diff --name-only --diff-filter=AM "$(git merge-base HEAD "$ref")" "$ref" -- lcls |
+              xargs -r git checkout "$ref" --
           fi
           echo "REF=$ref" >> "$GITHUB_ENV"
-          for path in $files; do
-            if [[ "$ref" != HEAD ]] && git cat-file -e "$ref:$path" 2>/dev/null; then
-              git show "$ref:$path" > "$path"
-            fi
-          done
-      - name: Validate the schedule PDF and calendars
+      - name: Refresh from the schedules page
         run: uv run --locked python sync.py
-      - name: Update the review branch only
+      - name: Check the refreshed data
+        run: uv run --locked python -m unittest
+      - name: Commit to the refresh branch
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          repo="repos/$GITHUB_REPOSITORY"
-          changed=()
-          for path in $FILES; do
-            old=$(git ls-tree --format='%(objectname)' "$REF" -- "$path")
-            if [[ "$old" != "$(git hash-object "$path")" ]]; then
-              changed+=("$path=$old")
-            fi
-          done
-          if [[ ${#changed[@]} -eq 0 ]]; then
+          mapfile -t changed < <(
+            { git diff --name-only "$REF" -- lcls; git ls-files --others --exclude-standard -- lcls; } | sort -u
+          )
+          if (( ${#changed[@]} == 0 )); then
             echo "Schedule unchanged"
             exit 0
           fi
-          if ! git show-ref --verify --quiet "refs/remotes/origin/$BRANCH"; then
+          repo="repos/$GITHUB_REPOSITORY"
+          if [[ "$REF" == HEAD ]]; then
             gh api --silent "$repo/git/refs" -f ref="refs/heads/$BRANCH" -f sha="$GITHUB_SHA"
           fi
-          for entry in "${changed[@]}"; do
-            path="${entry%=*}"
-            jq -n --rawfile data "$path" --arg branch "$BRANCH" --arg sha "${entry#*=}" \
-              '{message: "Refresh the LCLS schedule", branch: $branch, content: ($data | @base64)}
-               + (if $sha == "" then {} else {sha: $sha} end)' |
-              gh api --silent --method PUT "$repo/contents/$path" --input -
-          done
-          echo "Review [$BRANCH]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$BRANCH)" >> "$GITHUB_STEP_SUMMARY"
+          parent=$(gh api "$repo/git/ref/heads/$BRANCH" --jq .object.sha)
+          base=$(gh api "$repo/git/commits/$parent" --jq .tree.sha)
+          # One commit per refresh.
+          tree=$(
+            for path in "${changed[@]}"; do
+              jq -n --arg path "$path" --rawfile content "$path" \
+                '{path: $path, mode: "100644", type: "blob", content: $content}'
+            done | jq -s --arg base "$base" '{base_tree: $base, tree: .}' |
+              gh api "$repo/git/trees" --input - --jq .sha
+          )
+          commit=$(
+            jq -n --arg tree "$tree" --arg parent "$parent" \
+              '{message: "Refresh the LCLS schedules", tree: $tree, parents: [$parent]}' |
+              gh api "$repo/git/commits" --input - --jq .sha
+          )
+          gh api --silent --method PATCH "$repo/git/refs/heads/$BRANCH" -f sha="$commit"
+          echo "PUSHED=1" >> "$GITHUB_ENV"
+      - name: Open the refresh PR
+        if: env.PUSHED
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq length)
+          if (( open == 0 )); then
+            gh pr create --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --base main \
+              --title "Refresh the LCLS schedules" \
+              --body "Daily refresh from the [LCLS schedules page](https://lcls.slac.stanford.edu/schedules). Each run adds a commit until this merges."
+          fi
+          # Token-made pushes start no workflows.
+          gh workflow run schedules.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+          echo "Refresh [$BRANCH]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$BRANCH)" >> "$GITHUB_STEP_SUMMARY"

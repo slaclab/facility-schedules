@@ -1,8 +1,8 @@
 {
-  "cycle": "run27",
-  "pdf": "2026-11/LCLS_Run27_Schedule-v4.pdf",
   "start": "2026-09-01",
   "end_exclusive": "2027-06-01",
+  "pdf": "2026-11/LCLS_Run27_Schedule-v4.pdf",
+  "cycle": "run27",
   "calendars": {
     "TMO-NC": "tauubmn9n6evkir835i4uqde3c",
     "TMO-SC": "e8c51288aa6fe89c7304f665e4ff54240059b52c0f2241d0dbde91399f562f33",
