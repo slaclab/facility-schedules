@@ -3,10 +3,15 @@
 Reviewed LCLS beamtime, built from the 13 public **Hutch Experiment Schedules**
 Google calendars and the public [LCLS schedule PDFs](https://lcls.slac.stanford.edu/schedules).
 The daily **LCLS schedules** workflow reads the schedules page for the newest
-run's PDF and the calendars, then adds a commit to `bot/lcls-refresh` and keeps
-one PR open from it; a reviewer decides what reaches `main`. A new run takes
+run's PDF and the calendars, then adds a commit to `bot/lcls-refresh` and
+its one open PR; a reviewer decides what reaches `main`. A new run takes
 over when its PDF appears, and the previous run keeps refreshing until its last
 printed month ends.
+
+The workflow pushes with the `LCLS_REFRESH_KEY` secret, the private half of a
+deploy key with write access. A deploy key cannot open a PR, so when none is
+open the workflow files an issue with a link that does. Closing the PR unmerged
+drops its branch's data; the next run starts again from `main`.
 
 | File | Contents |
 | --- | --- |

@@ -31,9 +31,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      actions: write
-      contents: write
-      pull-requests: write
+      contents: read
+      issues: write
+      pull-requests: read
     env:
       BRANCH: bot/lcls-refresh
     steps:
@@ -45,63 +45,69 @@ jobs:
         with:
           python-version: "3.13"
       - name: Start from the open refresh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           ref=HEAD
-          if git show-ref --verify --quiet "refs/remotes/origin/$BRANCH"; then
-            ref="origin/$BRANCH"
-            # Main's code, the branch's changed data.
-            git diff --name-only --diff-filter=AM "$(git merge-base HEAD "$ref")" "$ref" -- lcls |
-              xargs -r git checkout "$ref" --
+          if tip=$(git rev-parse --verify --quiet "refs/remotes/origin/$BRANCH"); then
+            # A closed or merged PR's branch is stale and gets replaced.
+            stale=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state all \
+              --json state,headRefOid,isCrossRepository \
+              --jq "map(select(.isCrossRepository | not))[0] | .state != \"OPEN\" and .headRefOid == \"$tip\"")
+            if [[ "$stale" == false ]]; then
+              ref=$tip
+              base=$(git merge-base HEAD "$ref")
+              # Main's code, the branch's changed data; main wins where both changed.
+              LC_ALL=C comm -23 \
+                <(git diff --name-only --diff-filter=AM "$base" "$ref" -- lcls) \
+                <(git diff --name-only "$base" HEAD -- lcls) |
+                xargs -r git checkout "$ref" --
+            fi
           fi
           echo "REF=$ref" >> "$GITHUB_ENV"
       - name: Refresh from the schedules page
         run: uv run --locked python sync.py
       - name: Check the refreshed data
         run: uv run --locked python -m unittest
-      - name: Commit to the refresh branch
+      - name: Push the refresh
         env:
           GH_TOKEN: ${{ github.token }}
+          # Deploy key pushes start the PR's checks; workflow token pushes don't.
+          DEPLOY_KEY: ${{ secrets.LCLS_REFRESH_KEY }}
         run: |
-          mapfile -t changed < <(
-            { git diff --name-only "$REF" -- lcls; git ls-files --others --exclude-standard -- lcls; } | sort -u
-          )
-          if (( ${#changed[@]} == 0 )); then
+          git add lcls
+          if git diff --cached --quiet "$REF" -- lcls; then
             echo "Schedule unchanged"
             exit 0
           fi
-          repo="repos/$GITHUB_REPOSITORY"
-          if [[ "$REF" == HEAD ]]; then
-            gh api --silent "$repo/git/refs" -f ref="refs/heads/$BRANCH" -f sha="$GITHUB_SHA"
-          fi
-          # A push since checkout fails the ref update.
-          parent=$(git rev-parse "$REF")
-          base=$(gh api "$repo/git/commits/$parent" --jq .tree.sha)
-          # One commit per refresh.
-          tree=$(
-            for path in "${changed[@]}"; do
-              jq -n --arg path "$path" --rawfile content "$path" \
-                '{path: $path, mode: "100644", type: "blob", content: $content}'
-            done | jq -s --arg base "$base" '{base_tree: $base, tree: .}' |
-              gh api "$repo/git/trees" --input - --jq .sha
-          )
-          commit=$(
-            jq -n --arg tree "$tree" --arg parent "$parent" \
-              '{message: "Refresh the LCLS schedules", tree: $tree, parents: [$parent]}' |
-              gh api "$repo/git/commits" --input - --jq .sha
-          )
-          gh api --silent --method PATCH "$repo/git/refs/heads/$BRANCH" -f sha="$commit"
-          echo "PUSHED=1" >> "$GITHUB_ENV"
-      - name: Open the refresh PR
-        if: env.PUSHED
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          parents=(-p "$REF")
+          git merge-base --is-ancestor HEAD "$REF" || parents+=(-p HEAD)
+          commit=$(git commit-tree "$(git write-tree)" "${parents[@]}" -m "Refresh the LCLS schedules")
+          tip=$(git rev-parse --verify --quiet "refs/remotes/origin/$BRANCH" || true)
+          mkdir -p ~/.ssh
+          gh api meta --jq '.ssh_keys[] | "github.com " + .' >> ~/.ssh/known_hosts
+          eval "$(ssh-agent -s)"
+          ssh-add - <<< "$DEPLOY_KEY"
+          # A push since checkout fails this one.
+          git push --force-with-lease="refs/heads/$BRANCH:$tip" \
+            "git@github.com:$GITHUB_REPOSITORY.git" "$commit:refs/heads/$BRANCH"
+          echo "REF=$commit" >> "$GITHUB_ENV"
+      - name: Ask for a PR
+        if: env.REF != 'HEAD'
         env:
           GH_TOKEN: ${{ github.token }}
+          TITLE: Open the LCLS refresh PR
         run: |
-          open=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq length)
-          if (( open == 0 )); then
-            gh pr create --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --base main \
-              --title "Refresh the LCLS schedules" \
-              --body "Daily refresh from the [LCLS schedules page](https://lcls.slac.stanford.edu/schedules). Each run adds a commit until this merges."
+          # The enterprise blocks PRs made with the workflow token.
+          open=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open \
+            --json isCrossRepository --jq 'map(select(.isCrossRepository | not)) | length')
+          asked=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 200 \
+            --json title --jq 'map(select(.title == env.TITLE)) | length')
+          if (( open == 0 && asked == 0 )); then
+            issue=$(gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "Link follows.")
+            compare="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$BRANCH"
+            query="expand=1&title=Refresh%20the%20LCLS%20schedules&body=Closes%20%23${issue##*/}"
+            gh issue edit "$issue" --body "[Open the refresh PR]($compare?$query). Later refreshes add commits to it until it merges."
           fi
-          # Token-made pushes start no workflows.
-          gh workflow run schedules.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
-          echo "Refresh [$BRANCH]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$BRANCH)" >> "$GITHUB_STEP_SUMMARY"
