@@ -106,8 +106,9 @@ jobs:
           asked=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 200 \
             --json title --jq 'map(select(.title == env.TITLE)) | length')
           if (( open == 0 && asked == 0 )); then
-            issue=$(gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "Link follows.")
-            compare="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$BRANCH"
-            query="expand=1&title=Refresh%20the%20LCLS%20schedules&body=Closes%20%23${issue##*/}"
-            gh issue edit "$issue" --body "[Open the refresh PR]($compare?$query). Later refreshes add commits to it until it merges."
+            link="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$BRANCH?expand=1&title=Refresh%20the%20LCLS%20schedules"
+            body() { echo "[Open the refresh PR]($1). Later refreshes add commits to it until it merges."; }
+            issue=$(gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "$(body "$link")")
+            # Only now is the number known for the PR to close.
+            gh issue edit "$issue" --body "$(body "$link&body=Closes%20%23${issue##*/}")"
           fi
