@@ -15,6 +15,7 @@ from models import (
     ROOT,
     ActiveConfig,
     HistoryConfig,
+    Roster,
     Schedule,
     ScheduleCycles,
     schedule_schema,
@@ -442,6 +443,10 @@ class RepositoryTests(unittest.TestCase):
         self.assertEqual(
             json.loads((ROOT / "schemas/cycles.json").read_text()),
             schedule_schema(ScheduleCycles),
+        )
+        self.assertEqual(
+            json.loads((ROOT / "schemas/roster.json").read_text()),
+            schedule_schema(Roster),
         )
 
     def test_cycles_can_have_partial_dates(self):

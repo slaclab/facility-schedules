@@ -1,0 +1,868 @@
+{
+  "schema_version": 1,
+  "facility": "lcls",
+  "cycle": "run17",
+  "source": {
+    "schedule": "https://lcls.slac.stanford.edu/sites/default/files/2023-10/LCLS-scheduling-run_17-v3_0.pdf"
+  },
+  "columns": [
+    "Proposal #",
+    "Instrument",
+    "Spokesperson",
+    "Title"
+  ],
+  "entries": [
+    {
+      "proposal_id": "LS79",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Sension, Roseanne",
+        "given_name": "Roseanne",
+        "family_name": "Sension"
+      },
+      "title": "Using Polarized fs-XANES as a Probe of Structural and Electronic Dynamics in Coenzyme B12 and Analogs"
+    },
+    {
+      "proposal_id": "LS80",
+      "activity": null,
+      "instrument": "xcs",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Lebolloch, David",
+        "given_name": "David",
+        "family_name": "Lebolloch"
+      },
+      "title": "Observation of a traveling soliton lattice in sliding charge density wave systems"
+    },
+    {
+      "proposal_id": "LS83",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Cherezov, Vadim",
+        "given_name": "Vadim",
+        "family_name": "Cherezov"
+      },
+      "title": "Femtosecond Crystallography of G protein-Coupled Receptors in Lipidic Cubic Phase"
+    },
+    {
+      "proposal_id": "LS84",
+      "activity": null,
+      "instrument": "mec",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Appel, Karen",
+        "given_name": "Karen",
+        "family_name": "Appel"
+      },
+      "title": "Structure of SiO2 melts at ultrahigh pressures"
+    },
+    {
+      "proposal_id": "LS87",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Liu, Haiguang",
+        "given_name": "Haiguang",
+        "family_name": "Liu"
+      },
+      "title": "Time resolved dynamics study of chloride ion pumping rhodopsin by SFX"
+    },
+    {
+      "proposal_id": "LS93",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Jarnac, Amelie",
+        "given_name": "Amelie",
+        "family_name": "Jarnac"
+      },
+      "title": "Irreversible phase transition between InSb-I and InSb-III crystalline phases by an ultra-short laser-induced pressure pulse: diffraction study on picosecond timescales"
+    },
+    {
+      "proposal_id": "LS97",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Demirci, Hasan",
+        "given_name": "Hasan",
+        "family_name": "Demirci"
+      },
+      "title": "Structural Dynamics of Ribosomal Decoding Complexes"
+    },
+    {
+      "proposal_id": "LT00",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Vinko, Sam",
+        "given_name": "Sam",
+        "family_name": "Vinko"
+      },
+      "title": "Imaging electronic structure and valence electron rebinding in dense plasmas via resonant inelastic x-ray scattering"
+    },
+    {
+      "proposal_id": "LT14",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Martin, Andrew",
+        "given_name": "Andrew",
+        "family_name": "Martin"
+      },
+      "title": "Probing 3D nanostructure of liquids and early-stage crystallization in the lipidic cubic phase"
+    },
+    {
+      "proposal_id": "LT23",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Meyers, Derek",
+        "given_name": "Derek",
+        "family_name": "Meyers"
+      },
+      "title": "Ultra-fast Magnetic Correlations at the brink of the Insulator-Metal threshold in Sr3Ir2O7"
+    },
+    {
+      "proposal_id": "LT24",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Lindenberg, Aaron",
+        "given_name": "Aaron",
+        "family_name": "Lindenberg"
+      },
+      "title": "Light-induced structural distortions in lead-halide perovskites"
+    },
+    {
+      "proposal_id": "LT30",
+      "activity": null,
+      "instrument": "mfx",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Erb, Tobias",
+        "given_name": "Tobias",
+        "family_name": "Erb"
+      },
+      "title": "Time-Resolved SFX Studies to Understand CO2-Binding and Activation in Nature’s most efficient CO2-fixing Enzyme: the Enoyl-CoA carboxylase/reductase CCR"
+    },
+    {
+      "proposal_id": "LT33",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Evans, Paul",
+        "given_name": "Paul",
+        "family_name": "Evans"
+      },
+      "title": "Picosecond Formation Dynamics of an Optically Induced Metastable State in Ferroelectric Nanodomain Heterostructures"
+    },
+    {
+      "proposal_id": "LT40",
+      "activity": null,
+      "instrument": "xcs",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Chen, Lin",
+        "given_name": "Lin",
+        "family_name": "Chen"
+      },
+      "title": "Investigating the Role of Molecular Structural Coherence in Photochemistry of Platinum Dimer Complexes by Time-Resolved X-ray Scattering"
+    },
+    {
+      "proposal_id": "LT43",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Fromme, Petra",
+        "given_name": "Petra",
+        "family_name": "Fromme"
+      },
+      "title": "Time-resolved XES and diffraction studies with short pulse duration on Photosystem II and Manganese model complexes"
+    },
+    {
+      "proposal_id": "LT46",
+      "activity": null,
+      "instrument": "mec",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Sawada, Hiroshi",
+        "given_name": "Hiroshi",
+        "family_name": "Sawada"
+      },
+      "title": "First femtosecond time-resolved measurements of short-pulse laser isochoric heating"
+    },
+    {
+      "proposal_id": "LT51",
+      "activity": null,
+      "instrument": "xcs",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Vester, Peter",
+        "given_name": "Peter",
+        "family_name": "Vester"
+      },
+      "title": "Revealing the Ultrafast Dynamics and Hidden Symmetries During Ion-Release from a Transition-Metal Complex"
+    },
+    {
+      "proposal_id": "LT56",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Durr, Hermann",
+        "given_name": "Hermann",
+        "family_name": "Durr"
+      },
+      "title": "Controling electron correlations in NiO with intense femtosecond electric fields"
+    },
+    {
+      "proposal_id": "LT57",
+      "activity": null,
+      "instrument": "xcs",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Lee, Jun-Sik",
+        "given_name": "Jun-Sik",
+        "family_name": "Lee"
+      },
+      "title": "Charge density wave in the clean limit: exploring the intrinsic high-field CDW in YBa2Cu4O8"
+    },
+    {
+      "proposal_id": "LT59",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Weik, Martin",
+        "given_name": "Martin",
+        "family_name": "Weik"
+      },
+      "title": "Capturing structural intermediate states in a newly discovered photoenzyme by picosecond time-resolved SFX"
+    },
+    {
+      "proposal_id": "LT69",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Schmitt, Thorsten",
+        "given_name": "Thorsten",
+        "family_name": "Schmitt"
+      },
+      "title": "Time-domain dynamics of the breathing-distortion in the photo-induced metal-insulator transition of NdNiO3 by laser pump - RIXS probe"
+    },
+    {
+      "proposal_id": "LT70",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Bostedt, Christoph",
+        "given_name": "Christoph",
+        "family_name": "Bostedt"
+      },
+      "title": "The hunt for the stimulated x-ray Raman signal – optical probing of non-linear x-ray processes"
+    },
+    {
+      "proposal_id": "LT75",
+      "activity": null,
+      "instrument": "mfx",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Van Den Bedem, Henry",
+        "given_name": "Henry",
+        "family_name": "Van Den Bedem"
+      },
+      "title": "Characterizing functionally important conformational dynamics of a radiation-sensitive enzyme"
+    },
+    {
+      "proposal_id": "LT77",
+      "activity": null,
+      "instrument": "xcs",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Hruszkewycz, Stephan",
+        "given_name": "Stephan",
+        "family_name": "Hruszkewycz"
+      },
+      "title": "X-ray Correlation Spectroscopy of Atomic-Scale Dynamics in Liquids"
+    },
+    {
+      "proposal_id": "LT87",
+      "activity": null,
+      "instrument": "xcs",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Vanko, Gyorgy",
+        "given_name": "Gyorgy",
+        "family_name": "Vanko"
+      },
+      "title": "Systematic mapping of the excited-state potentials and conical intersections in Fe-based functional molecules"
+    },
+    {
+      "proposal_id": "LT94",
+      "activity": null,
+      "instrument": "mec",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Kluge, Thomas",
+        "given_name": "Thomas",
+        "family_name": "Kluge"
+      },
+      "title": "Probing of Complex Ultra-Intense Laser-Plasma Interaction and Ionization with RCXD"
+    },
+    {
+      "proposal_id": "LT98",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Johnson, Steven",
+        "given_name": "Steven",
+        "family_name": "Johnson"
+      },
+      "title": "Ultrafast pathways of angular momentum transfer during ultrafast demagnetization"
+    },
+    {
+      "proposal_id": "LU00",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Cryan, James",
+        "given_name": "James",
+        "family_name": "Cryan"
+      },
+      "title": "Time-resolving correlated continuum electron and core-excited state wavepackets by photoemission streaking"
+    },
+    {
+      "proposal_id": "LU05",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Bergmann, Uwe",
+        "given_name": "Uwe",
+        "family_name": "Bergmann"
+      },
+      "title": "Measurement of seeded stimulated K-beta X-ray emission in Mn solutions"
+    },
+    {
+      "proposal_id": "LU18",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Brown, Michael",
+        "given_name": "Michael",
+        "family_name": "Brown"
+      },
+      "title": "Time-Resolved Small and Wide-Angle X-Ray Scattering Investigation of Rhodopsin Activation"
+    },
+    {
+      "proposal_id": "LU20",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Reid, Alex",
+        "given_name": "Alex",
+        "family_name": "Reid"
+      },
+      "title": "Is probe-before-perturb solid-state RIXS feasible?"
+    },
+    {
+      "proposal_id": "LU24",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Singer, Andrej",
+        "given_name": "Andrej",
+        "family_name": "Singer"
+      },
+      "title": "Photoinduced transition in a Mott insulator: mesoscale order and disorder"
+    },
+    {
+      "proposal_id": "LU34",
+      "activity": null,
+      "instrument": "mfx",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Yachandra, Vittal",
+        "given_name": "Vittal",
+        "family_name": "Yachandra"
+      },
+      "title": "Taking Snapshots of O-O Bond Formation in Photosynthetic Water-Splitting Using Simultaneous X-ray Emission Spectroscopy and Crystallography"
+    },
+    {
+      "proposal_id": "LU42",
+      "activity": null,
+      "instrument": "mfx",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Barnes, Christopher",
+        "given_name": "Christopher",
+        "family_name": "Barnes"
+      },
+      "title": "Structural characterization of broadly-neutralizing antibodies bound to natively glycosylated HIV Envelope"
+    },
+    {
+      "proposal_id": "LU44",
+      "activity": null,
+      "instrument": "mfx",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Rousseau, Denis",
+        "given_name": "Denis",
+        "family_name": "Rousseau"
+      },
+      "title": "Capturing Biology in Action: Visualizing Oxygen Intermediates of Cytochrome c Oxidase"
+    },
+    {
+      "proposal_id": "LU45",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Hohman, James",
+        "given_name": "James",
+        "family_name": "Hohman"
+      },
+      "title": "Collection of Microdiffraction patterns from hybrid inorganic-organic coordination polymers using serial femtosecond nanocrystallography"
+    },
+    {
+      "proposal_id": "LU46",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Vilesov, Andrey",
+        "given_name": "Andrey",
+        "family_name": "Vilesov"
+      },
+      "title": "Molecular self-assembly close to zero Kelvin"
+    },
+    {
+      "proposal_id": "LU48",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Garcia-Esparza, Angel",
+        "given_name": "Angel",
+        "family_name": "Garcia-Esparza"
+      },
+      "title": "From solar energy to hydrogen via photocatalytic water splitting: understanding charge transfer at the nanoscale metal-semiconductor interface."
+    },
+    {
+      "proposal_id": "LU50",
+      "activity": null,
+      "instrument": "mfx",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Kern, Jan",
+        "given_name": "Jan",
+        "family_name": "Kern"
+      },
+      "title": "Chemical bond activation by high-valent reactive metal intermediates in heme and dinuclear non-heme systems: combined XES and XRD at room temperature"
+    },
+    {
+      "proposal_id": "LU52",
+      "activity": null,
+      "instrument": "mec",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Witte, Bastian",
+        "given_name": "Bastian",
+        "family_name": "Witte"
+      },
+      "title": "Measurement of plasmon damping and conductivity in warm dense matter at pressures exceeding 1 Mbar"
+    },
+    {
+      "proposal_id": "LU56",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Zatsepin, Nadia",
+        "given_name": "Nadia",
+        "family_name": "Zatsepin"
+      },
+      "title": "Femtosecond damage and dynamics"
+    },
+    {
+      "proposal_id": "LU57",
+      "activity": null,
+      "instrument": "mec",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Sandberg, Richard",
+        "given_name": "Richard",
+        "family_name": "Sandberg"
+      },
+      "title": "Rapid 3D nanoscale characterization of materials with X-ray FEL ptychography"
+    },
+    {
+      "proposal_id": "LU58",
+      "activity": null,
+      "instrument": "xcs",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Foglia, Laura",
+        "given_name": "Laura",
+        "family_name": "Foglia"
+      },
+      "title": "Core-resonant Coherent Raman Scattering"
+    },
+    {
+      "proposal_id": "LU59",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Schlichting, Ilme",
+        "given_name": "Ilme",
+        "family_name": "Schlichting"
+      },
+      "title": "Radiation Damage to Electron-Rich Clusters in Biomolecules"
+    },
+    {
+      "proposal_id": "P141",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Cascio, Duilio",
+        "given_name": "Duilio",
+        "family_name": "Cascio"
+      },
+      "title": "Continuation of SFX structure determination of powerful toxins against mosquitos carrying the Zika and Dengue virus."
+    },
+    {
+      "proposal_id": "P143",
+      "activity": null,
+      "instrument": "mfx",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Mcdonough, Michael",
+        "given_name": "Michael",
+        "family_name": "Mcdonough"
+      },
+      "title": "Room temperature resting state structures of an O2-activated non-heme Iron Metalloenzyme: Preparation for Studying High-valent Reaction Intermediates."
+    },
+    {
+      "proposal_id": "X327",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Yiping Feng (Sp)",
+        "given_name": "Yiping",
+        "family_name": "Feng"
+      },
+      "title": "Development of Soft X-ray Wavefront Sensor for L2SI"
+    },
+    {
+      "proposal_id": "X328",
+      "activity": null,
+      "instrument": "mfx",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Kazutaka Nakahara (Sp)",
+        "given_name": "Kazutaka",
+        "family_name": "Nakahara"
+      },
+      "title": "Wave8 Commissioning"
+    },
+    {
+      "proposal_id": "X329",
+      "activity": null,
+      "instrument": "mfx",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Mark Mckelvey (Sp)",
+        "given_name": "Mark",
+        "family_name": "Mckelvey"
+      },
+      "title": "ePix Prototype Testing w/Tender-Hard X-Rays"
+    },
+    {
+      "proposal_id": "X330",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "James Cryan (Sp)",
+        "given_name": "James",
+        "family_name": "Cryan"
+      },
+      "title": "Angular Streaking with Attosecond Soft-X-Ray Pulses"
+    },
+    {
+      "proposal_id": "X331",
+      "activity": null,
+      "instrument": "mfx",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Sebastien Boutet (Sp)",
+        "given_name": "Sebastien",
+        "family_name": "Boutet"
+      },
+      "title": "Commissioning the new Rayonix 340 Detector for MFX"
+    },
+    {
+      "proposal_id": "X332",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Sergio Carbajo (Sp)",
+        "given_name": "Sergio",
+        "family_name": "Carbajo"
+      },
+      "title": "Laser Heater Transverse Shaping Commissioning Test I"
+    },
+    {
+      "proposal_id": "X335",
+      "activity": null,
+      "instrument": "xcs",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Matthieu Chollet (Sp)",
+        "given_name": "Matthieu",
+        "family_name": "Chollet"
+      },
+      "title": "Thin diamond characterization for multiplexing"
+    },
+    {
+      "proposal_id": "X340",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Alexander Britz (Sp)",
+        "given_name": "Alexander",
+        "family_name": "Britz"
+      },
+      "title": "Optimizing Femtosecond EXAFS at LCLS"
+    },
+    {
+      "proposal_id": "X341",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Andrew Aquila (Sp)",
+        "given_name": "Andrew",
+        "family_name": "Aquila"
+      },
+      "title": "Sub-Nanometer Single Particle Imaging"
+    },
+    {
+      "proposal_id": "X345",
+      "activity": null,
+      "instrument": "ssc",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Mark Hunter (Sp)",
+        "given_name": "Mark",
+        "family_name": "Hunter"
+      },
+      "title": "Automated jet tracking for liquid jet experiments"
+    },
+    {
+      "proposal_id": "X347",
+      "activity": null,
+      "instrument": "xcs",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Tim Van Driel (Sp)",
+        "given_name": "Tim",
+        "family_name": "Van Driel"
+      },
+      "title": "Comparing the newly available detectors for X-ray diffuse scattering"
+    },
+    {
+      "proposal_id": "X348",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Georgi Dakovski (Sp)",
+        "given_name": "Georgi",
+        "family_name": "Dakovski"
+      },
+      "title": "4-wave mixing with soft x-rays"
+    },
+    {
+      "proposal_id": "X349",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Giacomo Coslovich (Sp)",
+        "given_name": "Giacomo",
+        "family_name": "Coslovich"
+      },
+      "title": "X-ray benchmark for an Arrival Time Monitor for the Pulsed-Fiber Timing System of LCLS-II"
+    },
+    {
+      "proposal_id": "X350",
+      "activity": null,
+      "instrument": "xcs",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Philip Hart (Sp)",
+        "given_name": "Philip",
+        "family_name": "Hart"
+      },
+      "title": "Testing of Nanosecond Time-gated Multiframe Camera in Multibunch Science at LCLS"
+    },
+    {
+      "proposal_id": "X353",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Philip Hart (Sp)",
+        "given_name": "Philip",
+        "family_name": "Hart"
+      },
+      "title": "Commissioning of RIXS CCD Detector"
+    },
+    {
+      "proposal_id": "X356",
+      "activity": null,
+      "instrument": "xcs",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Tim Van Driel (Sp)",
+        "given_name": "Tim",
+        "family_name": "Van Driel"
+      },
+      "title": "Characterization of liquid sample delivery methods for XCS standard configuration"
+    },
+    {
+      "proposal_id": "X360",
+      "activity": null,
+      "instrument": "xcs",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Yanwen Sun (Sp)",
+        "given_name": "Yanwen",
+        "family_name": "Sun"
+      },
+      "title": "Time-domain Inelastic X-ray Scattering via X-ray Speckle Visibility Spectroscopy"
+    },
+    {
+      "proposal_id": "X361",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Joshua Turner (Sp)",
+        "given_name": "Joshua",
+        "family_name": "Turner"
+      },
+      "title": "LCLSII detectors: ePix and vfCCD Prototype Testing w/Soft X-Rays on Quantum Solids"
+    },
+    {
+      "proposal_id": "X368",
+      "activity": null,
+      "instrument": "xcs",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Mark Hunter (Sp)",
+        "given_name": "Mark",
+        "family_name": "Hunter"
+      },
+      "title": "Skywalker testing and deployment for the HXR instruments"
+    },
+    {
+      "proposal_id": "X373",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Mariano Trigo",
+        "given_name": "Mariano",
+        "family_name": "Trigo"
+      },
+      "title": "Lattice dynamics in titanates"
+    },
+    {
+      "proposal_id": "X374",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Diling Zhu",
+        "given_name": "Diling",
+        "family_name": "Zhu"
+      },
+      "title": "Improve general pump-probe scattering experiment performance including timing"
+    },
+    {
+      "proposal_id": "X375",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Andy Aquila",
+        "given_name": "Andy",
+        "family_name": "Aquila"
+      },
+      "title": "Mirror contamination mitigation test"
+    },
+    {
+      "proposal_id": "X376",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Takahiro Sato",
+        "given_name": "Takahiro",
+        "family_name": "Sato"
+      },
+      "title": "High resolution spectrometer"
+    },
+    {
+      "proposal_id": "X377",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Matthieu Chollet (Sp)",
+        "given_name": "Matthieu",
+        "family_name": "Chollet"
+      },
+      "title": "Wavefront sensor, imaging, holography, grating test"
+    },
+    {
+      "proposal_id": "X378",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Diling Zhu",
+        "given_name": "Diling",
+        "family_name": "Zhu"
+      },
+      "title": "Hanbury Brown Twiss pulse duration measurement attempt"
+    }
+  ]
+}
