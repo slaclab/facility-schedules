@@ -757,6 +757,10 @@ class DiscoveryTests(unittest.TestCase):
         )
         self.assertEqual([cycle.name for cycle in cycles.cycles], ["run27"])
 
+    def test_an_ended_newest_run_fails(self):
+        with self.assertRaisesRegex(ValueError, "No schedule PDF after run28"):
+            self.discover(date(2027, 7, 1))
+
     def test_the_schedules_page_never_goes_back_a_run(self):
         self.request.side_effect = [self.page("2026-07/LCLS_Run26_Schedule-v7.pdf")]
         with self.assertRaisesRegex(ValueError, "lists run26 after run27"):

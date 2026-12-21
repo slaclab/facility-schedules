@@ -525,6 +525,8 @@ def main(directory: Path = LCLS, today: date | None = None) -> None:
         raise ValueError(f"Schedules page lists {listing.cycle} after {previous.cycle}")
     grid = fetch_grid(listing.cycle, GridSource(pdf=listing.pdf))
     active = cycle_config(grid, listing.calendars)
+    if today >= active.end_exclusive:
+        raise ValueError(f"No schedule PDF after {active.cycle}, which has ended")
     earlier = [
         Grid.model_validate_json(path.read_bytes())
         for path in sorted((directory / "grids").glob("run*.json"))
