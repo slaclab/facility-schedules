@@ -305,6 +305,17 @@
       "quality_flags": []
     },
     {
+      "id": "0b48a329-8c95-587c-af68-0d554fc62670",
+      "calendar": "MEC",
+      "instrument": "mec",
+      "proposal_id": "1015681",
+      "start": "2026-03-17T01:00:00+00:00",
+      "end": "2026-03-17T13:00:00+00:00",
+      "last_modified": "2026-02-23T23:41:23+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
       "id": "38457106-b683-5745-8148-d4fcc09e9e2e",
       "calendar": "MFX",
       "instrument": "mfx",
@@ -334,6 +345,17 @@
       "start": "2026-03-17T19:00:00+00:00",
       "end": "2026-03-18T01:00:00+00:00",
       "last_modified": "2026-03-17T02:55:52+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "8215affb-47b4-52a8-9083-cdcf36bd6a32",
+      "calendar": "MEC",
+      "instrument": "mec",
+      "proposal_id": "1015681",
+      "start": "2026-03-18T01:00:00+00:00",
+      "end": "2026-03-18T13:00:00+00:00",
+      "last_modified": "2026-02-23T23:41:28+00:00",
       "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
@@ -602,6 +624,17 @@
       "quality_flags": []
     },
     {
+      "id": "cb7d5886-9ce2-506a-a886-cfb10c61a518",
+      "calendar": "XCS",
+      "instrument": "xcs",
+      "proposal_id": "1015723",
+      "start": "2026-03-29T13:00:00+00:00",
+      "end": "2026-03-30T01:00:00+00:00",
+      "last_modified": "2026-03-09T18:55:47+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
       "id": "048743f5-1815-5396-99af-bf2f24c5941f",
       "calendar": "CXI",
       "instrument": "cxi",
@@ -609,6 +642,17 @@
       "start": "2026-03-30T01:00:00+00:00",
       "end": "2026-03-30T13:00:00+00:00",
       "last_modified": "2026-03-09T18:56:00+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "a08b209b-1ca7-5ab9-ac90-f720a78571e8",
+      "calendar": "XCS",
+      "instrument": "xcs",
+      "proposal_id": "1015723",
+      "start": "2026-03-30T13:00:00+00:00",
+      "end": "2026-03-31T01:00:00+00:00",
+      "last_modified": "2026-03-09T18:55:51+00:00",
       "cycle_evidence": "pdf_date",
       "quality_flags": []
     },

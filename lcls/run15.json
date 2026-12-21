@@ -1218,6 +1218,17 @@
       "quality_flags": []
     },
     {
+      "id": "a0972877-becc-58de-90a0-c257e4c6ed98",
+      "calendar": "TXI-NC",
+      "instrument": "sxr",
+      "proposal_id": "X244",
+      "start": "2017-07-24T04:00:00+00:00",
+      "end": "2017-07-24T16:00:00+00:00",
+      "last_modified": "2017-07-19T23:00:54+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
       "id": "c3e939d8-14e4-5cf4-b0dc-4573f3a30c08",
       "calendar": "MEC",
       "instrument": "mec",
@@ -4456,6 +4467,72 @@
       "start": "2017-11-20T05:00:00+00:00",
       "end": "2017-11-20T17:00:00+00:00",
       "last_modified": "2017-10-08T23:54:51+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "20a58c14-1b9f-5fcd-b016-266fea366464",
+      "calendar": "XCS",
+      "instrument": "xcs",
+      "proposal_id": "X220",
+      "start": "2017-11-20T17:00:00+00:00",
+      "end": "2017-11-21T05:00:00+00:00",
+      "last_modified": "2017-11-16T00:50:03+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "ddba53a3-e3c2-507b-8fa1-cb888d5a346a",
+      "calendar": "XPP",
+      "instrument": "xpp",
+      "proposal_id": "LP38",
+      "start": "2017-11-21T05:00:00+00:00",
+      "end": "2017-11-21T17:00:00+00:00",
+      "last_modified": "2017-10-08T23:54:57+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "b246e23a-73dc-58d4-bfb7-bb073ac441b2",
+      "calendar": "XCS",
+      "instrument": "xcs",
+      "proposal_id": "X220",
+      "start": "2017-11-21T17:00:00+00:00",
+      "end": "2017-11-22T05:00:00+00:00",
+      "last_modified": "2017-10-08T23:54:59+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "7d375870-3d82-51fd-8c39-496f6f9f7f83",
+      "calendar": "XPP",
+      "instrument": "xpp",
+      "proposal_id": "LP38",
+      "start": "2017-11-22T05:00:00+00:00",
+      "end": "2017-11-22T17:00:00+00:00",
+      "last_modified": "2017-10-08T23:55:02+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "7d2647b4-1e09-5218-8d98-cf0fab1000c6",
+      "calendar": "XCS",
+      "instrument": "xcs",
+      "proposal_id": "X220",
+      "start": "2017-11-22T17:00:00+00:00",
+      "end": "2017-11-23T05:00:00+00:00",
+      "last_modified": "2017-10-08T23:55:04+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "2214a74f-c168-596d-8d6d-67abe868e752",
+      "calendar": "XPP",
+      "instrument": "xpp",
+      "proposal_id": "LP38",
+      "start": "2017-11-23T05:00:00+00:00",
+      "end": "2017-11-23T19:00:00+00:00",
+      "last_modified": "2017-10-08T23:55:12+00:00",
       "cycle_evidence": "pdf_date",
       "quality_flags": []
     }

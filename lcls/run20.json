@@ -2186,6 +2186,17 @@
       "quality_flags": []
     },
     {
+      "id": "1ea24a21-9b6d-58a7-8fa3-234354bd5554",
+      "calendar": "CXI",
+      "instrument": "cxi",
+      "proposal_id": "LY65",
+      "start": "2022-04-03T05:30:00+00:00",
+      "end": "2022-04-03T16:00:00+00:00",
+      "last_modified": "2022-03-29T15:34:34+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
       "id": "e7b25882-ad59-5c78-9818-04b29a485514",
       "calendar": "MFX",
       "instrument": "mfx",
@@ -2215,6 +2226,17 @@
       "start": "2022-04-03T17:30:00+00:00",
       "end": "2022-04-04T04:00:00+00:00",
       "last_modified": "2022-03-29T15:34:01+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "1440bcbe-6983-54a9-b010-4941fdf6a0de",
+      "calendar": "CXI",
+      "instrument": "cxi",
+      "proposal_id": "LY65",
+      "start": "2022-04-04T04:00:00+00:00",
+      "end": "2022-04-04T16:00:00+00:00",
+      "last_modified": "2022-03-29T15:34:42+00:00",
       "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
@@ -2249,6 +2271,17 @@
       "end": "2022-04-05T04:00:00+00:00",
       "last_modified": "2022-03-29T15:34:09+00:00",
       "cycle_evidence": "date_only",
+      "quality_flags": []
+    },
+    {
+      "id": "c07c8ade-9bb4-5558-b434-905152282117",
+      "calendar": "CXI",
+      "instrument": "cxi",
+      "proposal_id": "LY65",
+      "start": "2022-04-05T04:00:00+00:00",
+      "end": "2022-04-05T17:30:00+00:00",
+      "last_modified": "2022-03-29T15:34:50+00:00",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2604,6 +2637,17 @@
       "quality_flags": []
     },
     {
+      "id": "a5eef9d0-a051-55ce-be7e-0326e7239220",
+      "calendar": "TMO-NC",
+      "instrument": "tmo",
+      "proposal_id": "LY78",
+      "start": "2022-04-16T02:30:00+00:00",
+      "end": "2022-04-16T16:30:00+00:00",
+      "last_modified": "2022-04-16T02:45:54+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
       "id": "c1627a27-65f9-55a9-ac1f-5d72ae6a68fe",
       "calendar": "XPP",
       "instrument": "xpp",
@@ -2623,6 +2667,17 @@
       "end": "2022-04-17T02:30:00+00:00",
       "last_modified": "2022-04-16T21:59:26+00:00",
       "cycle_evidence": "date_only",
+      "quality_flags": []
+    },
+    {
+      "id": "dc158a74-0c54-5de1-988b-739381cfcb58",
+      "calendar": "TMO-NC",
+      "instrument": "tmo",
+      "proposal_id": "LY78",
+      "start": "2022-04-17T02:30:00+00:00",
+      "end": "2022-04-17T16:00:00+00:00",
+      "last_modified": "2022-04-16T02:45:26+00:00",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -2648,6 +2703,17 @@
       "quality_flags": []
     },
     {
+      "id": "6efd00d2-03ac-5ccd-98bc-f149c14d6e43",
+      "calendar": "TMO-NC",
+      "instrument": "tmo",
+      "proposal_id": "LY78",
+      "start": "2022-04-18T04:00:00+00:00",
+      "end": "2022-04-18T16:00:00+00:00",
+      "last_modified": "2022-04-13T17:13:52+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
       "id": "09aabfa8-9208-50a5-9b69-81f2d67c616a",
       "calendar": "chemRIXS-NC",
       "instrument": "rix",
@@ -2659,6 +2725,17 @@
       "quality_flags": []
     },
     {
+      "id": "83652c30-d976-517a-bbb2-771a9ff8a4ea",
+      "calendar": "TMO-NC",
+      "instrument": "tmo",
+      "proposal_id": "LY78",
+      "start": "2022-04-19T04:00:00+00:00",
+      "end": "2022-04-19T16:00:00+00:00",
+      "last_modified": "2022-04-13T17:14:01+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
       "id": "0b605a81-6ca0-54c2-a98f-ae11a0e64e83",
       "calendar": "chemRIXS-NC",
       "instrument": "rix",
@@ -2666,6 +2743,17 @@
       "start": "2022-04-19T16:00:00+00:00",
       "end": "2022-04-20T05:30:00+00:00",
       "last_modified": "2022-04-07T20:14:43+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "9f4581ac-aab6-5015-80c2-20620ff0bf02",
+      "calendar": "TMO-NC",
+      "instrument": "tmo",
+      "proposal_id": "LY78",
+      "start": "2022-04-20T05:30:00+00:00",
+      "end": "2022-04-20T17:30:00+00:00",
+      "last_modified": "2022-04-13T17:14:27+00:00",
       "cycle_evidence": "pdf_date",
       "quality_flags": []
     },

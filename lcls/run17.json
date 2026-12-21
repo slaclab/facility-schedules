@@ -2672,6 +2672,17 @@
       "quality_flags": []
     },
     {
+      "id": "4b06cffd-1a8e-5b40-8590-9952ab3a88ce",
+      "calendar": "CXI",
+      "instrument": "cxi",
+      "proposal_id": "LU59",
+      "start": "2018-11-23T17:00:00+00:00",
+      "end": "2018-11-24T05:00:00+00:00",
+      "last_modified": "2018-11-22T00:27:15+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
       "id": "13d9d6b0-6f83-5635-b139-7d9a583fcb99",
       "calendar": "CXI",
       "instrument": "cxi",

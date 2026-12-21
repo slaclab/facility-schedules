@@ -3213,6 +3213,50 @@
       "last_modified": "2025-08-06T18:30:19+00:00",
       "cycle_evidence": "pdf_date",
       "quality_flags": []
+    },
+    {
+      "id": "a9d8b3df-33d9-5e9e-8ba2-b272501cf5a5",
+      "calendar": "XCS",
+      "instrument": "xcs",
+      "proposal_id": "1008480",
+      "start": "2025-07-19T13:00:00+00:00",
+      "end": "2025-07-20T01:00:00+00:00",
+      "last_modified": "2025-08-06T18:34:13+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "7b679006-dae9-5095-910e-5acf5ab06767",
+      "calendar": "qRIXS-SC",
+      "instrument": "rix",
+      "proposal_id": "1008184",
+      "start": "2025-07-19T13:00:00+00:00",
+      "end": "2025-07-20T01:00:00+00:00",
+      "last_modified": "2025-08-06T18:36:49+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "2e06ef23-5779-5a86-bda6-56678f3f9a14",
+      "calendar": "CXI",
+      "instrument": "cxi",
+      "proposal_id": "1008449",
+      "start": "2025-07-20T01:00:00+00:00",
+      "end": "2025-07-20T15:15:00+00:00",
+      "last_modified": "2025-07-02T17:15:22+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "0718d2f7-d859-5766-adc2-1808461613cb",
+      "calendar": "TMO-SC",
+      "instrument": "tmo",
+      "proposal_id": "1013335",
+      "start": "2025-07-20T01:00:00+00:00",
+      "end": "2025-07-20T15:15:00+00:00",
+      "last_modified": "2025-08-06T18:39:18+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
     }
   ]
 }

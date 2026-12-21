@@ -1405,6 +1405,28 @@
       "quality_flags": []
     },
     {
+      "id": "f37f4e61-7bef-5be6-b0e1-16cd677ca605",
+      "calendar": "XPP",
+      "instrument": "xpp",
+      "proposal_id": "X460",
+      "start": "2021-06-22T04:00:00+00:00",
+      "end": "2021-06-22T16:00:00+00:00",
+      "last_modified": "2022-06-17T09:50:12+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "edf60ba4-1fc9-53fc-8735-f812a0cecfec",
+      "calendar": "XPP",
+      "instrument": "xpp",
+      "proposal_id": "X460",
+      "start": "2021-06-22T16:00:00+00:00",
+      "end": "2021-06-23T04:00:00+00:00",
+      "last_modified": "2022-06-17T09:50:15+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
       "id": "0fb9b588-2de1-5a90-9613-9515e6c3c824",
       "calendar": "XCS",
       "instrument": "xcs",
@@ -1968,6 +1990,17 @@
       "quality_flags": []
     },
     {
+      "id": "27157402-12c1-548d-a7d6-6a280149ff8f",
+      "calendar": "TMO-NC",
+      "instrument": "tmo",
+      "proposal_id": "X457",
+      "start": "2021-07-10T04:00:00+00:00",
+      "end": "2021-07-10T16:00:00+00:00",
+      "last_modified": "2022-06-14T12:59:46+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
       "id": "f46316d6-637e-5da1-830e-159a353503c3",
       "calendar": "chemRIXS-NC",
       "instrument": "rix",
@@ -2012,6 +2045,17 @@
       "quality_flags": [
         "roster_disagreement"
       ]
+    },
+    {
+      "id": "de871742-ff85-5aa3-9edd-0ceb82380cd9",
+      "calendar": "TMO-NC",
+      "instrument": "tmo",
+      "proposal_id": "X457",
+      "start": "2021-07-12T04:00:00+00:00",
+      "end": "2021-07-12T16:00:00+00:00",
+      "last_modified": "2022-06-14T13:00:00+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
     },
     {
       "id": "1531e4df-c090-52a4-88e6-90a1a9ac6cdf",
@@ -2346,6 +2390,28 @@
       "start": "2021-07-24T04:00:00+00:00",
       "end": "2021-07-24T16:00:00+00:00",
       "last_modified": "2022-06-15T14:37:24+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "3b84499e-0257-5b48-8b22-719d962d888c",
+      "calendar": "TMO-NC",
+      "instrument": "tmo",
+      "proposal_id": "LX15",
+      "start": "2021-07-24T16:00:00+00:00",
+      "end": "2021-07-25T04:00:00+00:00",
+      "last_modified": "2022-06-14T12:59:47+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "caf18feb-fd9b-5bfb-9c13-c64a920ff4f1",
+      "calendar": "TMO-NC",
+      "instrument": "tmo",
+      "proposal_id": "LX15",
+      "start": "2021-07-25T04:00:00+00:00",
+      "end": "2021-07-25T16:00:00+00:00",
+      "last_modified": "2021-03-10T01:05:47+00:00",
       "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
@@ -3957,6 +4023,17 @@
       "quality_flags": []
     },
     {
+      "id": "03df91eb-43aa-543f-8553-cc520f825e59",
+      "calendar": "chemRIXS-NC",
+      "instrument": "rix",
+      "proposal_id": "LW10",
+      "start": "2021-11-03T05:30:00+00:00",
+      "end": "2021-11-03T17:30:00+00:00",
+      "last_modified": "2022-05-15T21:41:53+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
       "id": "8c1140ee-efa8-55bf-9715-23f76156845e",
       "calendar": "MFX",
       "instrument": "mfx",
@@ -3976,6 +4053,17 @@
       "end": "2021-11-04T04:00:00+00:00",
       "last_modified": "2022-06-15T14:37:11+00:00",
       "cycle_evidence": "date_only",
+      "quality_flags": []
+    },
+    {
+      "id": "af98e2f7-79ea-5e19-a884-033301d85b07",
+      "calendar": "chemRIXS-NC",
+      "instrument": "rix",
+      "proposal_id": "LW10",
+      "start": "2021-11-04T04:00:00+00:00",
+      "end": "2021-11-04T16:00:00+00:00",
+      "last_modified": "2021-11-02T18:23:22+00:00",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4009,6 +4097,17 @@
       "end": "2021-11-05T04:00:00+00:00",
       "last_modified": "2021-10-27T06:49:01+00:00",
       "cycle_evidence": "date_only",
+      "quality_flags": []
+    },
+    {
+      "id": "14957156-defa-56dc-9763-8a0a18e88e8c",
+      "calendar": "chemRIXS-NC",
+      "instrument": "rix",
+      "proposal_id": "LW10",
+      "start": "2021-11-05T04:00:00+00:00",
+      "end": "2021-11-05T16:00:00+00:00",
+      "last_modified": "2022-05-15T21:42:38+00:00",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -4067,6 +4166,17 @@
       "quality_flags": []
     },
     {
+      "id": "8a93b70c-a9db-5690-980c-fcabd88aaea1",
+      "calendar": "chemRIXS-NC",
+      "instrument": "rix",
+      "proposal_id": "LW10",
+      "start": "2021-11-06T04:00:00+00:00",
+      "end": "2021-11-06T16:00:00+00:00",
+      "last_modified": "2022-05-15T21:42:33+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
       "id": "44250650-ffe4-5c00-ba10-56ddcb07ec07",
       "calendar": "CXI",
       "instrument": "cxi",
@@ -4097,6 +4207,17 @@
       "end": "2021-11-07T04:00:00+00:00",
       "last_modified": "2021-11-05T06:18:43+00:00",
       "cycle_evidence": "date_only",
+      "quality_flags": []
+    },
+    {
+      "id": "a32ce524-b95f-5b64-bea8-16305afb9d18",
+      "calendar": "chemRIXS-NC",
+      "instrument": "rix",
+      "proposal_id": "LW10",
+      "start": "2021-11-07T04:00:00+00:00",
+      "end": "2021-11-07T17:00:00+00:00",
+      "last_modified": "2022-05-15T21:42:35+00:00",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     },
     {
@@ -5141,6 +5262,182 @@
       "end": "2021-12-17T08:30:00+00:00",
       "last_modified": "2022-06-15T00:30:02+00:00",
       "cycle_evidence": "date_only",
+      "quality_flags": []
+    },
+    {
+      "id": "08160a06-58ba-5b49-a8f5-3f1fe6fc2234",
+      "calendar": "MEC",
+      "instrument": "mec",
+      "proposal_id": "LX35",
+      "start": "2021-12-17T08:30:00+00:00",
+      "end": "2021-12-17T17:00:00+00:00",
+      "last_modified": "2022-06-15T00:30:16+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "27734d85-f720-5869-ad9a-32a98667fe86",
+      "calendar": "MFX",
+      "instrument": "mfx",
+      "proposal_id": "LW75",
+      "start": "2021-12-17T17:00:00+00:00",
+      "end": "2021-12-18T05:00:00+00:00",
+      "last_modified": "2021-12-07T03:17:45+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "46ce9805-17e9-5b33-a23f-d82a18a1bd7e",
+      "calendar": "XPP",
+      "instrument": "xpp",
+      "proposal_id": "LX00",
+      "start": "2021-12-17T17:00:00+00:00",
+      "end": "2021-12-18T05:00:00+00:00",
+      "last_modified": "2022-06-17T09:50:52+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "e8d850e2-8fba-5f86-8d92-c32b95e77378",
+      "calendar": "chemRIXS-NC",
+      "instrument": "rix",
+      "proposal_id": "LW49",
+      "start": "2021-12-18T05:00:00+00:00",
+      "end": "2021-12-18T17:00:00+00:00",
+      "last_modified": "2022-05-15T21:41:43+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "7848de6c-5ed8-579a-9fb2-d3f2014321a6",
+      "calendar": "MEC",
+      "instrument": "mec",
+      "proposal_id": "LX35",
+      "start": "2021-12-18T06:00:00+00:00",
+      "end": "2021-12-18T17:00:00+00:00",
+      "last_modified": "2022-06-15T00:30:09+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "436d03dc-8583-51f9-82c8-b83bbfa7f9fe",
+      "calendar": "MFX",
+      "instrument": "mfx",
+      "proposal_id": "LW75",
+      "start": "2021-12-18T17:00:00+00:00",
+      "end": "2021-12-19T05:00:00+00:00",
+      "last_modified": "2022-06-15T14:37:17+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "9ab7896e-c06a-5f78-b540-01f6862f1a18",
+      "calendar": "XPP",
+      "instrument": "xpp",
+      "proposal_id": "LX00",
+      "start": "2021-12-18T17:00:00+00:00",
+      "end": "2021-12-19T05:00:00+00:00",
+      "last_modified": "2022-06-17T09:50:37+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "fa1ff804-22f8-5cd0-a157-f1a345b66738",
+      "calendar": "chemRIXS-NC",
+      "instrument": "rix",
+      "proposal_id": "LW49",
+      "start": "2021-12-19T05:00:00+00:00",
+      "end": "2021-12-19T17:00:00+00:00",
+      "last_modified": "2022-05-15T21:42:45+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "b889fce5-82ef-5aea-8b8d-c32d5d0bf215",
+      "calendar": "MEC",
+      "instrument": "mec",
+      "proposal_id": "LX35",
+      "start": "2021-12-19T06:00:00+00:00",
+      "end": "2021-12-19T17:00:00+00:00",
+      "last_modified": "2022-06-15T00:30:14+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "498ef4c4-a5b6-55fc-8c40-1d24e0b444d1",
+      "calendar": "MFX",
+      "instrument": "mfx",
+      "proposal_id": "LW75",
+      "start": "2021-12-19T17:00:00+00:00",
+      "end": "2021-12-20T05:00:00+00:00",
+      "last_modified": "2021-12-07T03:22:04+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "4dc9a076-b7ce-560a-abad-a62a2e1ee5aa",
+      "calendar": "XPP",
+      "instrument": "xpp",
+      "proposal_id": "LX00",
+      "start": "2021-12-19T17:00:00+00:00",
+      "end": "2021-12-20T05:00:00+00:00",
+      "last_modified": "2022-06-17T09:50:19+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "dd3c2c8b-ddb8-5a7a-8c8a-1f6be2366e6c",
+      "calendar": "chemRIXS-NC",
+      "instrument": "rix",
+      "proposal_id": "LW49",
+      "start": "2021-12-20T05:00:00+00:00",
+      "end": "2021-12-20T17:00:00+00:00",
+      "last_modified": "2022-05-15T21:41:34+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "25362f1e-0f05-5630-9f3f-80b16dc6fb3a",
+      "calendar": "MEC",
+      "instrument": "mec",
+      "proposal_id": "LX35",
+      "start": "2021-12-20T06:30:00+00:00",
+      "end": "2021-12-20T17:00:00+00:00",
+      "last_modified": "2022-06-15T00:30:01+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "d1dc0b44-2263-574b-84ab-272447d9a7f9",
+      "calendar": "MFX",
+      "instrument": "mfx",
+      "proposal_id": "LW75",
+      "start": "2021-12-20T17:00:00+00:00",
+      "end": "2021-12-21T06:30:00+00:00",
+      "last_modified": "2021-12-07T03:22:12+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "c10f1978-9a03-507f-83a1-e513d612b547",
+      "calendar": "XPP",
+      "instrument": "xpp",
+      "proposal_id": "LX00",
+      "start": "2021-12-20T17:00:00+00:00",
+      "end": "2021-12-21T06:30:00+00:00",
+      "last_modified": "2022-06-17T09:50:05+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
+    },
+    {
+      "id": "20de2b2c-ffc0-524a-a174-3d65de82e845",
+      "calendar": "chemRIXS-NC",
+      "instrument": "rix",
+      "proposal_id": "LW49",
+      "start": "2021-12-21T06:30:00+00:00",
+      "end": "2021-12-21T20:00:00+00:00",
+      "last_modified": "2022-05-15T21:41:58+00:00",
+      "cycle_evidence": "pdf_date",
       "quality_flags": []
     }
   ]
