@@ -103,6 +103,14 @@ class RosterTests(unittest.TestCase):
             person("Tim Brandt van Driel", splits).given_name, "Tim Brandt"
         )
 
+    def test_comma_order_split_ignores_hyphens(self):
+        splits = printed_splits([person("Alonso-Mori, Roberto")])
+        for name, family in [
+            ("roberto alonso mori", "alonso mori"),
+            ("Roberto Alonso-Mori (Sp)", "Alonso-Mori"),
+        ]:
+            self.assertEqual(person(name, splits).family_name, family)
+
     def test_contacts_are_family_names(self):
         def check(name, family):
             parsed = contact(name)

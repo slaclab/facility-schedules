@@ -50,7 +50,7 @@ PARTICLES = {"van", "von", "de", "der", "den", "da", "di", "del", "du", "le", "l
 # "(SP)", nicknames like "(Alex)", and one unclosed "(SP".
 ASIDE = re.compile(r"\([^)]*\)?")
 GAP = 4
-NO_SPLITS: Mapping[str, int] = MappingProxyType({})
+NO_SPLITS: Mapping[str, str] = MappingProxyType({})
 
 
 def clean(cell: str | None) -> str:
@@ -62,7 +62,12 @@ def bare_name(name: str) -> str:
     return re.sub(r"\s+", " ", ASIDE.sub(" ", name)).strip()
 
 
-def person(name: str, splits: Mapping[str, int] = NO_SPLITS) -> Person | None:
+def name_key(name: str) -> str:
+    # "Alonso-Mori" and "alonso mori" are one name.
+    return " ".join(name.replace("-", " ").casefold().split())
+
+
+def person(name: str, splits: Mapping[str, str] = NO_SPLITS) -> Person | None:
     if not name:
         return None
     bare = bare_name(name)
@@ -70,8 +75,14 @@ def person(name: str, splits: Mapping[str, int] = NO_SPLITS) -> Person | None:
         family, given = (part.strip() for part in bare.split(",", 1))
     else:
         words = bare.split()
-        if bare.casefold() in splits:
-            cut = len(words) - splits[bare.casefold()]
+        family_key = splits.get(name_key(bare))
+        known = [
+            cut
+            for cut in range(1, len(words))
+            if name_key(" ".join(words[cut:])) == family_key
+        ]
+        if known:
+            cut = known[0]
         else:
             cut = len(words) - 1
             while cut > 1 and words[cut - 1].lower() in PARTICLES:
@@ -80,18 +91,18 @@ def person(name: str, splits: Mapping[str, int] = NO_SPLITS) -> Person | None:
     return Person(name=name, given_name=given or None, family_name=family)
 
 
-def printed_splits(people: Iterable[Person]) -> dict[str, int]:
+def printed_splits(people: Iterable[Person]) -> dict[str, str]:
     # "Valdivia Leiva, Maria Pia" in one run splits
     # "Maria Pia Valdivia Leiva" in another.
     splits = {}
     for someone in people:
         if someone.given_name and "," in bare_name(someone.name):
-            full = f"{someone.given_name} {someone.family_name}"
-            splits[full.casefold()] = len(someone.family_name.split())
+            full = name_key(f"{someone.given_name} {someone.family_name}")
+            splits[full] = name_key(someone.family_name)
     return splits
 
 
-def resplit(roster: Roster, splits: Mapping[str, int]) -> Roster:
+def resplit(roster: Roster, splits: Mapping[str, str]) -> Roster:
     entries = [
         row.model_copy(update={"spokesperson": person(row.spokesperson.name, splits)})
         if row.spokesperson
