@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from datetime import date, datetime
+from functools import cache
 from itertools import pairwise
 from pathlib import Path
 from typing import get_args
@@ -65,13 +66,21 @@ SUMMARY:MFX 1012510 Example (Contact)
 DESCRIPTION:private notes"""
 
 
-def pdf(label: str = "1012510") -> HTTPResponse:
+@cache
+def printed(label: str) -> bytes:
     sheet = Sheet()
     day, _ = sheet.month(date(2026, 9, 1), ["Day", "Night"])
     sheet.bar(day, 1, 1, RED, (1, label))
+    # The rest of CONFIG's window.
+    for month in range(9, 17):
+        sheet.month(date(2026 + month // 12, month % 12 + 1, 1), ["Day", "Night"])
     sheet.legend({"MFX": RED})
+    return sheet.pdf()
+
+
+def pdf(label: str = "1012510") -> HTTPResponse:
     return HTTPResponse(
-        status=200, headers={"Content-Type": "application/pdf"}, body=sheet.pdf()
+        status=200, headers={"Content-Type": "application/pdf"}, body=printed(label)
     )
 
 
@@ -773,6 +782,25 @@ class DiscoveryTests(unittest.TestCase):
                 self.assertEqual(
                     self.schedule("run28"), [("1012511", pdf_date), (None, date_only)]
                 )
+
+    def test_months_the_grid_skips_are_left_out(self):
+        path = self.directory / "grids/run27.json"
+        run27 = Grid.model_validate_json(path.read_bytes())
+        # May 31's night shift runs into the skipped June.
+        starts = ("20270601T080000Z", "20270610T160000Z", "20270710T160000Z")
+        events = [
+            f"UID:{start}\nLAST-MODIFIED:20270101T000000Z\nSUMMARY:MFX\n"
+            f"DTSTART:{start}\nDURATION:PT4H"
+            for start in starts
+        ]
+        self.request.side_effect = [feed(*events)]
+        months = [date(2027, 5, 1), date(2027, 7, 1)]
+        run27 = run27.model_copy(update={"months": months})
+        config = cycle_config(run27, {"MFX": "mfx"})
+        path = refresh(config, self.directory, date(2027, 5, 15), run27)
+        schedule = Schedule.model_validate_json(path.read_bytes())
+        self.assertEqual([e.local_start.month for e in schedule.events], [6, 7])
+        self.assertEqual(schedule.events[0].local_start.day, 1)
 
     def test_a_calendar_moving_to_the_new_run_is_not_lost(self):
         path = self.directory / "grids/run27.json"

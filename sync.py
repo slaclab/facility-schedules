@@ -496,7 +496,19 @@ def refresh(
 
     grid = grid or fetch_grid(cycle, config)
     fetched = fetch_events(config.calendars, start, end)
-    events = [e for e in fetched if owning_cycle(e, grid, others or []) == cycle]
+    events = [
+        event
+        for event in fetched
+        if owning_cycle(event, grid, others or []) == cycle
+        # Runs can skip months; a night shift keeps its first day's.
+        and any(
+            day.replace(day=1) in grid.months
+            for day in (
+                event.local_start.date(),
+                *(cell.day for cell in event_cells(event)),
+            )
+        )
+    ]
     path = directory / f"{cycle}.json"
     # A new run's PDF can precede its calendar events.
     if not events and not path.exists():
