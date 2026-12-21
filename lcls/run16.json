@@ -5020,6 +5020,17 @@
       "last_modified": "2018-05-30T23:54:39+00:00",
       "cycle_evidence": "pdf_date",
       "quality_flags": []
+    },
+    {
+      "id": "6433aaa5-ee01-5314-94d9-218f0e965e98",
+      "calendar": "CXI",
+      "instrument": "cxi",
+      "proposal_id": "X290",
+      "start": "2018-06-05T07:00:00+00:00",
+      "end": "2018-06-05T21:00:00+00:00",
+      "last_modified": "2018-05-30T23:19:18+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
     }
   ]
 }

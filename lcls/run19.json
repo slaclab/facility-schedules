@@ -5439,6 +5439,17 @@
       "last_modified": "2022-05-15T21:41:58+00:00",
       "cycle_evidence": "pdf_date",
       "quality_flags": []
+    },
+    {
+      "id": "8c48f7d4-e638-5876-b922-846c84e934ec",
+      "calendar": "MEC",
+      "instrument": "mec",
+      "proposal_id": "LX35",
+      "start": "2021-12-21T08:00:00+00:00",
+      "end": "2021-12-21T20:00:00+00:00",
+      "last_modified": "2022-06-15T00:30:03+00:00",
+      "cycle_evidence": "pdf_date",
+      "quality_flags": []
     }
   ]
 }
