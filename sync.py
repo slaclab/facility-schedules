@@ -13,6 +13,7 @@ from models import (
     PACIFIC,
     PDF_ROOT,
     ActiveConfig,
+    Beam,
     CalendarEvent,
     CalendarName,
     CycleEvidence,
@@ -133,6 +134,11 @@ def grid_cells(grid: Grid) -> dict[Cell, list[GridSlot]]:
         for cell in slot_cells(slot):
             cells[cell].append(slot)
     return cells
+
+
+def xray_slots(grid: Grid) -> list[GridSlot]:
+    # No calendar covers MeV-UED; its bars start early.
+    return [s for s in grid.slots if s.proposal_id and s.beam != Beam.MEV_UED]
 
 
 def build_schedule(cycle: str, grid: Grid, events: list[CalendarEvent]) -> Schedule:
@@ -462,8 +468,24 @@ def fetch_events(
     )
 
 
+def owning_cycle(event: CalendarEvent, grid: Grid, others: list[Grid]) -> str:
+    """Cuts a month several grids print where the newer run's beamtime starts."""
+    day = event.local_start.date()
+    last = max(event_cells(event))
+    rivals = [g for g in others if g.months[0] <= day < month_after(g.months[-1])]
+    owner, *newer = sorted([grid, *rivals], key=lambda g: run_number(g.cycle))
+    for run in newer:
+        if any(Cell(s.first_day, s.shift) <= last for s in xray_slots(run)):
+            owner = run
+    return owner.cycle
+
+
 def refresh(
-    config: ActiveConfig, directory: Path, today: date, grid: Grid | None = None
+    config: ActiveConfig,
+    directory: Path,
+    today: date,
+    grid: Grid | None = None,
+    others: list[Grid] | None = None,
 ) -> Path | None:
     cycle = config.cycle
     start = datetime.combine(config.start, time.min, PACIFIC)
@@ -473,7 +495,8 @@ def refresh(
         raise ValueError(f"Outside {cycle}'s window")
 
     grid = grid or fetch_grid(cycle, config)
-    events = fetch_events(config.calendars, start, end)
+    fetched = fetch_events(config.calendars, start, end)
+    events = [e for e in fetched if owning_cycle(e, grid, others or []) == cycle]
     path = directory / f"{cycle}.json"
     # A new run's PDF can precede its calendar events.
     if not events and not path.exists():
@@ -486,7 +509,7 @@ def refresh(
         previous = Schedule.model_validate_json(path.read_bytes())
         if previous.cycle != cycle:
             raise ValueError(f"{path.name}: unexpected snapshot cycle")
-        lost = {event.calendar for event in previous.events} - counts.keys()
+        lost = {e.calendar for e in previous.events} - {e.calendar for e in fetched}
         if lost:
             raise ValueError(
                 f"Previously populated calendars now empty: {sorted(lost)}"
@@ -533,10 +556,13 @@ def main(directory: Path = LCLS, today: date | None = None) -> None:
         if path.stem != active.cycle
     ]
     # Runs refresh through their last printed month.
-    for cycle_grid in [*earlier, grid]:
+    grids = [*earlier, grid]
+    for cycle_grid in grids:
         if today < month_after(cycle_grid.months[-1]):
             config = cycle_config(cycle_grid, listing.calendars)
-            refresh(config, directory, today, cycle_grid)
+            # Ended runs keep their share of a common month.
+            others = [other for other in grids if other is not cycle_grid]
+            refresh(config, directory, today, cycle_grid, others)
     # A new run takes over with its first snapshot.
     if (directory / f"{active.cycle}.json").exists():
         save_rosters(directory / "rosters", [fetch_roster(active.cycle, active)])

@@ -6,7 +6,8 @@ The daily **LCLS schedules** workflow reads the schedules page for the newest
 run's PDF and the calendars, then adds a commit to `bot/lcls-refresh` and
 its one open PR; a reviewer decides what reaches `main`. A new run takes
 over when its PDF appears, and the previous run keeps refreshing until its last
-printed month ends.
+printed month ends. When both print a month, the newer run's first X-ray slot
+splits it.
 
 The workflow pushes with the `LCLS_REFRESH_KEY` secret, the private half of a
 deploy key with write access. A deploy key cannot open a PR, so when none is

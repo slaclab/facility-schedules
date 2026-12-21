@@ -38,6 +38,7 @@ from sources import SCHEDULES, save
 from sync import (
     Cell,
     build_schedule,
+    cycle_config,
     cycle_period,
     event_cells,
     main,
@@ -624,7 +625,7 @@ class DiscoveryTests(unittest.TestCase):
         ),
         (
             "UID:next\nLAST-MODIFIED:20270101T000000Z\nSUMMARY:MFX 1012511\n"
-            "DTSTART:20270601T130000Z\nDTEND:20270602T010000Z"
+            "DTSTART:20270603T130000Z\nDTEND:20270604T010000Z"
         ),
     )
 
@@ -671,7 +672,8 @@ class DiscoveryTests(unittest.TestCase):
     def discover(self, today: date, events: tuple[str, ...] = FEED) -> list[str]:
         sheet = Sheet()
         day, _ = sheet.month(date(2027, 6, 1), ["Day", "Night"])
-        sheet.bar(day, 1, 1, RED, (1, "1012511"))
+        sheet.bar(day, 3, 3, RED, (3, "1012511"))
+        sheet.month(date(2027, 7, 1), ["Day", "Night"])
         sheet.legend({"MFX": RED})
         headers = {"Content-Type": "application/pdf"}
         grid = HTTPResponse(status=200, headers=headers, body=sheet.pdf())
@@ -720,7 +722,7 @@ class DiscoveryTests(unittest.TestCase):
                 cycle="run28",
                 pdf=self.NEXT_PDF,
                 start=date(2027, 6, 1),
-                end_exclusive=date(2027, 7, 1),
+                end_exclusive=date(2027, 8, 1),
                 calendars={
                     name: f"page-{name.lower()}" for name in get_args(CalendarName)
                 },
@@ -744,6 +746,57 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(len(urls), 2 + len(HUTCHES))
         self.assertFalse((self.directory / "run27.json").exists())
 
+    def test_a_shared_month_splits_where_the_new_run_starts(self):
+        path = self.directory / "grids/run27.json"
+        months = [date(2027, 5, 1), date(2027, 6, 1)]
+        run27 = Grid.model_validate_json(path.read_bytes())
+        save(path, run27.model_copy(update={"months": months}))
+        # Run 28 starts June 3; that morning's small hours are still Run 27's.
+        june = (
+            (
+                "UID:eve\nLAST-MODIFIED:20270101T000000Z\nSUMMARY:MFX in-house\n"
+                "DTSTART:20270603T080000Z\nDTEND:20270603T130000Z"
+            ),
+            (
+                "UID:after\nLAST-MODIFIED:20270101T000000Z\nSUMMARY:MFX in-house\n"
+                "DTSTART:20270604T130000Z\nDTEND:20270605T010000Z"
+            ),
+        )
+        pdf_date, date_only = CycleEvidence.PDF_DATE, CycleEvidence.DATE_ONLY
+        # Run 27 has ended by the second refresh.
+        for today in (date(2027, 6, 10), date(2027, 7, 10)):
+            with self.subTest(today=today):
+                self.discover(today, self.FEED + june)
+                self.assertEqual(
+                    self.schedule("run27"), [("1012510", pdf_date), (None, date_only)]
+                )
+                self.assertEqual(
+                    self.schedule("run28"), [("1012511", pdf_date), (None, date_only)]
+                )
+
+    def test_a_calendar_moving_to_the_new_run_is_not_lost(self):
+        path = self.directory / "grids/run27.json"
+        months = [date(2027, 5, 1), date(2027, 6, 1)]
+        run27 = Grid.model_validate_json(path.read_bytes())
+        run27 = run27.model_copy(update={"months": months})
+        (slot,) = run27.slots
+        start = {"first_day": date(2027, 6, 3), "last_day": date(2027, 6, 3)}
+        run28 = run27.model_copy(
+            update={
+                "cycle": "run28",
+                "months": months[1:],
+                "slots": [slot.model_copy(update=start)],
+            }
+        )
+        config = cycle_config(run27, {"MFX": "mfx", "XPP": "xpp"})
+        for others, proposals in (
+            ([], ["1012510", "1012511"]),
+            ([run28], ["1012510"]),
+        ):
+            self.request.side_effect = [feed(event) for event in self.FEED]
+            refresh(config, self.directory, date(2027, 5, 15), run27, others)
+            self.assertEqual([p for p, _ in self.schedule("run27")], proposals)
+
     def test_a_new_run_waits_for_its_first_events(self):
         self.discover(date(2027, 5, 15), self.FEED[:1])
         self.assertEqual(self.schedule("run27"), [("1012510", CycleEvidence.PDF_DATE)])
@@ -759,7 +812,7 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_an_ended_newest_run_fails(self):
         with self.assertRaisesRegex(ValueError, "No schedule PDF after run28"):
-            self.discover(date(2027, 7, 1))
+            self.discover(date(2027, 8, 1))
 
     def test_the_schedules_page_never_goes_back_a_run(self):
         self.request.side_effect = [self.page("2026-07/LCLS_Run26_Schedule-v7.pdf")]
