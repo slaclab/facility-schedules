@@ -10,7 +10,15 @@ import pymupdf
 from pydantic import ValidationError
 from urllib3 import HTTPResponse
 
-from models import LCLS, ROOT, ActiveConfig, HistoryConfig, Schedule, schedule_schema
+from models import (
+    LCLS,
+    ROOT,
+    ActiveConfig,
+    HistoryConfig,
+    Schedule,
+    ScheduleCycles,
+    schedule_schema,
+)
 from sync import proposal_id, refresh
 
 SETTINGS = {
@@ -426,6 +434,36 @@ class RepositoryTests(unittest.TestCase):
         self.assertEqual(
             json.loads((ROOT / "schemas/schedule.json").read_text()), schedule_schema()
         )
+        self.assertEqual(
+            json.loads((ROOT / "schemas/cycles.json").read_text()),
+            schedule_schema(ScheduleCycles),
+        )
+
+    def test_cycles_can_have_partial_dates(self):
+        ScheduleCycles.model_validate_json(
+            json.dumps(
+                {
+                    "name": "Example",
+                    "cycles": [
+                        {"name": "run1", "start_time": "2026-01-01T00:00:00Z"},
+                        {"name": "run2", "end_time": "2026-02-01T00:00:00Z"},
+                    ],
+                }
+            )
+        )
+
+    def test_invalid_cycles(self):
+        start = "2026-01-01T00:00:00Z"
+        for cycles in [
+            [{"name": "run1"}, {"name": "run1", "start_time": start}],
+            [{"name": "run1", "start_time": start, "end_time": start}],
+            [{"name": "run1", "start_time": start, "end_time": "2025-12-31T23:00:00Z"}],
+            [{"name": "run1", "start_time": "2026-01-01"}],
+        ]:
+            with self.subTest(cycles=cycles), self.assertRaises(ValidationError):
+                ScheduleCycles.model_validate_json(
+                    json.dumps({"name": "Example", "cycles": cycles})
+                )
 
     def test_repository_config(self):
         active = ActiveConfig.model_validate_json((LCLS / "active.json").read_bytes())
@@ -434,6 +472,14 @@ class RepositoryTests(unittest.TestCase):
         )
         self.assertLessEqual(history.end_exclusive, active.start)
         self.assertNotIn(active.cycle, history.cycles)
+        xray = ScheduleCycles.model_validate_json(
+            (LCLS / "xray/cycles.json").read_bytes()
+        )
+        ScheduleCycles.model_validate_json((LCLS / "mev-ued/cycles.json").read_bytes())
+        names = {cycle.name for cycle in xray.cycles}
+        self.assertIn(active.cycle, names)
+        self.assertLessEqual(set(history.cycles), names)
+        self.assertLessEqual({p.stem for p in LCLS.glob("run*.json")}, names)
 
     def test_invalid_refresh_settings(self):
         for change in [

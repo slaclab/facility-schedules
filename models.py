@@ -78,6 +78,33 @@ class Model(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, hide_input_in_errors=True)
 
 
+class CyclePeriod(Model):
+    name: Cycle
+    start_time: Instant | None = None
+    end_time: Instant | None = None
+
+    @model_validator(mode="after")
+    def check_bounds(self) -> Self:
+        if (
+            self.start_time is not None
+            and self.end_time is not None
+            and self.start_time >= self.end_time
+        ):
+            raise ValueError("end_time must follow start_time")
+        return self
+
+
+class ScheduleCycles(Model):
+    name: str = Field(pattern=r"\S")
+    cycles: list[CyclePeriod] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def unique_names(self) -> Self:
+        if len({cycle.name for cycle in self.cycles}) != len(self.cycles):
+            raise ValueError("Duplicate cycle name")
+        return self
+
+
 class Window(Model):
     start: date
     end_exclusive: date
@@ -231,14 +258,18 @@ class Schedule(Model):
         return self
 
 
-def schedule_schema() -> dict:
+def schedule_schema(model: type[Model] = Schedule) -> dict:
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        **Schedule.model_json_schema(),
+        **model.model_json_schema(),
     }
 
 
 if __name__ == "__main__":
-    (ROOT / "schemas/schedule.json").write_text(
-        json.dumps(schedule_schema(), indent=2) + "\n"
-    )
+    for filename, model in (
+        ("schedule.json", Schedule),
+        ("cycles.json", ScheduleCycles),
+    ):
+        (ROOT / "schemas" / filename).write_text(
+            json.dumps(schedule_schema(model), indent=2) + "\n"
+        )

@@ -1,0 +1,32 @@
+{
+  "name": "X-ray",
+  "cycles": [
+    {"name": "run1"},
+    {"name": "run2"},
+    {"name": "run3"},
+    {"name": "run4"},
+    {"name": "run5"},
+    {"name": "run6"},
+    {"name": "run7"},
+    {"name": "run8"},
+    {"name": "run9"},
+    {"name": "run10"},
+    {"name": "run11"},
+    {"name": "run12"},
+    {"name": "run13"},
+    {"name": "run14"},
+    {"name": "run15"},
+    {"name": "run16"},
+    {"name": "run17"},
+    {"name": "run18"},
+    {"name": "run19"},
+    {"name": "run20"},
+    {"name": "run21"},
+    {"name": "run22"},
+    {"name": "run23"},
+    {"name": "run24"},
+    {"name": "run25"},
+    {"name": "run26"},
+    {"name": "run27"}
+  ]
+}

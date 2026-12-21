@@ -44,6 +44,24 @@ the import succeeds. If a file is missing, invalid or unavailable, keep
 the last good data and retry. A new cycle can be configured before its
 first snapshot lands.
 
+## Cycle metadata
+
+Each `<facility>/<schedule>/cycles.json` lists reviewed periods for one
+schedule. [X-ray](lcls/xray/cycles.json) and [MeV-UED](lcls/mev-ued/cycles.json)
+both belong to LCLS. The directory identifies the schedule; `name` is its
+display name. A cycle name is unique within that schedule only.
+
+Read the [cycle metadata](schemas/cycles.json) at the same commit as the
+snapshots. `lcls/run*.json` contains X-ray events only. A cycle can exist
+without a snapshot. For example, both schedules have a `run1`, but neither
+has a `run1.json` here.
+
+Add a cycle by PR before or alongside its first snapshot or active
+configuration. Include `start_time` and `end_time` only when the official
+boundaries are known. Each is an RFC 3339 timestamp with an offset; either
+can be omitted or null. If both are present, the start must precede the end.
+Never infer a boundary from calendar events or a refresh window.
+
 ## Cycle review
 
 [The active window](lcls/active.json) selects events starting from
@@ -183,9 +201,9 @@ Tests use synthetic iCalendar feeds and PDFs and validate existing cycle files.
 To refresh the local active snapshot from live sources, run
 `uv run --locked python sync.py`. It replaces the file only after validation.
 
-[models.py](models.py) defines the configuration and snapshot models.
-Run `uv run --locked python models.py` to regenerate
-[schedule.json](schemas/schedule.json) after a contract change. The tests
-check that the schema matches. Pydantic also checks event IDs for uniqueness,
+[models.py](models.py) defines the configuration, cycle and snapshot models.
+Run `uv run --locked python models.py` to regenerate the [schemas](schemas/)
+after a contract change. The tests check that the schemas match.
+Pydantic also checks cycle names and event IDs for uniqueness,
 time ordering, instrument attribution and evidence rules beyond JSON Schema.
 It never publishes changes.
