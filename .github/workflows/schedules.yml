@@ -73,7 +73,8 @@ jobs:
           if [[ "$REF" == HEAD ]]; then
             gh api --silent "$repo/git/refs" -f ref="refs/heads/$BRANCH" -f sha="$GITHUB_SHA"
           fi
-          parent=$(gh api "$repo/git/ref/heads/$BRANCH" --jq .object.sha)
+          # A push since checkout fails the ref update.
+          parent=$(git rev-parse "$REF")
           base=$(gh api "$repo/git/commits/$parent" --jq .tree.sha)
           # One commit per refresh.
           tree=$(
