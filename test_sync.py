@@ -584,6 +584,15 @@ class CyclePeriodTests(unittest.TestCase):
         self.assertEqual(self.period(slots, events), (local(3, 6), local(6, 6)))
         self.assertEqual(self.period(slots, events, set()), (None, None))
 
+    def test_only_full_shifts_set_the_shift_times(self):
+        slots = [("1012510", Shift.DAY, date(2026, 9, 1), date(2026, 9, 3))]
+        full = ("1012510", local(1, 6), local(1, 18))
+        partial = [("1012510", local(day, 8), local(day, 10)) for day in (2, 3)]
+        self.assertEqual(
+            self.period(slots, [full, *partial]), (local(1, 6), local(3, 18))
+        )
+        self.assertEqual(self.period(slots, partial), (None, None))
+
     def test_each_end_uses_the_shift_times_of_its_month(self):
         slots = [
             ("1012510", Shift.DAY, date(2026, 9, 1), date(2026, 9, 1)),

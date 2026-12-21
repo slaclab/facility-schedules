@@ -171,11 +171,17 @@ def build_schedule(cycle: str, grid: Grid, events: list[CalendarEvent]) -> Sched
     )
 
 
-def shift_clock(events: list[ScheduleEvent], near: datetime) -> time:
+def shift_clock(events: list[ScheduleEvent], near: datetime) -> time | None:
     # Shifts began at 09:00 until 2022, then 06:00.
-    starts = [e.local_start for e in events if abs(e.start - near) < timedelta(days=30)]
+    starts = [
+        event.local_start
+        for event in events
+        if abs(event.start - near) < timedelta(days=30)
+        # Wall-clock length, so nights across DST count.
+        and event.end.astimezone(PACIFIC) - event.local_start == timedelta(hours=12)
+    ]
     clocks = Counter(time(start.hour % 12, start.minute) for start in starts)
-    return clocks.most_common(1)[0][0]
+    return clocks.most_common(1)[0][0] if clocks else None
 
 
 def cycle_period(schedule: Schedule, grid: Grid, proposals: set[str]) -> CyclePeriod:
@@ -199,6 +205,8 @@ def cycle_period(schedule: Schedule, grid: Grid, proposals: set[str]) -> CyclePe
     last = max(drawn, key=lambda cell: cell_bounds(cell)[0])
     opening = shift_clock(agreed, min(event.start for event in agreed))
     closing = shift_clock(agreed, max(event.end for event in agreed))
+    if opening is None or closing is None:
+        return CyclePeriod(name=schedule.cycle)
     return CyclePeriod(
         name=schedule.cycle,
         start_time=cell_bounds(first, opening)[0],
