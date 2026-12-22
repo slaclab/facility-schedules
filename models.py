@@ -409,6 +409,69 @@ class Roster(Model):
     )
 
 
+def check_orcid(value: str) -> str:
+    # ISO 7064 MOD 11-2, as ORCID specifies.
+    total = 0
+    for digit in value.replace("-", "")[:-1]:
+        total = (total + int(digit)) * 2
+    check = (12 - total % 11) % 11
+    if value[-1] != ("X" if check == 10 else str(check)):
+        raise ValueError("Bad ORCID check digit")
+    return value
+
+
+Orcid = Annotated[
+    str,
+    Field(pattern=r"^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$"),
+    AfterValidator(check_orcid),
+]
+
+
+class IdentityMatch(StrEnum):
+    CONFIRMED = "confirmed"
+    UNSURE = "unsure"
+    NOT_FOUND = "not_found"
+    # Printed in a roster, not yet looked up.
+    UNREVIEWED = "unreviewed"
+
+
+Name = Annotated[str, Field(pattern=r"\S")]
+
+
+class Identity(Model):
+    # ORCID's name when confirmed, else the roster's split.
+    given_name: Name | None
+    family_name: Name
+    match: IdentityMatch
+    orcid: Orcid | None
+    google_scholar: Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{12}$")] | None
+    # Exact roster spellings, to join roster rows.
+    roster_names: list[Name] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def ids_only_when_confirmed(self) -> Self:
+        confirmed = self.match == IdentityMatch.CONFIRMED
+        if confirmed != (self.orcid is not None):
+            raise ValueError("Exactly the confirmed people have an ORCID")
+        if self.google_scholar is not None and not confirmed:
+            raise ValueError("Only confirmed people have a Google Scholar ID")
+        return self
+
+
+class People(Model):
+    schema_version: SchemaVersion
+    facility: Literal["lcls"]
+    people: list[Identity] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def one_person_each(self) -> Self:
+        names = [name for person in self.people for name in person.roster_names]
+        orcids = [person.orcid for person in self.people if person.orcid]
+        if len(set(names)) != len(names) or len(set(orcids)) != len(orcids):
+            raise ValueError("A roster name or ORCID belongs to one person")
+        return self
+
+
 def schedule_schema(model: type[Model] = Schedule) -> dict:
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -422,6 +485,7 @@ if __name__ == "__main__":
         ("cycles.json", ScheduleCycles),
         ("roster.json", Roster),
         ("grid.json", Grid),
+        ("people.json", People),
     ):
         (ROOT / "schemas" / filename).write_text(
             json.dumps(schedule_schema(model), indent=2) + "\n"

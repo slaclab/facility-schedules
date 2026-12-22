@@ -1,4 +1,5 @@
 import re
+from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from enum import Enum, auto
 from itertools import pairwise
@@ -10,7 +11,6 @@ import pymupdf
 from models import (
     LCLS,
     PDF_ROOT,
-    ActiveConfig,
     AnyRosterEntry,
     BaseRosterEntry,
     CategorizedRosterEntry,
@@ -18,14 +18,16 @@ from models import (
     ContactRosterEntry,
     Endstation,
     GridSource,
-    HistoryConfig,
+    Identity,
+    IdentityMatch,
     Instrument,
+    People,
     Person,
     Roster,
     RosterEntry,
     ScheduleSource,
 )
-from sources import download, proposal_number, save
+from sources import download, pinned_pdfs, proposal_number, save
 
 
 class Column(Enum):
@@ -95,6 +97,7 @@ def person(name: str, splits: Mapping[str, str] = NO_SPLITS) -> Person | None:
 
 
 def printed_splits(people: Iterable[Person]) -> dict[str, str]:
+    """Maps full names to family names, from rows printed "Family, Given"."""
     # "Valdivia Leiva, Maria Pia" in one run splits
     # "Maria Pia Valdivia Leiva" in another.
     splits = {}
@@ -235,15 +238,52 @@ def save_rosters(directory: Path, fetched: list[Roster]) -> None:
         print(f"{roster.cycle}: {len(roster.entries)} entries")
 
 
+def hold_new_people(directory: Path) -> None:
+    """Rebuilds the unreviewed entries from the names no reviewed person has.
+
+    Set `match` when editing one, or the next refresh rewrites it.
+    """
+    path = directory / "people.json"
+    people = People.model_validate_json(path.read_bytes())
+    reviewed = [p for p in people.people if p.match != IdentityMatch.UNREVIEWED]
+    known = {name for someone in reviewed for name in someone.roster_names}
+    printed: dict[str, Person] = {}
+    for roster in sorted((directory / "rosters").glob("run*.json")):
+        for row in Roster.model_validate_json(roster.read_bytes()).entries:
+            # The spokesperson column splits a full name; the contact one doesn't.
+            for someone in (getattr(row, "point_of_contact", None), row.spokesperson):
+                if not someone or someone.name in known:
+                    continue
+                if someone.given_name or someone.name not in printed:
+                    printed[someone.name] = someone
+    held = defaultdict(list)
+    for name, someone in sorted(printed.items()):
+        # "Lee SX" and "Lee JH" may be two people.
+        given = someone.given_name or ""
+        held[someone.family_name, given, "" if given else name].append(name)
+    unreviewed = [
+        Identity(
+            given_name=given or None,
+            family_name=family,
+            match=IdentityMatch.UNREVIEWED,
+            orcid=None,
+            google_scholar=None,
+            roster_names=names,
+        )
+        for (family, given, _), names in sorted(held.items())
+    ]
+    save(path, People(**dict(people) | {"people": [*reviewed, *unreviewed]}))
+    print(f"people: {len(unreviewed)} unreviewed")
+
+
 def main() -> None:
-    history = HistoryConfig.model_validate_json((LCLS / "history.json").read_bytes())
-    active = ActiveConfig.model_validate_json((LCLS / "active.json").read_bytes())
-    sources = history.cycles | {active.cycle: active}
+    sources = pinned_pdfs(LCLS)
     directory = LCLS / "rosters"
     directory.mkdir(exist_ok=True)
     save_rosters(
         directory, [fetch_roster(cycle, source) for cycle, source in sources.items()]
     )
+    hold_new_people(LCLS)
 
 
 if __name__ == "__main__":

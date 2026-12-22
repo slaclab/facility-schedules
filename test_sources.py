@@ -1,13 +1,25 @@
 import json
+import shutil
+import tempfile
 import unittest
 from calendar import monthrange
 from datetime import date
+from pathlib import Path
 from typing import get_args
 
 import pymupdf
 from pydantic import ValidationError
 
-from models import PDF_ROOT, Beam, CalendarName, Endstation, Grid, Instrument, Shift
+from models import (
+    LCLS,
+    PDF_ROOT,
+    Beam,
+    CalendarName,
+    Endstation,
+    Grid,
+    Instrument,
+    Shift,
+)
 from sources import (
     Color,
     Listing,
@@ -16,6 +28,7 @@ from sources import (
     parse_grid,
     parse_months,
     parse_schedules,
+    pinned_pdfs,
 )
 
 URL = PDF_ROOT + "2026-11/example.pdf"
@@ -284,6 +297,24 @@ class GridTests(unittest.TestCase):
                 self.assertRaisesRegex(ValueError, message),
             ):
                 parse_months(page)
+
+
+class PinnedPdfTests(unittest.TestCase):
+    def test_every_run_rebuilds_from_its_latest_pin(self):
+        with tempfile.TemporaryDirectory() as name:
+            directory = Path(name)
+            shutil.copytree(LCLS / "grids", directory / "grids")
+            shutil.copy(LCLS / "history.json", directory)
+            active = json.loads((LCLS / "active.json").read_bytes())
+            # Run 28 took over, so only Run 27's grid still pins it.
+            pdf = "2027-04/LCLS_Run28_Schedule-v1.pdf"
+            active |= {"cycle": "run28", "pdf": pdf}
+            (directory / "active.json").write_text(json.dumps(active))
+            pins = pinned_pdfs(directory)
+        grid = json.loads((LCLS / "grids/run27.json").read_bytes())
+        self.assertEqual(PDF_ROOT + pins["run27"].pdf, grid["source"]["schedule"])
+        self.assertEqual(pins["run28"].pdf, pdf)
+        self.assertEqual(len(pins), 17)
 
 
 if __name__ == "__main__":

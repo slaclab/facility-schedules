@@ -1,4 +1,5 @@
 import json
+import shutil
 import tempfile
 import unittest
 from datetime import date, datetime
@@ -26,7 +27,9 @@ from models import (
     Grid,
     GridSlot,
     HistoryConfig,
+    IdentityMatch,
     Instrument,
+    People,
     Roster,
     RosterEntry,
     Schedule,
@@ -35,7 +38,8 @@ from models import (
     Shift,
     schedule_schema,
 )
-from sources import SCHEDULES, save
+from rosters import person
+from sources import SCHEDULES, fetch_grid, save
 from sync import (
     Cell,
     build_schedule,
@@ -43,6 +47,7 @@ from sync import (
     cycle_period,
     event_cells,
     main,
+    owning_cycle,
     proposal_id,
     refresh,
     xray_cycles,
@@ -57,7 +62,6 @@ SETTINGS = {
     "calendars": {"MFX": "example"},
 }
 CONFIG = ActiveConfig.model_validate_json(json.dumps(SETTINGS))
-TODAY = date(2026, 12, 19)
 EVENT = """UID:internal-id
 LAST-MODIFIED:20260831T220000Z
 DTSTART:20260901T070000Z
@@ -119,6 +123,10 @@ class SnapshotTests(unittest.TestCase):
         self.directory = Path(directory.name)
         self.request = self.enterContext(patch("sources.urllib3.request"))
 
+    def refresh(self, config: ActiveConfig) -> Path | None:
+        grid = fetch_grid(config.cycle, config)
+        return refresh(config, self.directory, grid, [])
+
     def test_private_fields_never_reach_the_snapshot(self):
         self.request.side_effect = [
             pdf(),
@@ -130,7 +138,7 @@ class SnapshotTests(unittest.TestCase):
                 EVENT,
             ),
         ]
-        path = refresh(CONFIG, self.directory, TODAY)
+        path = self.refresh(CONFIG)
         archived = Schedule.model_validate_json(path.read_bytes())
         self.assertEqual(archived.cycle, path.stem)
         snapshot = json.loads(path.read_text())
@@ -180,7 +188,7 @@ class SnapshotTests(unittest.TestCase):
             feed(later, rival, repeat, day, EVENT),
             feed(other),
         ]
-        path = refresh(config, self.directory, TODAY)
+        path = self.refresh(config)
         events = json.loads(path.read_text())["events"]
         self.assertEqual(
             [(e["calendar"], e["proposal_id"], e["quality_flags"]) for e in events],
@@ -214,7 +222,7 @@ RECURRENCE-ID;TZID=America/Los_Angeles:20261104T060000
 STATUS:CANCELLED""",
             ),
         ]
-        path = refresh(CONFIG, self.directory, TODAY)
+        path = self.refresh(CONFIG)
         events = json.loads(path.read_text())["events"]
         self.assertEqual(events[-1]["last_modified"], "2026-11-02T21:00:00+00:00")
         self.assertEqual(
@@ -238,9 +246,9 @@ STATUS:CANCELLED""",
             pdf(),
             feed(moved, series, exception),
         ]
-        path = refresh(CONFIG, self.directory, TODAY)
+        path = self.refresh(CONFIG)
         old = json.loads(path.read_text())["events"]
-        refresh(CONFIG, self.directory, TODAY)
+        self.refresh(CONFIG)
         new = json.loads(path.read_text())["events"]
         self.assertEqual(len({e["id"] for e in old}), 3)
         self.assertCountEqual([e["id"] for e in old], [e["id"] for e in new])
@@ -265,7 +273,7 @@ RRULE:FREQ=DAILY;COUNT=2
 RDATE;VALUE=PERIOD:20270315T010000Z/20270315T030000Z""",
             ),
         ]
-        path = refresh(CONFIG, self.directory, TODAY)
+        path = self.refresh(CONFIG)
         self.assertEqual(
             [e["end"] for e in json.loads(path.read_bytes())["events"]],
             [
@@ -288,7 +296,7 @@ RDATE;VALUE=PERIOD:20270315T010000Z/20270315T030000Z""",
                     pdf(),
                     feed(moved, single, kept, master + "\nSTATUS:CANCELLED"),
                 ]
-                path = refresh(CONFIG, self.directory, TODAY)
+                path = self.refresh(CONFIG)
                 rows = json.loads(path.read_bytes())["events"]
                 self.assertEqual(
                     [r["start"] for r in rows], ["2026-09-01T07:00:00+00:00"]
@@ -296,21 +304,21 @@ RDATE;VALUE=PERIOD:20270315T010000Z/20270315T030000Z""",
 
     def test_grid_without_proposals_preserves_previous_files(self):
         self.request.side_effect = [pdf(), feed(EVENT), pdf("COMM")]
-        path = refresh(CONFIG, self.directory, TODAY)
+        path = self.refresh(CONFIG)
         grid = self.directory / "grids/run27.json"
         self.assertEqual(Grid.model_validate_json(grid.read_bytes()).cycle, "run27")
         previous = path.read_bytes(), grid.read_bytes()
         with self.assertRaisesRegex(ValueError, "no proposals in the grid"):
-            refresh(CONFIG, self.directory, TODAY)
+            self.refresh(CONFIG)
         self.assertEqual((path.read_bytes(), grid.read_bytes()), previous)
 
     def test_wrong_cycle_baseline_is_not_overwritten(self):
         self.request.side_effect = [pdf(), feed(EVENT), pdf(), feed(EVENT)]
-        path = refresh(CONFIG, self.directory, TODAY)
+        path = self.refresh(CONFIG)
         previous = path.read_bytes().replace(b"run27", b"run26")
         path.write_bytes(previous)
         with self.assertRaisesRegex(ValueError, "cycle"):
-            refresh(CONFIG, self.directory, TODAY)
+            self.refresh(CONFIG)
         self.assertEqual(path.read_bytes(), previous)
 
     def test_distinct_sources_and_deterministic_replays(self):
@@ -323,7 +331,7 @@ RDATE;VALUE=PERIOD:20270315T010000Z/20270315T030000Z""",
         previous = None
         for items in ([EVENT, other], [other, EVENT]):
             self.request.side_effect = [pdf(), feed(*items), feed(EVENT)]
-            path = refresh(config, self.directory, TODAY)
+            path = self.refresh(config)
             if previous:
                 self.assertEqual(path.read_bytes(), previous)
             previous = path.read_bytes()
@@ -338,7 +346,7 @@ RDATE;VALUE=PERIOD:20270315T010000Z/20270315T030000Z""",
     def test_failed_or_incomplete_refresh_preserves_previous_file(self):
         config = CONFIG.model_copy(update={"calendars": {"MFX": "a", "CXI": "b"}})
         self.request.side_effect = [pdf(), feed(EVENT), feed(EVENT)]
-        path = refresh(config, self.directory, TODAY)
+        path = self.refresh(config)
         previous = path.read_bytes()
         for failure, message in [
             (HTTPResponse(status=400, body=b"private notes"), "CXI: HTTP 400"),
@@ -398,21 +406,27 @@ RDATE;VALUE=PERIOD:20270315T010000Z/20270315T030000Z""",
                 with self.assertRaisesRegex(
                     (RuntimeError, ValueError), message
                 ) as error:
-                    refresh(config, self.directory, TODAY)
+                    self.refresh(config)
                 self.assertNotIn("private notes", str(error.exception))
                 self.assertEqual(path.read_bytes(), previous)
 
     def test_zero_duration_is_not_beamtime(self):
         instant = EVENT.replace("internal-id", "instant").replace("190000Z", "070000Z")
         self.request.side_effect = [pdf(), feed(instant, EVENT)]
-        path = refresh(CONFIG, self.directory, TODAY)
+        path = self.refresh(CONFIG)
         events = json.loads(path.read_text())["events"]
         self.assertEqual([e["end"] for e in events], ["2026-09-01T19:00:00+00:00"])
         previous = path.read_bytes()
         self.request.side_effect = [pdf(), feed(instant)]
-        with self.assertRaisesRegex(ValidationError, "events"):
-            refresh(CONFIG, self.directory, TODAY)
+        with self.assertRaisesRegex(
+            ValueError, "now empty.*delete lcls/run27.json on main"
+        ):
+            self.refresh(CONFIG)
         self.assertEqual(path.read_bytes(), previous)
+        # Deleting the snapshot accepts the cleared calendar.
+        path.unlink()
+        self.request.side_effect = [pdf(), feed(instant)]
+        self.assertIsNone(self.refresh(CONFIG))
 
     def test_invalid_recurrence_is_not_silently_reinterpreted(self):
         for recurrence, field in [
@@ -427,18 +441,18 @@ RDATE;VALUE=PERIOD:20270315T010000Z/20270315T030000Z""",
             with self.subTest(recurrence=recurrence):
                 self.request.side_effect = [pdf(), feed(EVENT + "\n" + recurrence)]
                 with self.assertRaisesRegex(ValueError, field):
-                    refresh(CONFIG, self.directory, TODAY)
+                    self.refresh(CONFIG)
                 self.assertFalse((self.directory / "run27.json").exists())
 
     def test_reversed_series_starting_before_window_is_not_swapped(self):
         series = EVENT.replace("20260901", "20260831").replace("190000Z", "060000Z")
         self.request.side_effect = [pdf(), feed(series + "\nRRULE:FREQ=DAILY;COUNT=4")]
         with self.assertRaisesRegex(ValueError, "MFX 2026-08-31T07:00:00.*DTEND"):
-            refresh(CONFIG, self.directory, TODAY)
+            self.refresh(CONFIG)
 
     def test_reject_invalid_archives_without_echoing_values(self):
         self.request.side_effect = [pdf(), feed(EVENT)]
-        path = refresh(CONFIG, self.directory, TODAY)
+        path = self.refresh(CONFIG)
         schedule = json.loads(path.read_text())
         event = schedule["events"][0]
         label = "MFX 2026-09-01T07:00:00.*"
@@ -465,11 +479,6 @@ RDATE;VALUE=PERIOD:20270315T010000Z/20270315T030000Z""",
                 with self.assertRaisesRegex(ValidationError, message) as error:
                     Schedule.model_validate_json(raw)
                 self.assertNotIn("private notes", str(error.exception))
-
-    def test_closed_cycle_never_fetches(self):
-        with self.assertRaisesRegex(ValueError, "Outside"):
-            refresh(CONFIG, self.directory, date(2027, 6, 1))
-        self.request.assert_not_called()
 
     def test_extract_only_unambiguous_proposals(self):
         for title, expected in [
@@ -647,6 +656,7 @@ class DiscoveryTests(unittest.TestCase):
         for name in ("grids", "rosters", "xray"):
             (self.directory / name).mkdir()
         save(self.directory / "active.json", CONFIG)
+        shutil.copy(LCLS / "people.json", self.directory)
         cycles = ScheduleCycles(name="X-ray", cycles=[CyclePeriod(name="run27")])
         save(self.directory / "xray/cycles.json", cycles)
         # Run 27's grid prints through May 2027.
@@ -707,7 +717,7 @@ class DiscoveryTests(unittest.TestCase):
                     activity=None,
                     instrument=Instrument.MFX,
                     endstation=None,
-                    spokesperson=None,
+                    spokesperson=person("Countess Lovelace"),
                     title="Example",
                 )
             ],
@@ -749,6 +759,17 @@ class DiscoveryTests(unittest.TestCase):
         )
         self.assertEqual([cycle.name for cycle in cycles.cycles], ["run27", "run28"])
         self.assertTrue((self.directory / "rosters/run28.json").exists())
+        listed = People.model_validate_json(
+            (self.directory / "people.json").read_bytes()
+        )
+        self.assertEqual(
+            [
+                (p.match, p.roster_names)
+                for p in listed.people
+                if p.match == IdentityMatch.UNREVIEWED
+            ],
+            [(IdentityMatch.UNREVIEWED, ["Countess Lovelace"])],
+        )
 
     def test_a_finished_run_stops_refreshing(self):
         urls = self.discover(date(2027, 6, 10))
@@ -797,10 +818,53 @@ class DiscoveryTests(unittest.TestCase):
         months = [date(2027, 5, 1), date(2027, 7, 1)]
         run27 = run27.model_copy(update={"months": months})
         config = cycle_config(run27, {"MFX": "mfx"})
-        path = refresh(config, self.directory, date(2027, 5, 15), run27)
+        path = refresh(config, self.directory, run27, [])
         schedule = Schedule.model_validate_json(path.read_bytes())
         self.assertEqual([e.local_start.month for e in schedule.events], [6, 7])
         self.assertEqual(schedule.events[0].local_start.day, 1)
+        # Run 26 printed the month Run 27 skips.
+        run26 = run27.model_copy(
+            update={"cycle": "run26", "months": [date(2027, 6, 1)]}
+        )
+        june = calendar_event(None, local(10, 9, 6), local(10, 13, 6))
+        june = june.model_copy(
+            update={
+                "start": june.start.replace(year=2027),
+                "end": june.end.replace(year=2027),
+            }
+        )
+        self.assertEqual(owning_cycle(june, run26, [run27]), "run26")
+
+    def test_the_first_small_hours_go_to_the_run_that_fetches_them(self):
+        run27 = Grid.model_validate_json((LCLS / "grids/run27.json").read_bytes())
+        run27 = run27.model_copy(update={"months": [date(2026, 5, 1)]})
+        run28 = run27.model_copy(
+            update={"cycle": "run28", "months": [date(2026, 6, 1)]}
+        )
+        # May 31's night shift, but Run 27's fetch stops at midnight.
+        event = calendar_event(None, local(1, 1, 6), local(1, 5, 6))
+        self.assertEqual(owning_cycle(event, run28, [run27]), "run28")
+
+    def test_commissioning_starts_a_run(self):
+        run27 = Grid.model_validate_json((LCLS / "grids/run27.json").read_bytes())
+        numbered = next(
+            s for s in run27.slots if s.proposal_id and s.beam != Beam.MEV_UED
+        )
+        june = [date(2026, 6, 1)]
+
+        def slot(day: int, **changes: object) -> GridSlot:
+            days = {"first_day": date(2026, 6, day), "last_day": date(2026, 6, day)}
+            return numbered.model_copy(update=days | changes)
+
+        older = run27.model_copy(update={"months": june, "slots": [slot(1)]})
+        commissioning = slot(8, proposal_id=None, activity="COMM")
+        ued = slot(2, beam=Beam.MEV_UED)
+        newer = older.model_copy(
+            update={"cycle": "run28", "slots": [ued, commissioning, slot(20)]}
+        )
+        for day, owner in ((5, "run27"), (10, "run28")):
+            event = calendar_event(None, local(day, 9, 6), local(day, 13, 6))
+            self.assertEqual(owning_cycle(event, older, [newer]), owner)
 
     def test_a_calendar_moving_to_the_new_run_is_not_lost(self):
         path = self.directory / "grids/run27.json"
@@ -822,8 +886,19 @@ class DiscoveryTests(unittest.TestCase):
             ([run28], ["1012510"]),
         ):
             self.request.side_effect = [feed(event) for event in self.FEED]
-            refresh(config, self.directory, date(2027, 5, 15), run27, others)
+            refresh(config, self.directory, run27, others)
             self.assertEqual([p for p, _ in self.schedule("run27")], proposals)
+        self.request.side_effect = [feed(self.FEED[1]) for _ in range(4)]
+        refresh(config, self.directory, run27, [])
+        with self.assertRaisesRegex(ValueError, "run27 has no events left"):
+            refresh(config, self.directory, run27, [run28])
+        # XPP's May event vanishing is a loss, whatever Run 28 has in June.
+        late = self.FEED[0].replace("UID:last", "UID:vanishes")
+        self.request.side_effect = [feed(self.FEED[0]), feed(late)]
+        refresh(config, self.directory, run27, [run28])
+        self.request.side_effect = [feed(self.FEED[0]), feed(self.FEED[1])]
+        with self.assertRaisesRegex(ValueError, r"now empty: \['XPP'\]"):
+            refresh(config, self.directory, run27, [run28])
 
     def test_a_new_run_waits_for_its_first_events(self):
         self.discover(date(2027, 5, 15), self.FEED[:1])
@@ -865,6 +940,10 @@ class RepositoryTests(unittest.TestCase):
         self.assertEqual(
             json.loads((ROOT / "schemas/grid.json").read_text()),
             schedule_schema(Grid),
+        )
+        self.assertEqual(
+            json.loads((ROOT / "schemas/people.json").read_text()),
+            schedule_schema(People),
         )
 
     def test_cycles_can_have_partial_dates(self):
@@ -926,10 +1005,6 @@ class RepositoryTests(unittest.TestCase):
             (LCLS / "history.json").read_bytes()
         )
         paths = sorted(LCLS.glob("run*.json"))
-        self.assertEqual(
-            [p.name for p in paths],
-            sorted(p.name for p in (LCLS / "grids").glob("run*.json")),
-        )
         for path in paths:
             with self.subTest(path=path.name):
                 schedule = Schedule.model_validate_json(path.read_bytes())
