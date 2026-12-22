@@ -418,7 +418,9 @@ RDATE;VALUE=PERIOD:20270315T010000Z/20270315T030000Z""",
         self.assertEqual([e["end"] for e in events], ["2026-09-01T19:00:00+00:00"])
         previous = path.read_bytes()
         self.request.side_effect = [pdf(), feed(instant)]
-        with self.assertRaisesRegex(ValueError, "now empty.*delete run27.json"):
+        with self.assertRaisesRegex(
+            ValueError, "now empty.*delete lcls/run27.json on main"
+        ):
             self.refresh(CONFIG)
         self.assertEqual(path.read_bytes(), previous)
         # Deleting the snapshot accepts the cleared calendar.
@@ -833,6 +835,37 @@ class DiscoveryTests(unittest.TestCase):
         )
         self.assertEqual(owning_cycle(june, run26, [run27]), "run26")
 
+    def test_the_first_small_hours_go_to_the_run_that_fetches_them(self):
+        run27 = Grid.model_validate_json((LCLS / "grids/run27.json").read_bytes())
+        run27 = run27.model_copy(update={"months": [date(2026, 5, 1)]})
+        run28 = run27.model_copy(
+            update={"cycle": "run28", "months": [date(2026, 6, 1)]}
+        )
+        # May 31's night shift, but Run 27's fetch stops at midnight.
+        event = calendar_event(None, local(1, 1, 6), local(1, 5, 6))
+        self.assertEqual(owning_cycle(event, run28, [run27]), "run28")
+
+    def test_commissioning_starts_a_run(self):
+        run27 = Grid.model_validate_json((LCLS / "grids/run27.json").read_bytes())
+        numbered = next(
+            s for s in run27.slots if s.proposal_id and s.beam != Beam.MEV_UED
+        )
+        june = [date(2026, 6, 1)]
+
+        def slot(day: int, **changes: object) -> GridSlot:
+            days = {"first_day": date(2026, 6, day), "last_day": date(2026, 6, day)}
+            return numbered.model_copy(update=days | changes)
+
+        older = run27.model_copy(update={"months": june, "slots": [slot(1)]})
+        commissioning = slot(8, proposal_id=None, activity="COMM")
+        ued = slot(2, beam=Beam.MEV_UED)
+        newer = older.model_copy(
+            update={"cycle": "run28", "slots": [ued, commissioning, slot(20)]}
+        )
+        for day, owner in ((5, "run27"), (10, "run28")):
+            event = calendar_event(None, local(day, 9, 6), local(day, 13, 6))
+            self.assertEqual(owning_cycle(event, older, [newer]), owner)
+
     def test_a_calendar_moving_to_the_new_run_is_not_lost(self):
         path = self.directory / "grids/run27.json"
         months = [date(2027, 5, 1), date(2027, 6, 1)]
@@ -972,10 +1005,6 @@ class RepositoryTests(unittest.TestCase):
             (LCLS / "history.json").read_bytes()
         )
         paths = sorted(LCLS.glob("run*.json"))
-        self.assertEqual(
-            [p.name for p in paths],
-            sorted(p.name for p in (LCLS / "grids").glob("run*.json")),
-        )
         for path in paths:
             with self.subTest(path=path.name):
                 schedule = Schedule.model_validate_json(path.read_bytes())

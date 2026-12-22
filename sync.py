@@ -469,14 +469,20 @@ def fetch_events(
 
 
 def first_slot(grid: Grid) -> Cell | None:
-    # Cells sort by day, then "day" before "night".
-    return min((Cell(s.first_day, s.shift) for s in xray_slots(grid)), default=None)
+    # Commissioning counts. Cells sort by day, then "day" before "night".
+    xray = [slot for slot in grid.slots if slot.beam != Beam.MEV_UED]
+    return min((Cell(slot.first_day, slot.shift) for slot in xray), default=None)
 
 
 def in_printed_month(event: CalendarEvent, grid: Grid) -> bool:
     # A night shift past midnight keeps its first day's month.
     days = {event.local_start.date(), *(cell.day for cell in event_cells(event))}
     return any(day.replace(day=1) in grid.months for day in days)
+
+
+def fetches(grid: Grid, event: CalendarEvent) -> bool:
+    day = event.local_start.date()
+    return grid.months[0] <= day < month_after(grid.months[-1])
 
 
 def owning_cycle(event: CalendarEvent, grid: Grid, others: list[Grid]) -> str:
@@ -486,7 +492,11 @@ def owning_cycle(event: CalendarEvent, grid: Grid, others: list[Grid]) -> str:
     owner:  older                    | newer, if the event's last shift reaches it
     """
     last = max(event_cells(event))
-    rivals = [other for other in others if in_printed_month(event, other)]
+    rivals = [
+        other
+        for other in others
+        if fetches(other, event) and in_printed_month(event, other)
+    ]
     oldest, *newer = sorted([grid, *rivals], key=lambda g: run_number(g.cycle))
     owner = oldest
     for run in newer:
@@ -515,7 +525,7 @@ def refresh(
         if previous.cycle != cycle:
             raise ValueError(f"{path.name}: unexpected snapshot cycle")
         # An outage looks the same as a cleared calendar, so a person decides.
-        way_out = f"If that is right, delete {path.name} and grids/{path.name}"
+        way_out = f"If that is right, delete lcls/{path.name} on main"
         still_listed = {event.id for event in fetched}
         moved = {e.calendar for e in previous.events if e.id in still_listed}
         kept = {event.calendar for event in events}
