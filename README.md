@@ -2,8 +2,17 @@
 
 Reviewed LCLS beamtime, built from the 13 public **Hutch Experiment Schedules**
 Google calendars and the public [LCLS schedule PDFs](https://lcls.slac.stanford.edu/schedules).
-The daily **LCLS schedules** workflow refreshes `review/lcls-<cycle>`; a
-reviewer decides what reaches `main`.
+The daily **LCLS schedules** workflow reads the schedules page for the newest
+run's PDF and the calendars, then adds a commit to `bot/lcls-refresh` and
+its one open PR; a reviewer decides what reaches `main`. A new run takes
+over when its PDF appears, and the previous run keeps refreshing until its last
+printed month ends. When both print a month, the newer run's first X-ray slot
+splits it.
+
+The workflow pushes with the `LCLS_REFRESH_KEY` secret, the private half of a
+deploy key with write access. A deploy key cannot open a PR, so when none is
+open the workflow files an issue with a link that does. Closing the PR unmerged
+drops its branch's data; the next run starts again from `main`.
 
 | File | Contents |
 | --- | --- |
@@ -11,7 +20,7 @@ reviewer decides what reaches `main`.
 | `lcls/grids/run<N>.json` | That cycle's PDF grid as dated shift slots, colored by instrument ([schema](schemas/grid.json)) |
 | `lcls/rosters/run<N>.json` | The proposal table printed under that cycle's PDF grid ([schema](schemas/roster.json)) |
 | `lcls/xray/cycles.json`, `lcls/mev-ued/cycles.json` | Each schedule's cycles ([schema](schemas/cycles.json)). An X-ray cycle runs from the first to the last shift its grid and calendars agree on, for its roster's proposals |
-| `lcls/active.json` | The cycle, window, PDF and calendars the refresh uses |
+| `lcls/active.json` | The cycle, window, PDF and calendars the last refresh found; written by `sync.py` |
 | `lcls/history.json` | Pinned PDFs for the Runs 12–26 backfill |
 
 Skip events with any `quality_flags`. To read one commit, download
@@ -23,7 +32,7 @@ names included.
 
 ```sh
 uv run --locked python -m unittest
-uv run --locked python sync.py      # refresh the active snapshot and X-ray cycle dates
+uv run --locked python sync.py      # discover, then refresh snapshots, rosters and cycle dates
 uv run --locked python backfill.py  # Runs 12–26 candidates into review/
 uv run --locked python rosters.py   # rewrite lcls/rosters/ from the pinned PDFs
 uv run --locked python sources.py   # rewrite lcls/grids/ from the pinned PDFs

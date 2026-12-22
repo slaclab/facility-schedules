@@ -1,12 +1,16 @@
 import colorsys
 import re
 from calendar import monthrange
+from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
+from html.parser import HTMLParser
 from http import HTTPStatus
 from itertools import pairwise
 from math import dist
 from pathlib import Path
+from typing import get_args
+from urllib.parse import unquote, urljoin, urlsplit
 
 import pymupdf
 import urllib3
@@ -17,6 +21,7 @@ from models import (
     PDF_ROOT,
     ActiveConfig,
     Beam,
+    CalendarName,
     Endstation,
     Grid,
     GridSlot,
@@ -43,6 +48,18 @@ LABEL_GAP = 0.25
 # Bars use shades of legend colors; hue survives shading.
 HUE_TOLERANCE = 10 / 360
 
+SCHEDULES = "https://lcls.slac.stanford.edu/schedules"
+# Run 27's is 2026-11/LCLS_Run27_Schedule-v4.pdf.
+SCHEDULE_PDF = re.compile(
+    r"[0-9]{4}-[0-9]{2}/LCLS_Run([0-9]+)_Schedule[A-Za-z0-9_-]*\.pdf"
+)
+CALENDAR_FEED = re.compile(
+    r"https://(?:calendar|www)\.google\.com/calendar/ical/([A-Za-z0-9_-]+)"
+    r"%40group\.calendar\.google\.com/public/basic\.ics"
+)
+EXPERIMENT_CALENDARS = "Hutch Experiment Schedules"
+HEADING = re.compile(r"h[1-6]")
+
 Color = tuple[float, ...]
 Found = tuple[Instrument, Endstation | None]
 
@@ -67,6 +84,89 @@ def save(path: Path, model: BaseModel) -> None:
     temporary = path.with_suffix(".json.tmp")
     temporary.write_text(model.model_dump_json(indent=2) + "\n")
     temporary.replace(path)
+
+
+@dataclass
+class Link:
+    heading: str
+    href: str
+    text: str
+
+
+class PageLinks(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.links: list[Link] = []
+        self.heading = ""
+        self.title: list[str] | None = None
+        self.anchor: Link | None = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if HEADING.fullmatch(tag):
+            self.title = []
+        elif tag == "a":
+            self.anchor = Link(self.heading, dict(attrs).get("href") or "", "")
+
+    def handle_endtag(self, tag: str) -> None:
+        if HEADING.fullmatch(tag) and self.title is not None:
+            self.heading = " ".join("".join(self.title).split())
+            self.title = None
+        elif tag == "a" and self.anchor:
+            self.anchor.text = " ".join(self.anchor.text.split())
+            self.links.append(self.anchor)
+            self.anchor = None
+
+    def handle_data(self, data: str) -> None:
+        if self.title is not None:
+            self.title.append(data)
+        if self.anchor:
+            self.anchor.text += data
+
+
+@dataclass
+class Listing:
+    cycle: str
+    pdf: str
+    calendars: dict[CalendarName, str]
+
+
+def parse_schedules(page: str) -> Listing:
+    parser = PageLinks()
+    parser.feed(page)
+    pdfs: dict[int, set[str]] = defaultdict(set)
+    calendars = {}
+    for link in parser.links:
+        # Some links end in a cache key: "?cb=02b85f8a".
+        url = urlsplit(urljoin(SCHEDULES, link.href))._replace(query="", fragment="")
+        path = unquote(url.geturl()).removeprefix(PDF_ROOT)
+        name = path.rsplit("/", 1)[-1].lower()
+        if match := SCHEDULE_PDF.fullmatch(path):
+            pdfs[int(match[1])].add(path)
+        elif name.endswith(".pdf") and all(w in name for w in ("lcls", "run", "sched")):
+            raise ValueError(f"Unreadable run schedule PDF name: {path}")
+        if link.heading == EXPERIMENT_CALENDARS:
+            name = link.text.replace(" ", "-")
+            feed = CALENDAR_FEED.fullmatch(link.href)
+            if not feed:
+                raise ValueError(f"Unreadable {name} calendar link")
+            if calendars.setdefault(name, feed[1]) != feed[1]:
+                raise ValueError(f"Several {name} calendars")
+    if not pdfs:
+        raise ValueError("No schedule PDF on the schedules page")
+    # The next run's PDF appears early.
+    run = max(pdfs)
+    if len(pdfs[run]) > 1:
+        raise ValueError(f"Several Run {run} schedule PDFs")
+    names = get_args(CalendarName)
+    unknown = calendars.keys() - set(names)
+    if unknown:
+        raise ValueError(f"Unknown hutch calendars: {sorted(unknown)}")
+    # A new run has no snapshot to catch a lost calendar.
+    missing = set(names) - calendars.keys()
+    if missing:
+        raise ValueError(f"Missing hutch calendars: {sorted(missing)}")
+    (pdf,) = pdfs[run]
+    return Listing(f"run{run}", pdf, {name: calendars[name] for name in names})
 
 
 def proposal_number(text: str) -> str | None:

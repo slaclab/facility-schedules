@@ -7,7 +7,6 @@ from models import (
     PACIFIC,
     ROOT,
     ActiveConfig,
-    Beam,
     CalendarEvent,
     CycleEvidence,
     Grid,
@@ -16,12 +15,14 @@ from models import (
     Schedule,
 )
 from sources import fetch_grid
-from sync import Cell, build_schedule, event_cells, fetch_events, slot_cells
-
-
-def xray_slots(grid: Grid) -> list[GridSlot]:
-    # No calendar covers MeV-UED; its bars start early.
-    return [s for s in grid.slots if s.proposal_id and s.beam != Beam.MEV_UED]
+from sync import (
+    Cell,
+    build_schedule,
+    event_cells,
+    fetch_events,
+    slot_cells,
+    xray_slots,
+)
 
 
 def discrepancy(slot: GridSlot, covered: dict[str, set[Cell]]) -> str | None:

@@ -2,6 +2,7 @@ import re
 from collections.abc import Iterable, Mapping
 from enum import Enum, auto
 from itertools import pairwise
+from pathlib import Path
 from types import MappingProxyType
 
 import pymupdf
@@ -24,7 +25,7 @@ from models import (
     RosterEntry,
     ScheduleSource,
 )
-from sources import download, proposal_number
+from sources import download, proposal_number, save
 
 
 class Column(Enum):
@@ -217,26 +218,32 @@ def fetch_roster(cycle: str, source: GridSource) -> Roster:
     )
 
 
+def save_rosters(directory: Path, fetched: list[Roster]) -> None:
+    rosters = {
+        path.stem: Roster.model_validate_json(path.read_bytes())
+        for path in directory.glob("run*.json")
+    } | {roster.cycle: roster for roster in fetched}
+    # A new run's splits fix earlier rosters.
+    splits = printed_splits(
+        row.spokesperson
+        for roster in rosters.values()
+        for row in roster.entries
+        if row.spokesperson
+    )
+    for roster in rosters.values():
+        save(directory / f"{roster.cycle}.json", resplit(roster, splits))
+        print(f"{roster.cycle}: {len(roster.entries)} entries")
+
+
 def main() -> None:
     history = HistoryConfig.model_validate_json((LCLS / "history.json").read_bytes())
     active = ActiveConfig.model_validate_json((LCLS / "active.json").read_bytes())
     sources = history.cycles | {active.cycle: active}
     directory = LCLS / "rosters"
     directory.mkdir(exist_ok=True)
-    rosters = [fetch_roster(cycle, source) for cycle, source in sources.items()]
-    splits = printed_splits(
-        row.spokesperson
-        for roster in rosters
-        for row in roster.entries
-        if row.spokesperson
+    save_rosters(
+        directory, [fetch_roster(cycle, source) for cycle, source in sources.items()]
     )
-    for fetched in rosters:
-        roster = resplit(fetched, splits)
-        path = directory / f"{roster.cycle}.json"
-        temporary = path.with_suffix(".json.tmp")
-        temporary.write_text(roster.model_dump_json(indent=2) + "\n")
-        temporary.replace(path)
-        print(f"{roster.cycle}: {len(roster.entries)} entries")
 
 
 if __name__ == "__main__":
