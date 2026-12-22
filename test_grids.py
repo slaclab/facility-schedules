@@ -232,7 +232,7 @@ class PinnedPdfTests(unittest.TestCase):
     def test_history_repins_a_run_and_others_keep_their_grids_pdf(self):
         with tempfile.TemporaryDirectory() as name:
             archive = Archive(Path(name))
-            shutil.copytree(LCLS / "grids", Path(name) / "grids")
+            shutil.copytree(LCLS / "xray/grids", Path(name) / "xray/grids")
             history = Archive().history.read()
             pdf = PdfSource(pdf="2026-04/LCLS_Run26_Schedule-v99.pdf")
             cycles = history.cycles | {"run26": pdf}

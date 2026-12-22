@@ -276,7 +276,7 @@ RRULE:FREQ=DAILY;COUNT=2""",
     def test_grid_without_proposals_preserves_previous_files(self):
         self.request.side_effect = [pdf(), feed(EVENT), pdf("COMM")]
         path = self.refresh(CONFIG)
-        grid = self.directory / "grids/run27.json"
+        grid = self.directory / "xray/grids/run27.json"
         self.assertEqual(Grid.model_validate_json(grid.read_bytes()).cycle, "run27")
         previous = path.read_bytes(), grid.read_bytes()
         with self.assertRaisesRegex(ValueError, "no proposals in the grid"):
