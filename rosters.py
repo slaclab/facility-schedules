@@ -97,6 +97,7 @@ def person(name: str, splits: Mapping[str, str] = NO_SPLITS) -> Person | None:
 
 
 def printed_splits(people: Iterable[Person]) -> dict[str, str]:
+    """Maps full names to family names, from rows printed "Family, Given"."""
     # "Valdivia Leiva, Maria Pia" in one run splits
     # "Maria Pia Valdivia Leiva" in another.
     splits = {}
@@ -238,19 +239,28 @@ def save_rosters(directory: Path, fetched: list[Roster]) -> None:
 
 
 def hold_new_people(directory: Path) -> None:
-    """Lists newly printed names last in people.json, for someone to review."""
+    """Rebuilds the unreviewed entries from the names no reviewed person has.
+
+    Set `match` when editing one, or the next refresh rewrites it.
+    """
     path = directory / "people.json"
     people = People.model_validate_json(path.read_bytes())
     reviewed = [p for p in people.people if p.match != IdentityMatch.UNREVIEWED]
     known = {name for someone in reviewed for name in someone.roster_names}
-    held = defaultdict(set)
-    for roster in (directory / "rosters").glob("run*.json"):
+    printed: dict[str, Person] = {}
+    for roster in sorted((directory / "rosters").glob("run*.json")):
         for row in Roster.model_validate_json(roster.read_bytes()).entries:
-            for someone in (row.spokesperson, getattr(row, "point_of_contact", None)):
-                if someone and someone.name not in known:
-                    held[someone.family_name, someone.given_name or ""].add(
-                        someone.name
-                    )
+            # The spokesperson column splits a full name; the contact one doesn't.
+            for someone in (getattr(row, "point_of_contact", None), row.spokesperson):
+                if not someone or someone.name in known:
+                    continue
+                if someone.given_name or someone.name not in printed:
+                    printed[someone.name] = someone
+    held = defaultdict(list)
+    for name, someone in sorted(printed.items()):
+        # "Lee SX" and "Lee JH" may be two people.
+        given = someone.given_name or ""
+        held[someone.family_name, given, "" if given else name].append(name)
     unreviewed = [
         Identity(
             given_name=given or None,
@@ -258,11 +268,11 @@ def hold_new_people(directory: Path) -> None:
             match=IdentityMatch.UNREVIEWED,
             orcid=None,
             google_scholar=None,
-            roster_names=sorted(names),
+            roster_names=names,
         )
-        for (family, given), names in sorted(held.items())
+        for (family, given, _), names in sorted(held.items())
     ]
-    save(path, people.model_copy(update={"people": [*reviewed, *unreviewed]}))
+    save(path, People(**dict(people) | {"people": [*reviewed, *unreviewed]}))
     print(f"people: {len(unreviewed)} unreviewed")
 
 

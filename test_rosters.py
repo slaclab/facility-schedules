@@ -278,6 +278,9 @@ class PeopleTests(unittest.TestCase):
             gone = identity("No Longer Printed", "unreviewed")
             save(directory / "people.json", people(known, gone))
             entries = [
+                ENTRY | {"point_of_contact": contact(name).model_dump()}
+                for name in ("Lee SX", "Lee JH", "Ada Lovelace")
+            ] + [
                 ENTRY | {"spokesperson": person(name).model_dump()}
                 for name in ("Carberry, Josiah", "Lovelace, Ada", "Ada Lovelace")
             ]
@@ -293,7 +296,10 @@ class PeopleTests(unittest.TestCase):
                     [
                         (IdentityMatch.UNSURE, ["Carberry, Josiah"]),
                         (IdentityMatch.UNREVIEWED, ["Garratt"]),
+                        (IdentityMatch.UNREVIEWED, ["Lee JH"]),
+                        (IdentityMatch.UNREVIEWED, ["Lee SX"]),
                         (IdentityMatch.UNREVIEWED, ["Ada Lovelace", "Lovelace, Ada"]),
+                        (IdentityMatch.UNREVIEWED, ["Linda Young"]),
                     ],
                 )
 
