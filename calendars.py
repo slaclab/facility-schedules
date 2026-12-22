@@ -108,6 +108,9 @@ def check_event(event: Event, calendar: str) -> None:
     for field in UNSUPPORTED_FIELDS:
         if field in event:
             raise ValueError(f"{calendar}: unsupported {field}")
+    # One override can change every later occurrence.
+    if "RECURRENCE-ID" in event and "RANGE" in event["RECURRENCE-ID"].params:
+        raise ValueError(f"{calendar}: unsupported RANGE")
     if not event.uid.strip():
         raise ValueError(f"{calendar}: missing event UID")
     if is_cancelled(event):

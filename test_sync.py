@@ -409,6 +409,10 @@ RRULE:FREQ=DAILY;COUNT=2""",
             ("RRULE:FREQ=DAILY;UNTIL=20260903T070000", "UNTIL"),
             ("RRULE:FREQ=DAILY;COUNT=3\nEXDATE:20260902T070000", "EXDATE"),
             ("RDATE:20260903T070000Z", "unsupported RDATE"),
+            (
+                "RECURRENCE-ID;RANGE=THISANDFUTURE:20260902T070000Z",
+                "unsupported RANGE",
+            ),
             ("RECURRENCE-ID:20260902T070000", "RECURRENCE-ID"),
         ]:
             with self.subTest(recurrence=recurrence):
