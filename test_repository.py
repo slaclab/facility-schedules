@@ -69,7 +69,7 @@ class RepositoryTests(unittest.TestCase):
             with self.subTest(cycle=schedule.cycle):
                 rebuilt = schedule.model_copy()
                 grid = archive.grids.read(schedule.cycle)
-                set_dates(rebuilt, grid, archive.rosters.read(schedule.cycle))
+                set_dates(rebuilt, grid, archive.rosters.find(schedule.cycle))
                 self.assertEqual(rebuilt.model_dump_json(), schedule.model_dump_json())
         # A new run has no dates until its grid and calendars agree.
         dated = [schedule for schedule in schedules if schedule.start_time]

@@ -1,0 +1,510 @@
+{
+  "schema_version": 1,
+  "facility": "lcls",
+  "cycle": "run2",
+  "source": {
+    "schedule": "https://lcls.slac.stanford.edu/sites/default/files/2023-10/lcls-scheduling-run_2.pdf"
+  },
+  "columns": [
+    "BL",
+    "Prop#",
+    "Spokesperson/PI",
+    "Planned Activity/Experiment Title",
+    "POC"
+  ],
+  "entries": [
+    {
+      "proposal_id": "L805",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Bill Schlotter",
+        "given_name": "Bill",
+        "family_name": "Schlotter"
+      },
+      "title": "SXR Commissioning",
+      "point_of_contact": {
+        "name": "Schlotter",
+        "given_name": null,
+        "family_name": "Schlotter"
+      }
+    },
+    {
+      "proposal_id": "L011",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Jochen Küpper",
+        "given_name": "Jochen",
+        "family_name": "Küpper"
+      },
+      "title": "Diffractive Imaging of Oriented Molecules in the Gas Phase",
+      "point_of_contact": {
+        "name": "Bostedt",
+        "given_name": null,
+        "family_name": "Bostedt"
+      }
+    },
+    {
+      "proposal_id": "L128",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Jochen Küpper",
+        "given_name": "Jochen",
+        "family_name": "Küpper"
+      },
+      "title": "Fragmentation Holography: Diffractive imaging of ultrafast dissociation dynamics of aligned and oriented complex molecules in the gas phase",
+      "point_of_contact": {
+        "name": "Bostedt",
+        "given_name": null,
+        "family_name": "Bostedt"
+      }
+    },
+    {
+      "proposal_id": "L144",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Daniel Rolles",
+        "given_name": "Daniel",
+        "family_name": "Rolles"
+      },
+      "title": "Time-Resolved Photoelectron Diffraction in Laser-Aligned Molecules",
+      "point_of_contact": {
+        "name": "Bostedt",
+        "given_name": null,
+        "family_name": "Bostedt"
+      }
+    },
+    {
+      "proposal_id": "L106",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Christoph Bostedt",
+        "given_name": "Christoph",
+        "family_name": "Bostedt"
+      },
+      "title": "Imaging of clusters",
+      "point_of_contact": {
+        "name": "Bostedt",
+        "given_name": null,
+        "family_name": "Bostedt"
+      }
+    },
+    {
+      "proposal_id": "L806",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Dave Fritz",
+        "given_name": "Dave",
+        "family_name": "Fritz"
+      },
+      "title": "XPP Commissioning",
+      "point_of_contact": {
+        "name": "Fritz",
+        "given_name": null,
+        "family_name": "Fritz"
+      }
+    },
+    {
+      "proposal_id": "L108",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Henry Chapman",
+        "given_name": "Henry",
+        "family_name": "Chapman"
+      },
+      "title": "Protein Nanocrystallography",
+      "point_of_contact": {
+        "name": "Bostedt",
+        "given_name": null,
+        "family_name": "Bostedt"
+      }
+    },
+    {
+      "proposal_id": "L155",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Mariano Trigo",
+        "given_name": "Mariano",
+        "family_name": "Trigo"
+      },
+      "title": "Ultrafast probe of mixed valent SmS under core hole excitations",
+      "point_of_contact": {
+        "name": "Schlotter",
+        "given_name": null,
+        "family_name": "Schlotter"
+      }
+    },
+    {
+      "proposal_id": "L150",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Ilme Schlichting",
+        "given_name": "Ilme",
+        "family_name": "Schlichting"
+      },
+      "title": "Diffractive imaging of viruses",
+      "point_of_contact": {
+        "name": "Bostedt",
+        "given_name": null,
+        "family_name": "Bostedt"
+      }
+    },
+    {
+      "proposal_id": "L805",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Bill Schlotter",
+        "given_name": "Bill",
+        "family_name": "Schlotter"
+      },
+      "title": "SXR RCI Commissioning",
+      "point_of_contact": {
+        "name": "Schlotter",
+        "given_name": null,
+        "family_name": "Schlotter"
+      }
+    },
+    {
+      "proposal_id": "L105",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Mike Bogan",
+        "given_name": "Mike",
+        "family_name": "Bogan"
+      },
+      "title": "Aerosol Morphology",
+      "point_of_contact": {
+        "name": "Bostedt",
+        "given_name": null,
+        "family_name": "Bostedt"
+      }
+    },
+    {
+      "proposal_id": "L160",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Ivan Vartaniants",
+        "given_name": "Ivan",
+        "family_name": "Vartaniants"
+      },
+      "title": "Spatial Coherence Measurements of the Femtosecond Pulses at LCLS",
+      "point_of_contact": {
+        "name": "Schlotter",
+        "given_name": null,
+        "family_name": "Schlotter"
+      }
+    },
+    {
+      "proposal_id": "L123",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Stefan Hau-Riege",
+        "given_name": "Stefan",
+        "family_name": "Hau-Riege"
+      },
+      "title": "Ultrafast probing of the x-ray-induced lattice and electron dynamics in graphite at atomic-resolution",
+      "point_of_contact": {
+        "name": "Bostedt",
+        "given_name": null,
+        "family_name": "Bostedt"
+      }
+    },
+    {
+      "proposal_id": "L148",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Andreas Scherz",
+        "given_name": "Andreas",
+        "family_name": "Scherz"
+      },
+      "title": "Nanoscale Imaging of Laser-Induced Ultrafast Magnetization Dynamics",
+      "point_of_contact": {
+        "name": "Schlotter",
+        "given_name": null,
+        "family_name": "Schlotter"
+      }
+    },
+    {
+      "proposal_id": "L134",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Jan Luning",
+        "given_name": "Jan",
+        "family_name": "Luning"
+      },
+      "title": "Ultrafast demagnetization dynamics",
+      "point_of_contact": {
+        "name": "Schlotter",
+        "given_name": null,
+        "family_name": "Schlotter"
+      }
+    },
+    {
+      "proposal_id": "L125",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Philip Heimann",
+        "given_name": "Philip",
+        "family_name": "Heimann"
+      },
+      "title": "The characterization of WDM created by LCLS using transmission and emission spectroscopy",
+      "point_of_contact": {
+        "name": "Schlotter",
+        "given_name": null,
+        "family_name": "Schlotter"
+      }
+    },
+    {
+      "proposal_id": "L113",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Reinhard Kienberger",
+        "given_name": "Reinhard",
+        "family_name": "Kienberger"
+      },
+      "title": "Investigation of the time structure of LCLS's few fs x-ray pulses",
+      "point_of_contact": {
+        "name": "Bozek",
+        "given_name": null,
+        "family_name": "Bozek"
+      }
+    },
+    {
+      "proposal_id": "L805",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Bill Schlotter",
+        "given_name": "Bill",
+        "family_name": "Schlotter"
+      },
+      "title": "SXR RSXS Commissioning",
+      "point_of_contact": {
+        "name": "Schlotter",
+        "given_name": null,
+        "family_name": "Schlotter"
+      }
+    },
+    {
+      "proposal_id": "L111",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Louis DiMauro",
+        "given_name": "Louis",
+        "family_name": "DiMauro"
+      },
+      "title": "Nonlinear effects in neon ionization by intense soft x-rays",
+      "point_of_contact": {
+        "name": "Bozek",
+        "given_name": null,
+        "family_name": "Bozek"
+      }
+    },
+    {
+      "proposal_id": "L141",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Vladimir Petrovic",
+        "given_name": "Vladimir",
+        "family_name": "Petrovic"
+      },
+      "title": "X-ray Study of Nonadiabatic Ring Opening of 1,3-Cyclohexadiene",
+      "point_of_contact": {
+        "name": "Bozek",
+        "given_name": null,
+        "family_name": "Bozek"
+      }
+    },
+    {
+      "proposal_id": "L131",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Wei-Sheng Lee",
+        "given_name": "Wei-Sheng",
+        "family_name": "Lee"
+      },
+      "title": "Studies of Ultrafast Dynamics of Charge/Spin Ordering States in Nickelates, Cuprates, and TbTe3 Using Time-resolved Resonant X-ray Scattering",
+      "point_of_contact": {
+        "name": "Schlotter",
+        "given_name": null,
+        "family_name": "Schlotter"
+      }
+    },
+    {
+      "proposal_id": "L153",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Stephen Southworth",
+        "given_name": "Stephen",
+        "family_name": "Southworth"
+      },
+      "title": "X-ray two-photon photoelectron spectroscopy",
+      "point_of_contact": {
+        "name": "Bozek",
+        "given_name": null,
+        "family_name": "Bozek"
+      }
+    },
+    {
+      "proposal_id": "L126",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Steven Johnson",
+        "given_name": "Steven",
+        "family_name": "Johnson"
+      },
+      "title": "Magnetic dynamics in multiferroic CuO via pump-probe resonant x-ray diffraction",
+      "point_of_contact": {
+        "name": "Schlotter",
+        "given_name": null,
+        "family_name": "Schlotter"
+      }
+    },
+    {
+      "proposal_id": "L114",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Hermann Duerr",
+        "given_name": "Hermann",
+        "family_name": "Duerr"
+      },
+      "title": "Ultrafast melting of charge-orbital order in magnetite",
+      "point_of_contact": {
+        "name": "Schlotter",
+        "given_name": null,
+        "family_name": "Schlotter"
+      }
+    },
+    {
+      "proposal_id": "L805",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Bill Schlotter",
+        "given_name": "Bill",
+        "family_name": "Schlotter"
+      },
+      "title": "SXR SSE Commissioning",
+      "point_of_contact": {
+        "name": "Schlotter",
+        "given_name": null,
+        "family_name": "Schlotter"
+      }
+    },
+    {
+      "proposal_id": "L139",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Anders Nilsson",
+        "given_name": "Anders",
+        "family_name": "Nilsson"
+      },
+      "title": "Ultrafast Surface Chemistry Probed with Soft X-ray Spectroscopy; Initial \"Proof of Principle\" Experiments",
+      "point_of_contact": {
+        "name": "Schlotter",
+        "given_name": null,
+        "family_name": "Schlotter"
+      }
+    },
+    {
+      "proposal_id": "L805",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Bill Schlotter",
+        "given_name": "Bill",
+        "family_name": "Schlotter"
+      },
+      "title": "SXR LJE chamber Commissioning",
+      "point_of_contact": {
+        "name": "Schlotter",
+        "given_name": null,
+        "family_name": "Schlotter"
+      }
+    },
+    {
+      "proposal_id": "L161",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Philippe Wernet",
+        "given_name": "Philippe",
+        "family_name": "Wernet"
+      },
+      "title": "Femtosecond time-resolved soft x-ray emission spectroscopy of chemical reactions in solution",
+      "point_of_contact": {
+        "name": "Schlotter",
+        "given_name": null,
+        "family_name": "Schlotter"
+      }
+    },
+    {
+      "proposal_id": "L143",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Nina Rohringer",
+        "given_name": "Nina",
+        "family_name": "Rohringer"
+      },
+      "title": "An atomic inner-shell laser pumped with LCLS",
+      "point_of_contact": {
+        "name": "Bozek",
+        "given_name": null,
+        "family_name": "Bozek"
+      }
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "facility": "lcls",
+  "cycle": "run1",
+  "source": {
+    "schedule": "https://lcls.slac.stanford.edu/sites/default/files/2023-10/lcls-scheduling-run_1.pdf"
+  },
+  "columns": [
+    "Proposal",
+    "Instrument",
+    "Proposal Spokesperson",
+    "Title"
+  ],
+  "entries": [
+    {
+      "proposal_id": "L009",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Stefan Duesterer",
+        "given_name": "Stefan",
+        "family_name": "Duesterer"
+      },
+      "title": "Dressed photo- and Auger electrons in intense superposed X-ray and optical laser fields and their application on timing"
+    },
+    {
+      "proposal_id": "L012",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Henry Chapman",
+        "given_name": "Henry",
+        "family_name": "Chapman"
+      },
+      "title": "Coherent diffractive imaging"
+    },
+    {
+      "proposal_id": "L013",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "John Bozek",
+        "given_name": "John",
+        "family_name": "Bozek"
+      },
+      "title": "IR laser and FEL x-ray pulse cross correlation using electron energy sidebands"
+    },
+    {
+      "proposal_id": "L015",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Nora Berrah",
+        "given_name": "Nora",
+        "family_name": "Berrah"
+      },
+      "title": "X-Ray non-linear physics studies of molecules with intense ultrafast LCLS pulses"
+    },
+    {
+      "proposal_id": "L026",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Louis DiMauro",
+        "given_name": "Louis",
+        "family_name": "DiMauro"
+      },
+      "title": "Strong-field multiphoton processes in the high-frequency limit"
+    },
+    {
+      "proposal_id": "L028",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Christoph Bostedt",
+        "given_name": "Christoph",
+        "family_name": "Bostedt"
+      },
+      "title": "Ultrafast imaging of x-ray excited clusters"
+    },
+    {
+      "proposal_id": "L004",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Daniel Rolles",
+        "given_name": "Daniel",
+        "family_name": "Rolles"
+      },
+      "title": "Ultra-fast many-electron rearrangement and non-linear x-ray absorption dynamics in rare-gas atoms traced by coincident ion and fluorescence detection"
+    },
+    {
+      "proposal_id": "L017",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Linda Young",
+        "given_name": "Linda",
+        "family_name": "Young"
+      },
+      "title": "Resonant nonlinear x-ray processes at high x-ray intensity"
+    },
+    {
+      "proposal_id": "L018",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Linda Young",
+        "given_name": "Linda",
+        "family_name": "Young"
+      },
+      "title": "Tracking transient atomic states produced by ultraintense x-ray pulses"
+    },
+    {
+      "proposal_id": "L021",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Todd Ditmire",
+        "given_name": "Todd",
+        "family_name": "Ditmire"
+      },
+      "title": "Proposal for use of the LCLS AMO end station: Explosions of clusters in intense x-ray pulses"
+    },
+    {
+      "proposal_id": "L027",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Ryan Coffee",
+        "given_name": "Ryan",
+        "family_name": "Coffee"
+      },
+      "title": "X-ray multiple ionization of impulsively aligned molecules"
+    }
+  ]
+}

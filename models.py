@@ -52,7 +52,7 @@ Activity = Annotated[str, Field(pattern=r"^\S+$")]
 
 
 # Transcribed once from PDFs whose layouts vary; no calendar goes back that far.
-HAND_READ = frozenset(f"run{number}" for number in range(6, 12))
+HAND_READ = frozenset(f"run{number}" for number in range(1, 12))
 
 
 def run_number(cycle: Cycle) -> int:

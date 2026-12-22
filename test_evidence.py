@@ -183,7 +183,11 @@ class CyclePeriodTests(unittest.TestCase):
             ("1012511", Shift.NIGHT, date(2026, 9, 4), date(2026, 9, 7)),
         ]
         self.assertEqual(
-            self.period(slots, [], cycle="run11"), (local(3, 9), local(8, 9))
+            self.period(slots, [], cycle="run11"), (local(1, 9), local(8, 9))
+        )
+        # Run 1 worked 08:00 to 16:00, and nights to 08:00.
+        self.assertEqual(
+            self.period(slots[:1], [], cycle="run1"), (local(1, 8), local(1, 16))
         )
         with self.assertRaisesRegex(ValidationError, "run27: no events"):
             self.period(slots, [])
