@@ -39,6 +39,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          # A re-run job keeps its old commit; old code must not reach the PR.
+          ref: main
           fetch-depth: 0
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -48,15 +50,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # REF is the commit the refresh builds on:
+          #   no branch                 HEAD (main)
+          #   PR open, or none yet      the branch's tip
+          #   PR closed or merged       HEAD; the push replaces the branch
           ref=HEAD
           if tip=$(git rev-parse --verify --quiet "refs/remotes/origin/$BRANCH"); then
-            # A closed or merged PR's branch is stale and gets replaced.
             stale=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state all \
               --json state,headRefOid,isCrossRepository \
               --jq "map(select(.isCrossRepository | not))[0] | .state != \"OPEN\" and .headRefOid == \"$tip\"")
             if [[ "$stale" == false ]]; then
               ref=$tip
               base=$(git merge-base HEAD "$ref")
+              if ! git diff --quiet "$base" "$ref" -- . ':!lcls'; then
+                echo "::error::$BRANCH changes files outside lcls/; move them to their own PR"
+                exit 1
+              fi
               # Main's code, the branch's changed data; main wins where both changed.
               LC_ALL=C comm -23 \
                 <(git diff --name-only --diff-filter=AM "$base" "$ref" -- lcls) \
