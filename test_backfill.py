@@ -7,7 +7,8 @@ from pathlib import Path
 from unittest.mock import patch
 from uuid import NAMESPACE_URL, uuid5
 
-from backfill import compare, main
+from backfill import Rejection, SlotGap, UnassignedEvent, compare, main
+from calendars import calendar_events
 from models import (
     PDF_ROOT,
     Beam,
@@ -19,7 +20,6 @@ from models import (
     ScheduleSource,
     Shift,
 )
-from sync import calendar_events
 from test_sync import EVENT, SETTINGS, feed, pdf
 
 PDF_URL = PDF_ROOT + "2026-11/example.pdf"
@@ -72,7 +72,7 @@ class BackfillTests(unittest.TestCase):
     def test_backfill_checks_manifests_before_fetching_and_preserves_review(self):
         with (
             tempfile.TemporaryDirectory() as tmp,
-            patch("sources.urllib3.request") as request,
+            patch("urllib3.request") as request,
         ):
             root = Path(tmp)
             (root / "lcls").mkdir()
@@ -173,17 +173,17 @@ class BackfillTests(unittest.TestCase):
                 ],
             )
         self.assertEqual(
-            Counter(item["reason"] for item in report["unassigned"]),
+            Counter(item.reason for item in report.unassigned),
             {
-                "ambiguous_cycle": 1,
-                "outside_grid": 1,
-                "duplicate_event": 2,
-                "no_pdf_proposal": 1,
+                Rejection.AMBIGUOUS_CYCLE: 1,
+                Rejection.OUTSIDE_GRID: 1,
+                Rejection.DUPLICATE_EVENT: 2,
+                Rejection.NO_PDF_PROPOSAL: 1,
             },
         )
         self.assertEqual(
-            [item["reason"] for item in report["pdf_discrepancies"]],
-            ["no_feed_proposal", "no_event_in_slot"],
+            [item.reason for item in report.pdf_discrepancies],
+            [SlotGap.NO_FEED_PROPOSAL, SlotGap.NO_EVENT_IN_SLOT],
         )
 
     def test_events_after_midnight_belong_to_their_night_shift(self):
@@ -199,7 +199,7 @@ class BackfillTests(unittest.TestCase):
             event("1015923", "2026-08-01T08:00:00+00:00"),
         ]
         schedules, report = compare(grids, events)
-        self.assertEqual(report["unassigned"], [])
+        self.assertEqual(report.unassigned, [])
         self.assertEqual(
             [row.id for row in schedules["run26"].events], [e.id for e in events]
         )
@@ -227,15 +227,15 @@ class BackfillTests(unittest.TestCase):
             [row.id for row in schedules["run25"].events],
             [events[0].id, unlabelled.id],
         )
-        self.assertEqual(report["unassigned"], [])
-        self.assertEqual(report["pdf_discrepancies"], [])
-        self.assertEqual(report["cycles"]["run26"]["pdf_slots"], 1)
+        self.assertEqual(report.unassigned, [])
+        self.assertEqual(report.pdf_discrepancies, [])
+        self.assertEqual(report.cycles["run26"].pdf_slots, 1)
 
     def test_empty_cycle_keeps_diagnostics_without_writing_candidates(self):
         with (
             tempfile.TemporaryDirectory() as tmp,
             patch(
-                "sources.urllib3.request",
+                "urllib3.request",
                 side_effect=[pdf(), feed(EVENT.replace("1012510", "1012511"))],
             ),
         ):
@@ -294,16 +294,13 @@ class BackfillTests(unittest.TestCase):
             ],
         )
         self.assertIsNone(unique.proposal_id)
-        self.assertEqual(report["cycles"]["run26"]["date_only"], 1)
-        self.assertEqual(report["cycles"]["run26"]["slots_with_events"], 0)
+        self.assertEqual(report.cycles["run26"].date_only, 1)
+        self.assertEqual(report.cycles["run26"].slots_with_events, 0)
         self.assertEqual(
-            report["unassigned"],
+            report.unassigned,
             [
-                {
-                    "reason": "outside_grid",
-                    "event": missing_month.model_dump(mode="json"),
-                },
-                {"reason": "ambiguous_cycle", "event": overlap.model_dump(mode="json")},
+                UnassignedEvent(reason=Rejection.OUTSIDE_GRID, event=missing_month),
+                UnassignedEvent(reason=Rejection.AMBIGUOUS_CYCLE, event=overlap),
             ],
         )
 
@@ -312,7 +309,7 @@ class BackfillTests(unittest.TestCase):
             with (
                 self.subTest(calendar=calendar),
                 patch(
-                    "sources.urllib3.request",
+                    "urllib3.request",
                     return_value=feed(EVENT.replace("20260901", "20180901")),
                 ),
             ):

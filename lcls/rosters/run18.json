@@ -22,7 +22,9 @@
         "given_name": "Marius",
         "family_name": "Schmidt"
       },
-      "title": "Pushing the Time-Resolution of Mix-and-Inject Serial Crystallography to the Limit"
+      "title": "Pushing the Time-Resolution of Mix-and-Inject Serial Crystallography to the Limit",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LU78",
@@ -34,7 +36,9 @@
         "given_name": "Roseanne",
         "family_name": "Sension"
       },
-      "title": "Polarized fs-XANES of Electronic and Structural Excited State Evolution in Cobalamins"
+      "title": "Polarized fs-XANES of Electronic and Structural Excited State Evolution in Cobalamins",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LU83",
@@ -46,7 +50,9 @@
         "given_name": "Klaus",
         "family_name": "Sokolowski-Tint"
       },
-      "title": "Fluid polymorphism – structural dynamics in supercooled liquids"
+      "title": "Fluid polymorphism – structural dynamics in supercooled liquids",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LU89",
@@ -58,7 +64,9 @@
         "given_name": "Naomi",
         "family_name": "Ginsberg"
       },
-      "title": "Coherent imaging of annealing events in strongly coupled nanoparticle superassemblies"
+      "title": "Coherent imaging of annealing events in strongly coupled nanoparticle superassemblies",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LU92",
@@ -70,7 +78,9 @@
         "given_name": "Philip",
         "family_name": "Bucksbaum"
       },
-      "title": "Multidimensional Multimodal Molecular Motion Viewed with Hard X-Rays"
+      "title": "Multidimensional Multimodal Molecular Motion Viewed with Hard X-Rays",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LU98",
@@ -82,7 +92,9 @@
         "given_name": "Samuel",
         "family_name": "Teitelbaum"
       },
-      "title": "Observing Critical Fluctuations and Anisotropic Electron-Phonon Coupling in Charge Density Waves"
+      "title": "Observing Critical Fluctuations and Anisotropic Electron-Phonon Coupling in Charge Density Waves",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV03",
@@ -94,7 +106,9 @@
         "given_name": "Sally",
         "family_name": "Tracy"
       },
-      "title": "Shock-Induced Phase Transitions in Carbonate Minerals"
+      "title": "Shock-Induced Phase Transitions in Carbonate Minerals",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV04",
@@ -106,7 +120,9 @@
         "given_name": "Michael",
         "family_name": "Minitti"
       },
-      "title": "Ultrafast Ghost Imaging of Molecular Dynamics in Ionic Systems"
+      "title": "Ultrafast Ghost Imaging of Molecular Dynamics in Ionic Systems",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV08",
@@ -118,7 +134,9 @@
         "given_name": "Arianna",
         "family_name": "Gleason"
       },
-      "title": "Void collapse physics in ICF ablator materials"
+      "title": "Void collapse physics in ICF ablator materials",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV09",
@@ -130,7 +148,9 @@
         "given_name": "Matteo",
         "family_name": "Savoini"
       },
-      "title": "Multidimentional pathways for coherent control of ferroic order via soft phonon modes"
+      "title": "Multidimentional pathways for coherent control of ferroic order via soft phonon modes",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV11",
@@ -142,7 +162,9 @@
         "given_name": "Thomas",
         "family_name": "Wolf"
       },
-      "title": "Ultrafast coupled nuclear and electronic motion investigated by x-ray diffraction"
+      "title": "Ultrafast coupled nuclear and electronic motion investigated by x-ray diffraction",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV12",
@@ -154,7 +176,9 @@
         "given_name": "Andrew",
         "family_name": "Aquila"
       },
-      "title": "Understanding inception in soot formation"
+      "title": "Understanding inception in soot formation",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV13",
@@ -166,7 +190,9 @@
         "given_name": "Samantha",
         "family_name": "Clarke"
       },
-      "title": "Examining the dynamics of the &#945; to &#949; phase transition in Fe–Ni alloys under shock compression"
+      "title": "Examining the dynamics of the &#945; to &#949; phase transition in Fe–Ni alloys under shock compression",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV14",
@@ -178,7 +204,9 @@
         "given_name": "Alexandra",
         "family_name": "Ros"
       },
-      "title": "Microfluidic Mixers and Droplets Facilitating Time-Resolved Macromolecular Crystallography with Minimal Sample Consumption"
+      "title": "Microfluidic Mixers and Droplets Facilitating Time-Resolved Macromolecular Crystallography with Minimal Sample Consumption",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV16",
@@ -190,7 +218,9 @@
         "given_name": "Jake",
         "family_name": "Koralek"
       },
-      "title": "Magnetic competition on the verge of a quantum spin liquid"
+      "title": "Magnetic competition on the verge of a quantum spin liquid",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV18",
@@ -202,7 +232,9 @@
         "given_name": "Philip",
         "family_name": "Heimann"
       },
-      "title": "X-ray Pump-Probe Study of Warm Dense Copper"
+      "title": "X-ray Pump-Probe Study of Warm Dense Copper",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV20",
@@ -214,7 +246,9 @@
         "given_name": "Uwe",
         "family_name": "Bergmann"
       },
-      "title": "An X-ray Laser Oscillator at the Copper K-alpha1 line"
+      "title": "An X-ray Laser Oscillator at the Copper K-alpha1 line",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV25",
@@ -226,7 +260,9 @@
         "given_name": "Bob",
         "family_name": "Nagler"
       },
-      "title": "Measuring the Electron-Ion Equilibration in Dense Plasmas"
+      "title": "Measuring the Electron-Ion Equilibration in Dense Plasmas",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV28",
@@ -238,7 +274,9 @@
         "given_name": "Giacomo",
         "family_name": "Coslovich"
       },
-      "title": "Observing the Birth of Three-dimensional Charge Density Waves in YBCO"
+      "title": "Observing the Birth of Three-dimensional Charge Density Waves in YBCO",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV29",
@@ -250,7 +288,9 @@
         "given_name": "Thomas",
         "family_name": "Wolf"
       },
-      "title": "Investigating excited state population dynamics and hydrogen transfer structural dynamics of acetylacetone using a novel approach for transient x-ray absorption spectroscopy"
+      "title": "Investigating excited state population dynamics and hydrogen transfer structural dynamics of acetylacetone using a novel approach for transient x-ray absorption spectroscopy",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV30",
@@ -262,7 +302,9 @@
         "given_name": "Jan",
         "family_name": "Kern"
       },
-      "title": "Chemical bond activation by high-valent reactive metal intermediates in dinuclear Fe systems: combined XES and XRD at room temperature"
+      "title": "Chemical bond activation by high-valent reactive metal intermediates in dinuclear Fe systems: combined XES and XRD at room temperature",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV31",
@@ -274,7 +316,9 @@
         "given_name": "Pamela",
         "family_name": "Bowlan"
       },
-      "title": "X-ray–optical transient grating to measure the complete electric field of attosecond hard X-ray pulses"
+      "title": "X-ray–optical transient grating to measure the complete electric field of attosecond hard X-ray pulses",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV37",
@@ -286,7 +330,9 @@
         "given_name": "Matthias",
         "family_name": "Ihme"
       },
-      "title": "Understanding Equilibrium Cluster Dynamics at Supercritical Conditions"
+      "title": "Understanding Equilibrium Cluster Dynamics at Supercritical Conditions",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV38",
@@ -298,7 +344,9 @@
         "given_name": "Larissa",
         "family_name": "Boie"
       },
-      "title": "Mapping decoherence pathways following an ultrafast CDW phase transition"
+      "title": "Mapping decoherence pathways following an ultrafast CDW phase transition",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV41",
@@ -310,7 +358,9 @@
         "given_name": "Gilles",
         "family_name": "Doumy"
       },
-      "title": "Towards observing site selective chemistry in real time"
+      "title": "Towards observing site selective chemistry in real time",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV43",
@@ -322,7 +372,9 @@
         "given_name": "Allen",
         "family_name": "Orville"
       },
-      "title": "Deciphering degradation of last resort antibiotics by beta-lactamases with non-equilibrium, time-resolved SFX studies"
+      "title": "Deciphering degradation of last resort antibiotics by beta-lactamases with non-equilibrium, time-resolved SFX studies",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV44",
@@ -334,7 +386,9 @@
         "given_name": "Vadim",
         "family_name": "Cherezov"
       },
-      "title": "Serial Femtosecond Crystallography of G protein-Coupled Receptors in Lipidic Cubic Phase"
+      "title": "Serial Femtosecond Crystallography of G protein-Coupled Receptors in Lipidic Cubic Phase",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV46",
@@ -346,7 +400,9 @@
         "given_name": "Syun-Ru",
         "family_name": "Yeh"
       },
-      "title": "Establishing coMESH as a General Tool for Protein Structural Determination at LCLS"
+      "title": "Establishing coMESH as a General Tool for Protein Structural Determination at LCLS",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV47",
@@ -358,7 +414,9 @@
         "given_name": "Petra",
         "family_name": "Fromme"
       },
-      "title": "Time-resolved XES studies at short pulse duration on Photosystem II and Manganese model complexes."
+      "title": "Time-resolved XES studies at short pulse duration on Photosystem II and Manganese model complexes.",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV48",
@@ -370,7 +428,9 @@
         "given_name": "Christopher",
         "family_name": "Barnes"
       },
-      "title": "Imaging the HIV-1 envelope glycan shield across clades and cell types"
+      "title": "Imaging the HIV-1 envelope glycan shield across clades and cell types",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV56",
@@ -382,7 +442,9 @@
         "given_name": "Patrick",
         "family_name": "Scheerer"
       },
-      "title": "Structure and Mechanism of Oxygen-Tolerant and -Sensitive Hydrogenases: X-ray Spectroscopy and Crystallography under Physiological Conditions"
+      "title": "Structure and Mechanism of Oxygen-Tolerant and -Sensitive Hydrogenases: X-ray Spectroscopy and Crystallography under Physiological Conditions",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV60",
@@ -394,7 +456,9 @@
         "given_name": "Marco",
         "family_name": "Reinhard"
       },
-      "title": "Studying the ferrocyanide photo-aquation reaction using Fe Kb1,3 and valence-to-core X-ray emission spectroscopy and X-ray scattering"
+      "title": "Studying the ferrocyanide photo-aquation reaction using Fe Kb1,3 and valence-to-core X-ray emission spectroscopy and X-ray scattering",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV68",
@@ -406,7 +470,9 @@
         "given_name": "Junko",
         "family_name": "Yano"
       },
-      "title": "Time-Resolved X-ray Absorption Spectroscopy of Photosystem II at Room Temperature"
+      "title": "Time-Resolved X-ray Absorption Spectroscopy of Photosystem II at Room Temperature",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV70",
@@ -418,7 +484,9 @@
         "given_name": "Vittal",
         "family_name": "Yachandra"
       },
-      "title": "Structures of the Intermediates of Photosystem II and the Mechanism of Photosynthetic Water-Splitting Using Simultaneous X-ray Emission Spectroscopy and Crystallography"
+      "title": "Structures of the Intermediates of Photosystem II and the Mechanism of Photosynthetic Water-Splitting Using Simultaneous X-ray Emission Spectroscopy and Crystallography",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV73",
@@ -430,7 +498,9 @@
         "given_name": "Richard",
         "family_name": "Briggs"
       },
-      "title": "Probing the electride behavior of potassium:liquid-liquid and complex crystal structures under dynamic compression"
+      "title": "Probing the electride behavior of potassium:liquid-liquid and complex crystal structures under dynamic compression",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV77",
@@ -442,7 +512,9 @@
         "given_name": "Andrej",
         "family_name": "Singer"
       },
-      "title": "Speckle interferometry for transition pathway mapping in a photoexcitation"
+      "title": "Speckle interferometry for transition pathway mapping in a photoexcitation",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV79",
@@ -454,7 +526,9 @@
         "given_name": "Andrej",
         "family_name": "Singer"
       },
-      "title": "Deterministic structural switching through giant nonlinear phononics"
+      "title": "Deterministic structural switching through giant nonlinear phononics",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV80",
@@ -466,7 +540,9 @@
         "given_name": "Benjamin",
         "family_name": "Ofori-Okai"
       },
-      "title": "Measuring the electrical conductivity of shock-compressed warm dense matter using single-shottime-domain terahertz spectroscopy"
+      "title": "Measuring the electrical conductivity of shock-compressed warm dense matter using single-shottime-domain terahertz spectroscopy",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV82",
@@ -478,7 +554,9 @@
         "given_name": "Taran",
         "family_name": "Driver"
       },
-      "title": "Angular Streaking of Photoemission from Aligned Molecules"
+      "title": "Angular Streaking of Photoemission from Aligned Molecules",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV88",
@@ -490,7 +568,9 @@
         "given_name": "Mengning",
         "family_name": "Liang"
       },
-      "title": "Polymer crystallization in electrospun fibers"
+      "title": "Polymer crystallization in electrospun fibers",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV94",
@@ -502,7 +582,9 @@
         "given_name": "JAMES",
         "family_name": "CRYAN"
       },
-      "title": "Real-time Observation of Ultrafast Electron Motion using Attosecond XFEL Pulses"
+      "title": "Real-time Observation of Ultrafast Electron Motion using Attosecond XFEL Pulses",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV95",
@@ -514,7 +596,9 @@
         "given_name": "Elyse",
         "family_name": "Schriber"
       },
-      "title": "Observation of Ultrafast Structural Dynamics in Materials using Small-unit Cell Serial Femtosecond Crystallography"
+      "title": "Observation of Ultrafast Structural Dynamics in Materials using Small-unit Cell Serial Femtosecond Crystallography",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV96",
@@ -526,7 +610,9 @@
         "given_name": "Adi",
         "family_name": "Natan"
       },
-      "title": "Disentangling Ultrafast Solute and Solvation Dynamics with high-energy X-ray Scattering"
+      "title": "Disentangling Ultrafast Solute and Solvation Dynamics with high-energy X-ray Scattering",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV97",
@@ -538,7 +624,9 @@
         "given_name": "Lin",
         "family_name": "Chen"
       },
-      "title": "Deciphering Directional Excited-State Charge Transfer Mechanisms Using Ultrafast XFEL Science"
+      "title": "Deciphering Directional Excited-State Charge Transfer Mechanisms Using Ultrafast XFEL Science",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LV98",
@@ -550,7 +638,9 @@
         "given_name": "Mariano",
         "family_name": "Trigo"
       },
-      "title": "Nonlinear couplings among collective modes in quantum materials"
+      "title": "Nonlinear couplings among collective modes in quantum materials",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LW00",
@@ -562,7 +652,9 @@
         "given_name": "Venkatraman",
         "family_name": "Gopalan"
       },
-      "title": "Fluctuations, Emergence and Dynamics of Complex Topological Superstructures by Design"
+      "title": "Fluctuations, Emergence and Dynamics of Complex Topological Superstructures by Design",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LW02",
@@ -574,7 +666,9 @@
         "given_name": "CYNTHIA",
         "family_name": "BOLME"
       },
-      "title": "Effects of Heterogeneities on Materials Strength under Dynamic Loading Conditions"
+      "title": "Effects of Heterogeneities on Materials Strength under Dynamic Loading Conditions",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LW03",
@@ -586,7 +680,9 @@
         "given_name": "Dominik",
         "family_name": "Kraus"
       },
-      "title": "Chemistry of light element mixtures at planetary interior conditions"
+      "title": "Chemistry of light element mixtures at planetary interior conditions",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LW05",
@@ -598,7 +694,9 @@
         "given_name": "Peter",
         "family_name": "Walter"
       },
-      "title": "HFP Early Science TMO"
+      "title": "HFP Early Science TMO",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LW06",
@@ -610,7 +708,9 @@
         "given_name": "Peter",
         "family_name": "Walter"
       },
-      "title": "Chemical Dynamics in Ultrafast Molecular Dissociation of Nitrous Oxide"
+      "title": "Chemical Dynamics in Ultrafast Molecular Dissociation of Nitrous Oxide",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LW07",
@@ -622,7 +722,9 @@
         "given_name": "Peter",
         "family_name": "Walter"
       },
-      "title": "Xe Early Science cVMI TMO"
+      "title": "Xe Early Science cVMI TMO",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LW08",
@@ -634,7 +736,9 @@
         "given_name": "Peter",
         "family_name": "Walter"
       },
-      "title": "Early Science at TMO Photochemestry"
+      "title": "Early Science at TMO Photochemestry",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LW09",
@@ -646,7 +750,9 @@
         "given_name": "Arianna",
         "family_name": "Gleason"
       },
-      "title": "Ptychography development and application"
+      "title": "Ptychography development and application",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LW11",
@@ -658,7 +764,9 @@
         "given_name": "Michael",
         "family_name": "Minitti"
       },
-      "title": "Molecular Nuclear and Electron Dynamics on Complex Energy Landscapes"
+      "title": "Molecular Nuclear and Electron Dynamics on Complex Energy Landscapes",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LW37",
@@ -670,7 +778,9 @@
         "given_name": "Christopher",
         "family_name": "Schofield"
       },
-      "title": "Time-resolved SFX and XES studies of the Fe(II) dependant enzymes IPNS and AlkB"
+      "title": "Time-resolved SFX and XES studies of the Fe(II) dependant enzymes IPNS and AlkB",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LX44",
@@ -682,7 +792,9 @@
         "given_name": "Ryan G",
         "family_name": "Hadt"
       },
-      "title": "Structural and Dynamic Basis for Quantum Effects in Enzyme Catalysis"
+      "title": "Structural and Dynamic Basis for Quantum Effects in Enzyme Catalysis",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "P171",
@@ -694,7 +806,9 @@
         "given_name": "Marius",
         "family_name": "Schmidt"
       },
-      "title": "Room Temperature Structure and Inhibition of the Coronavirus SARS CoV-2 Main Protease"
+      "title": "Room Temperature Structure and Inhibition of the Coronavirus SARS CoV-2 Main Protease",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "P172",
@@ -706,7 +820,9 @@
         "given_name": "Petra",
         "family_name": "Fromme"
       },
-      "title": "Time-resolved serial femtosecond crystallography studies on the endonuclease NendoU protein of SARS-CoV-2"
+      "title": "Time-resolved serial femtosecond crystallography studies on the endonuclease NendoU protein of SARS-CoV-2",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "P173",
@@ -718,7 +834,9 @@
         "given_name": "Hasan",
         "family_name": "DeMirci"
       },
-      "title": "Structural dynamics of SARS-CoV-2 3-Chymothrypsin-like Protease and its Inhibitor Complexes"
+      "title": "Structural dynamics of SARS-CoV-2 3-Chymothrypsin-like Protease and its Inhibitor Complexes",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "P175",
@@ -730,7 +848,9 @@
         "given_name": "Allen",
         "family_name": "Orville"
       },
-      "title": "Time-resolved SFX of Covid-19 proteins imcluding M-pro"
+      "title": "Time-resolved SFX of Covid-19 proteins imcluding M-pro",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "P178",
@@ -742,7 +862,9 @@
         "given_name": "Brenda",
         "family_name": "Hogue"
       },
-      "title": "Coronavirus Viroporin Structural Studies"
+      "title": "Coronavirus Viroporin Structural Studies",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "P179",
@@ -754,7 +876,9 @@
         "given_name": "Aina",
         "family_name": "Cohen"
       },
-      "title": "Understanding the RNA maturation machinery of SARS-C0V-2: visualizing the acutely radiation sensitive Nsp10 and Nsp16 complex in action."
+      "title": "Understanding the RNA maturation machinery of SARS-C0V-2: visualizing the acutely radiation sensitive Nsp10 and Nsp16 complex in action.",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "P180",
@@ -766,7 +890,9 @@
         "given_name": "Christopher",
         "family_name": "Takacs"
       },
-      "title": "Connecting transport, heterogeneity, and functionality in N95 material"
+      "title": "Connecting transport, heterogeneity, and functionality in N95 material",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "X383",
@@ -778,7 +904,9 @@
         "given_name": "Mengning",
         "family_name": "Liang"
       },
-      "title": "CXI at higher photon energies"
+      "title": "CXI at higher photon energies",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "X385",
@@ -790,7 +918,9 @@
         "given_name": "Alexander",
         "family_name": "Britz"
       },
-      "title": "Development of a Polycapillary Optic X-ray Emission Spectrometer for Partial Fluorescence Yield XAS of Extremely Dilute Solutions"
+      "title": "Development of a Polycapillary Optic X-ray Emission Spectrometer for Partial Fluorescence Yield XAS of Extremely Dilute Solutions",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "X386",
@@ -802,7 +932,9 @@
         "given_name": "Takahiro",
         "family_name": "Sato"
       },
-      "title": "XPP commissioning and beam characterization with higher photon energy"
+      "title": "XPP commissioning and beam characterization with higher photon energy",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "X387",
@@ -814,7 +946,9 @@
         "given_name": "Takahiro",
         "family_name": "Sato"
       },
-      "title": "Reestablishment of XPP pump and probe capability"
+      "title": "Reestablishment of XPP pump and probe capability",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "X388",
@@ -826,7 +960,9 @@
         "given_name": "Takahiro",
         "family_name": "Sato"
       },
-      "title": "Development of Hard X-ray polarization switching technique using phase retarder"
+      "title": "Development of Hard X-ray polarization switching technique using phase retarder",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "X392",
@@ -838,7 +974,9 @@
         "given_name": "Matthieu",
         "family_name": "Chollet"
       },
-      "title": "XCS commissioning for high photon energy"
+      "title": "XCS commissioning for high photon energy",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "X393",
@@ -850,7 +988,9 @@
         "given_name": "Matthieu",
         "family_name": "Chollet"
       },
-      "title": "XCS CCM commissioning"
+      "title": "XCS CCM commissioning",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "X396",
@@ -862,7 +1002,9 @@
         "given_name": "Tim",
         "family_name": "Van Driel"
       },
-      "title": "Commissioning the new Liquid chamber setup for vertical x-ray polarization"
+      "title": "Commissioning the new Liquid chamber setup for vertical x-ray polarization",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "X397",
@@ -874,7 +1016,9 @@
         "given_name": "Tim",
         "family_name": "Van Driel"
       },
-      "title": "Commissioning the Liquid Standard Configuration for higher X-ray energies"
+      "title": "Commissioning the Liquid Standard Configuration for higher X-ray energies",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "X400",
@@ -886,7 +1030,9 @@
         "given_name": "Taran",
         "family_name": "Driver"
       },
-      "title": "Core Hole Coherent Spectroscopy in N2O"
+      "title": "Core Hole Coherent Spectroscopy in N2O",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "X402",
@@ -898,7 +1044,9 @@
         "given_name": "James",
         "family_name": "Glownia"
       },
-      "title": "Characterizing the instrument response function for deep ultraviolet pumped gas phase diffraction in CXI"
+      "title": "Characterizing the instrument response function for deep ultraviolet pumped gas phase diffraction in CXI",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "X403",
@@ -910,7 +1058,9 @@
         "given_name": "Haoyuan",
         "family_name": "Li"
       },
-      "title": "Amplitude-splitting pulse-front-preserving split-delay system with sub-nanoradium relative pointing stability"
+      "title": "Amplitude-splitting pulse-front-preserving split-delay system with sub-nanoradium relative pointing stability",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "X407",
@@ -922,7 +1072,9 @@
         "given_name": "Yanwen",
         "family_name": "Sun"
       },
-      "title": "Detector characterization/optimization for speckle visibility extraction"
+      "title": "Detector characterization/optimization for speckle visibility extraction",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "X410",
@@ -934,7 +1086,9 @@
         "given_name": "Yanwen",
         "family_name": "Sun"
       },
-      "title": "Demonstration of split-pulse XPCS methodology with wavefront splitting optics"
+      "title": "Demonstration of split-pulse XPCS methodology with wavefront splitting optics",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "X411",
@@ -946,7 +1100,9 @@
         "given_name": "Bob",
         "family_name": "Nagler"
       },
-      "title": "MXI commissioning for photon energies 12keV to 24keV"
+      "title": "MXI commissioning for photon energies 12keV to 24keV",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "X420",
@@ -958,7 +1114,9 @@
         "given_name": "Raymond",
         "family_name": "Sierra"
       },
-      "title": "TtO for the new Pegasus Deux Chip Injecotr Mount"
+      "title": "TtO for the new Pegasus Deux Chip Injecotr Mount",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "X421",
@@ -970,7 +1128,9 @@
         "given_name": "Diling",
         "family_name": "Zhu"
       },
-      "title": "X-ray cavity R&D: test of a 20-meter-roundtrip 'cold' cavity and its in/out coupling mechanisms"
+      "title": "X-ray cavity R&D: test of a 20-meter-roundtrip 'cold' cavity and its in/out coupling mechanisms",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "X428",
@@ -982,7 +1142,9 @@
         "given_name": "Alyssa",
         "family_name": "Prinz"
       },
-      "title": "Safety Collimator and Stopper Material Damage Studies"
+      "title": "Safety Collimator and Stopper Material Damage Studies",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "X429",
@@ -994,7 +1156,9 @@
         "given_name": "Roberto",
         "family_name": "Alonso-Mori"
       },
-      "title": "Commisioning of the standard configuration vertical polarization chamber for XAS at XPP"
+      "title": "Commisioning of the standard configuration vertical polarization chamber for XAS at XPP",
+      "point_of_contact": null,
+      "category": null
     }
   ]
 }

@@ -22,7 +22,9 @@
         "given_name": "Uwe",
         "family_name": "Bergmann"
       },
-      "title": "Stimulated X-ray emission in transition metal complexes"
+      "title": "Stimulated X-ray emission in transition metal complexes",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LO26",
@@ -34,7 +36,9 @@
         "given_name": "CYNTHIA",
         "family_name": "BOLME"
       },
-      "title": "Concurrent x-ray imaging and diffraction from shock-driven Richtmyer-Meshkov instabilities"
+      "title": "Concurrent x-ray imaging and diffraction from shock-driven Richtmyer-Meshkov instabilities",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LN08",
@@ -46,7 +50,9 @@
         "given_name": "Christoph",
         "family_name": "Bostedt"
       },
-      "title": "Mapping the electronic to nuclear relaxation of a molecular core-hole state"
+      "title": "Mapping the electronic to nuclear relaxation of a molecular core-hole state",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LN60",
@@ -58,7 +64,9 @@
         "given_name": "Michael",
         "family_name": "Brown"
       },
-      "title": "Time-Resolved Wide-Angle X-Ray Scattering Investigation of Rhodopsin Activation"
+      "title": "Time-Resolved Wide-Angle X-Ray Scattering Investigation of Rhodopsin Activation",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LN41",
@@ -70,7 +78,9 @@
         "given_name": "MARCO",
         "family_name": "CAMMARATA"
       },
-      "title": "Ultrafast myoglobin active site dynamics"
+      "title": "Ultrafast myoglobin active site dynamics",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LN11",
@@ -82,7 +92,9 @@
         "given_name": "HENRY",
         "family_name": "CHAPMAN"
       },
-      "title": "Macromolecular Imaging Using Disordered Crystals"
+      "title": "Macromolecular Imaging Using Disordered Crystals",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LO46",
@@ -94,7 +106,9 @@
         "given_name": "LIN",
         "family_name": "CHEN"
       },
-      "title": "Visualization of Electronic and Molecular Structural Coherence in Transition Metal Complexes and Investigating Their Roles in Photochemistry by Ultrafast X-Ray Transient Scattering and Spectroscopy"
+      "title": "Visualization of Electronic and Molecular Structural Coherence in Transition Metal Complexes and Investigating Their Roles in Photochemistry by Ultrafast X-Ray Transient Scattering and Spectroscopy",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LN17",
@@ -106,7 +120,9 @@
         "given_name": "VADIM",
         "family_name": "CHEREZOV"
       },
-      "title": "Femtosecond Crystallography of G protein-Coupled Receptors in Lipidic Cubic Phase"
+      "title": "Femtosecond Crystallography of G protein-Coupled Receptors in Lipidic Cubic Phase",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LO59",
@@ -118,7 +134,9 @@
         "given_name": "HERMANN",
         "family_name": "DURR"
       },
-      "title": "Is there a superdiffusive magnetic moment enhancement in ferromagnetic iron?"
+      "title": "Is there a superdiffusive magnetic moment enhancement in ferromagnetic iron?",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LO56",
@@ -130,7 +148,9 @@
         "given_name": "Michael",
         "family_name": "Foerst"
       },
-      "title": "Non-equilibrium molecular distortions and light-induced superconductivity in K3C60"
+      "title": "Non-equilibrium molecular distortions and light-induced superconductivity in K3C60",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LN38",
@@ -142,7 +162,9 @@
         "given_name": "Doeke",
         "family_name": "Hekstra"
       },
-      "title": "Direct measurement of protein dynamic architecture using pulsed electric fields"
+      "title": "Direct measurement of protein dynamic architecture using pulsed electric fields",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LO30",
@@ -154,7 +176,9 @@
         "given_name": "Tom",
         "family_name": "Henighan"
       },
-      "title": "Electron-Phonon and Phonon-Phonon Coupling in Bismuth Telluride"
+      "title": "Electron-Phonon and Phonon-Phonon Coupling in Bismuth Telluride",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LO66",
@@ -166,7 +190,9 @@
         "given_name": "HYOTCHERL",
         "family_name": "IHEE"
       },
-      "title": "Tracking non-equilibrium structural dynamics of heme proteins using femtosecond X-ray solution scattering"
+      "title": "Tracking non-equilibrium structural dynamics of heme proteins using femtosecond X-ray solution scattering",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LN83",
@@ -178,7 +204,9 @@
         "given_name": "JAN",
         "family_name": "KERN"
       },
-      "title": "Structure and Mechanism of Redox-Active Heteronuclear Metalloenzymes: X-ray Spectroscopy and Crystallography under Physiological Conditions"
+      "title": "Structure and Mechanism of Redox-Active Heteronuclear Metalloenzymes: X-ray Spectroscopy and Crystallography under Physiological Conditions",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LN96",
@@ -190,7 +218,9 @@
         "given_name": "Munira",
         "family_name": "Khalil"
       },
-      "title": "Probing Electron Density Motion in Real Time across a Donor-Bridge-Acceptor Interface with Femtosecond Iron L-edge X-ray Absorption Spectroscopy"
+      "title": "Probing Electron Density Motion in Real Time across a Donor-Bridge-Acceptor Interface with Femtosecond Iron L-edge X-ray Absorption Spectroscopy",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LN04",
@@ -202,7 +232,9 @@
         "given_name": "Thomas",
         "family_name": "Kluge"
       },
-      "title": "Probing of Complex High-Intensity Laser-Plasma Interaction with SAXS"
+      "title": "Probing of Complex High-Intensity Laser-Plasma Interaction with SAXS",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LO58",
@@ -214,7 +246,9 @@
         "given_name": "Quingyu",
         "family_name": "Kong"
       },
-      "title": "Tracking Chemical Bond Breakage in the Photofragmentation of Triruthenium Dodecacarbonyl Using Femtosecond X-ray Solution Scattering"
+      "title": "Tracking Chemical Bond Breakage in the Photofragmentation of Triruthenium Dodecacarbonyl Using Femtosecond X-ray Solution Scattering",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LO40",
@@ -226,7 +260,9 @@
         "given_name": "Hae Ja",
         "family_name": "Lee"
       },
-      "title": "Accessing the otherwise inaccessible: Phase behavior of organic molecular crystals under shock compression through ultrafast diffraction"
+      "title": "Accessing the otherwise inaccessible: Phase behavior of organic molecular crystals under shock compression through ultrafast diffraction",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LN23",
@@ -238,7 +274,9 @@
         "given_name": "Jun-Sik",
         "family_name": "Lee"
       },
-      "title": "Time-resolved scattering study of the surprisingly uncoupled Mn3+-Mn4+ valence states under antiferromagnetic order in near half doped bilayer LSMO"
+      "title": "Time-resolved scattering study of the surprisingly uncoupled Mn3+-Mn4+ valence states under antiferromagnetic order in near half doped bilayer LSMO",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LN61",
@@ -250,7 +288,9 @@
         "given_name": "WEI-SHENG",
         "family_name": "LEE"
       },
-      "title": "First Investigation of the Anisotropy of the Field-Induced CDW in YBCO at High Magnetic Field"
+      "title": "First Investigation of the Anisotropy of the Field-Induced CDW in YBCO at High Magnetic Field",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LN47",
@@ -262,7 +302,9 @@
         "given_name": "Matteo",
         "family_name": "Levantino"
       },
-      "title": "Exploring ultrafast protein elastic response"
+      "title": "Exploring ultrafast protein elastic response",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LL74",
@@ -274,7 +316,9 @@
         "given_name": "Michael",
         "family_name": "Mara"
       },
-      "title": "Ultrafast Fe Kβ X-ray Emission Spectroscopy of Ferric Cytochrome c: Relating Changes in Spin State and Oxidation State to Function"
+      "title": "Ultrafast Fe Kβ X-ray Emission Spectroscopy of Ferric Cytochrome c: Relating Changes in Spin State and Oxidation State to Function",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LF63",
@@ -286,7 +330,9 @@
         "given_name": "Robin",
         "family_name": "Marjoribanks"
       },
-      "title": "Continuum lowering and ionization shifts in laser-driven nanowire targets"
+      "title": "Continuum lowering and ionization shifts in laser-driven nanowire targets",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LO14",
@@ -298,7 +344,9 @@
         "given_name": "Emma",
         "family_name": "McBride"
       },
-      "title": "The Simultaneous Combination of Phase Contrast Imaging and In situ X-ray Diffraction from Shock-Compressed Matter"
+      "title": "The Simultaneous Combination of Phase Contrast Imaging and In situ X-ray Diffraction from Shock-Compressed Matter",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LN78",
@@ -310,7 +358,9 @@
         "given_name": "Alke",
         "family_name": "Meents"
       },
-      "title": "Rapid protein structure determination using high-throughput fixed-target serial crystallography"
+      "title": "Rapid protein structure determination using high-throughput fixed-target serial crystallography",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LO48",
@@ -322,7 +372,9 @@
         "given_name": "Bob",
         "family_name": "Nagler"
       },
-      "title": "Investigating the role of slip and twinning in shock-compressed matter"
+      "title": "Investigating the role of slip and twinning in shock-compressed matter",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LM93",
@@ -334,7 +386,9 @@
         "given_name": "ALLEN",
         "family_name": "ORVILLE"
       },
-      "title": "Structure and Function of Photosensory Proteins by Serial Femtosecond Crystallography (SFX) and Time--Resolved SFX"
+      "title": "Structure and Function of Photosensory Proteins by Serial Femtosecond Crystallography (SFX) and Time--Resolved SFX",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LN53",
@@ -346,7 +400,9 @@
         "given_name": "Tommaso",
         "family_name": "Pardini"
       },
-      "title": "First measurements with the MEL-X to study high-intensity dynamical diffraction in bulk and thin-layer single crystal silicon via x-ray pump/x-ray probe"
+      "title": "First measurements with the MEL-X to study high-intensity dynamical diffraction in bulk and thin-layer single crystal silicon via x-ray pump/x-ray probe",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LM98",
@@ -358,7 +414,9 @@
         "given_name": "Foivos",
         "family_name": "Perakis"
       },
-      "title": "X-ray Photon Correlation Spectroscopy of Supercooled Water: Resolving Femtosecond Liquid Dynamics in Reciprocal Space"
+      "title": "X-ray Photon Correlation Spectroscopy of Supercooled Water: Resolving Femtosecond Liquid Dynamics in Reciprocal Space",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LO47",
@@ -370,7 +428,9 @@
         "given_name": "Lois",
         "family_name": "Pollack"
       },
-      "title": "Using Time-Resolved Serial Femtosecond Crystallography to Reveal the Details of Transcription"
+      "title": "Using Time-Resolved Serial Femtosecond Crystallography to Reveal the Details of Transcription",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LO39",
@@ -382,7 +442,9 @@
         "given_name": "Michael",
         "family_name": "Porer"
       },
-      "title": "Dynamics of a purely structural phase transition"
+      "title": "Dynamics of a purely structural phase transition",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LN45",
@@ -394,7 +456,9 @@
         "given_name": "DAVID",
         "family_name": "REIS"
       },
-      "title": "nonlinear core-level spectroscopy with atomic-scale resolution"
+      "title": "nonlinear core-level spectroscopy with atomic-scale resolution",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LN24",
@@ -406,7 +470,9 @@
         "given_name": "Denis",
         "family_name": "Rousseau"
       },
-      "title": "Capturing Biology in Action: Oxygen Intermediates of Cytochrome c Oxidase"
+      "title": "Capturing Biology in Action: Oxygen Intermediates of Cytochrome c Oxidase",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LO35",
@@ -418,7 +484,9 @@
         "given_name": "Patrick",
         "family_name": "Scheerer"
       },
-      "title": "Radiation-damage free ultra-high resolution structure of a O2-tolerant membrane-bound [NiFe]-hydrogenase by fixed target Serial Femtosecond X-ray crystallography"
+      "title": "Radiation-damage free ultra-high resolution structure of a O2-tolerant membrane-bound [NiFe]-hydrogenase by fixed target Serial Femtosecond X-ray crystallography",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LO20",
@@ -430,7 +498,9 @@
         "given_name": "Ilme",
         "family_name": "Schlichting"
       },
-      "title": "Large-scale functional motions in hemoglobin monitored by TR-SFX"
+      "title": "Large-scale functional motions in hemoglobin monitored by TR-SFX",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LN50",
@@ -442,7 +512,9 @@
         "given_name": "Marius",
         "family_name": "Schmidt"
       },
-      "title": "Time-Resolved Serial Femtosecond Nanocrystallography to Establish Structure-Based Enzymology at the LCLS"
+      "title": "Time-Resolved Serial Femtosecond Nanocrystallography to Establish Structure-Based Enzymology at the LCLS",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LO63",
@@ -454,7 +526,9 @@
         "given_name": "URS",
         "family_name": "STAUB"
       },
-      "title": "Reversing ferroelectric polarization in a multiferroic on ultrafast timescales"
+      "title": "Reversing ferroelectric polarization in a multiferroic on ultrafast timescales",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LO19",
@@ -466,7 +540,9 @@
         "given_name": "Michael",
         "family_name": "Thompson"
       },
-      "title": "Generalizing Time-resolved Crystallography: Temperature-Jump Studies of a Dynamic Enzyme"
+      "title": "Generalizing Time-resolved Crystallography: Temperature-Jump Studies of a Dynamic Enzyme",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LN22",
@@ -478,7 +554,9 @@
         "given_name": "Sebastian",
         "family_name": "Trippel"
       },
-      "title": "Charge transfer and photofragmentation in hydrogen bonded indole-water1 clusters upon site-specific x-ray photoionization"
+      "title": "Charge transfer and photofragmentation in hydrogen bonded indole-water1 clusters upon site-specific x-ray photoionization",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LN54",
@@ -490,7 +568,9 @@
         "given_name": "SIMON",
         "family_name": "WALL"
       },
-      "title": "Time resolved soft-X-ray holography of the laser-induced insulator-metal transition in VO2"
+      "title": "Time resolved soft-X-ray holography of the laser-induced insulator-metal transition in VO2",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LM95",
@@ -502,7 +582,9 @@
         "given_name": "Yun-Xing",
         "family_name": "Wang"
       },
-      "title": "Solving the phase problem for RNA microcrystals using position-selective labeling"
+      "title": "Solving the phase problem for RNA microcrystals using position-selective labeling",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LO64",
@@ -514,7 +596,9 @@
         "given_name": "JUSTIN",
         "family_name": "WARK"
       },
-      "title": "Exploring the X-Ray Absorption Properties of Ge in the Density-Temperature Region Relevant to NIF Implosions"
+      "title": "Exploring the X-Ray Absorption Properties of Ge in the Density-Temperature Region Relevant to NIF Implosions",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LO08",
@@ -526,7 +610,9 @@
         "given_name": "Erik",
         "family_name": "Watkins"
       },
-      "title": "Evolution of the structure of nanocarbon in high pressure/temperature chemical reactions"
+      "title": "Evolution of the structure of nanocarbon in high pressure/temperature chemical reactions",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LN34",
@@ -538,7 +624,9 @@
         "given_name": "Sebastian",
         "family_name": "Westenhoff"
       },
-      "title": "Visualizing bond-cleavage and -formation in the photodissociation of diiodomethane with femtosecond time-resolved WAXS"
+      "title": "Visualizing bond-cleavage and -formation in the photodissociation of diiodomethane with femtosecond time-resolved WAXS",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LN84",
@@ -550,7 +638,9 @@
         "given_name": "Vittal",
         "family_name": "Yachandra"
       },
-      "title": "Taking Snapshots of O-O Bond Formation in Photosynthetic Water-Splitting Using Simultaneous X-ray Emission Spectroscopy and Crystallography"
+      "title": "Taking Snapshots of O-O Bond Formation in Photosynthetic Water-Splitting Using Simultaneous X-ray Emission Spectroscopy and Crystallography",
+      "point_of_contact": null,
+      "category": null
     },
     {
       "proposal_id": "LN94",
@@ -562,7 +652,9 @@
         "given_name": "ULF",
         "family_name": "ZASTRAU"
       },
-      "title": "High-resolution measurement of the momentum-dependent plasmonic excitations of 1Mbar matter"
+      "title": "High-resolution measurement of the momentum-dependent plasmonic excitations of 1Mbar matter",
+      "point_of_contact": null,
+      "category": null
     }
   ]
 }

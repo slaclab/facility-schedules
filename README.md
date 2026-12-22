@@ -33,9 +33,10 @@ names included.
 
 ```sh
 uv run --locked python -m unittest
+uv run --locked pyrefly check
 uv run --locked python sync.py      # discover, then refresh snapshots, rosters and cycle dates
 uv run --locked python backfill.py  # Runs 12–26 candidates into review/
 uv run --locked python rosters.py   # rewrite lcls/rosters/ from the pinned PDFs
-uv run --locked python sources.py   # rewrite lcls/grids/ from the pinned PDFs
+uv run --locked python grids.py     # rewrite lcls/grids/ from the pinned PDFs
 uv run --locked python models.py    # regenerate schemas/
 ```
