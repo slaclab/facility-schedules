@@ -105,8 +105,12 @@ class RepositoryTests(unittest.TestCase):
                 rebuilt = schedule.model_copy()
                 grid = archive.grids.read(schedule.cycle)
                 set_dates(rebuilt, grid, archive.rosters.read(schedule.cycle))
-                self.assertIsNotNone(schedule.start_time)
                 self.assertEqual(rebuilt.model_dump_json(), schedule.model_dump_json())
-        for earlier, later in pairwise(schedules):
+        # A new run has no dates until its grid and calendars agree.
+        dated = [schedule for schedule in schedules if schedule.start_time]
+        self.assertLessEqual(
+            set(archive.history.read().cycles), {schedule.cycle for schedule in dated}
+        )
+        for earlier, later in pairwise(dated):
             with self.subTest(cycle=later.cycle):
                 self.assertLessEqual(earlier.end_time, later.start_time)
