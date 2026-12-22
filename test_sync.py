@@ -47,6 +47,7 @@ from sync import (
     cycle_period,
     event_cells,
     main,
+    owning_cycle,
     proposal_id,
     refresh,
     xray_cycles,
@@ -819,6 +820,18 @@ class DiscoveryTests(unittest.TestCase):
         schedule = Schedule.model_validate_json(path.read_bytes())
         self.assertEqual([e.local_start.month for e in schedule.events], [6, 7])
         self.assertEqual(schedule.events[0].local_start.day, 1)
+        # Run 26 printed the month Run 27 skips.
+        run26 = run27.model_copy(
+            update={"cycle": "run26", "months": [date(2027, 6, 1)]}
+        )
+        june = calendar_event(None, local(10, 9, 6), local(10, 13, 6))
+        june = june.model_copy(
+            update={
+                "start": june.start.replace(year=2027),
+                "end": june.end.replace(year=2027),
+            }
+        )
+        self.assertEqual(owning_cycle(june, run26, [run27]), "run26")
 
     def test_a_calendar_moving_to_the_new_run_is_not_lost(self):
         path = self.directory / "grids/run27.json"
@@ -842,8 +855,16 @@ class DiscoveryTests(unittest.TestCase):
             self.request.side_effect = [feed(event) for event in self.FEED]
             refresh(config, self.directory, run27, others)
             self.assertEqual([p for p, _ in self.schedule("run27")], proposals)
-        self.request.side_effect = [feed(self.FEED[1]), feed(self.FEED[1])]
+        self.request.side_effect = [feed(self.FEED[1]) for _ in range(4)]
+        refresh(config, self.directory, run27, [])
         with self.assertRaisesRegex(ValueError, "run27 has no events left"):
+            refresh(config, self.directory, run27, [run28])
+        # XPP's May event vanishing is a loss, whatever Run 28 has in June.
+        late = self.FEED[0].replace("UID:last", "UID:vanishes")
+        self.request.side_effect = [feed(self.FEED[0]), feed(late)]
+        refresh(config, self.directory, run27, [run28])
+        self.request.side_effect = [feed(self.FEED[0]), feed(self.FEED[1])]
+        with self.assertRaisesRegex(ValueError, r"now empty: \['XPP'\]"):
             refresh(config, self.directory, run27, [run28])
 
     def test_a_new_run_waits_for_its_first_events(self):

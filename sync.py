@@ -473,15 +473,20 @@ def first_slot(grid: Grid) -> Cell | None:
     return min((Cell(s.first_day, s.shift) for s in xray_slots(grid)), default=None)
 
 
+def in_printed_month(event: CalendarEvent, grid: Grid) -> bool:
+    # A night shift past midnight keeps its first day's month.
+    days = {event.local_start.date(), *(cell.day for cell in event_cells(event))}
+    return any(day.replace(day=1) in grid.months for day in days)
+
+
 def owning_cycle(event: CalendarEvent, grid: Grid, others: list[Grid]) -> str:
     """Cuts a month several grids print where the newer run's beamtime starts.
 
     June:   ...older run's shifts... | newer run's first slot ...
     owner:  older                    | newer, if the event's last shift reaches it
     """
-    day = event.local_start.date()
     last = max(event_cells(event))
-    rivals = [g for g in others if g.months[0] <= day < month_after(g.months[-1])]
+    rivals = [other for other in others if in_printed_month(event, other)]
     oldest, *newer = sorted([grid, *rivals], key=lambda g: run_number(g.cycle))
     owner = oldest
     for run in newer:
@@ -489,12 +494,6 @@ def owning_cycle(event: CalendarEvent, grid: Grid, others: list[Grid]) -> str:
         if start and start <= last:
             owner = run
     return owner.cycle
-
-
-def in_printed_month(event: CalendarEvent, grid: Grid) -> bool:
-    # A night shift past midnight keeps its first day's month.
-    days = {event.local_start.date(), *(cell.day for cell in event_cells(event))}
-    return any(day.replace(day=1) in grid.months for day in days)
 
 
 def refresh(
@@ -517,7 +516,10 @@ def refresh(
             raise ValueError(f"{path.name}: unexpected snapshot cycle")
         # An outage looks the same as a cleared calendar, so a person decides.
         way_out = f"If that is right, delete {path.name} and grids/{path.name}"
-        lost = {e.calendar for e in previous.events} - {e.calendar for e in fetched}
+        still_listed = {event.id for event in fetched}
+        moved = {e.calendar for e in previous.events if e.id in still_listed}
+        kept = {event.calendar for event in events}
+        lost = {e.calendar for e in previous.events} - kept - moved
         if lost:
             raise ValueError(
                 f"Previously populated calendars now empty: {sorted(lost)}. {way_out}"
