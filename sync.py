@@ -59,7 +59,7 @@ def check_lost(
     """Fails when a calendar or the whole run went empty since the last refresh."""
     cycle = previous.cycle
     # An outage looks the same as a cleared calendar, so a person decides.
-    way_out = f"If that is right, delete lcls/{cycle}.json on main"
+    way_out = f"If that is right, delete lcls/xray/cycles/{cycle}.json on main"
     moved = {e.calendar for e in previous.events if e.id in stored}
     kept = {event.calendar for event in events}
     lost = {e.calendar for e in previous.events} - kept - moved

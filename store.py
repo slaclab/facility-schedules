@@ -24,7 +24,7 @@ class File[M: Model]:
         return self.model.model_validate_json(self.path.read_bytes())
 
     def save(self, document: M) -> None:
-        self.path.parent.mkdir(exist_ok=True)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
         # A crash mid-write leaves the old file whole.
         temporary = self.path.with_suffix(".json.tmp")
         temporary.write_text(document.model_dump_json(indent=2) + "\n")
@@ -67,15 +67,15 @@ class Archive:
 
     lcls/
       active.json  history.json  people.json
-      run27.json           schedules
-      grids/run27.json     grids
-      rosters/run27.json   rosters
+      xray/cycles/run27.json    schedules
+      xray/grids/run27.json     grids
+      xray/rosters/run27.json   rosters
     """
 
     def __init__(self, directory: Path = LCLS) -> None:
         self.active = File(directory / "active.json", ActiveConfig)
         self.history = File(directory / "history.json", HistoryConfig)
         self.people = File(directory / "people.json", People)
-        self.schedules = RunFiles(directory, Schedule)
-        self.grids = RunFiles(directory / "grids", Grid)
-        self.rosters = RunFiles(directory / "rosters", Roster)
+        self.schedules = RunFiles(directory / "xray/cycles", Schedule)
+        self.grids = RunFiles(directory / "xray/grids", Grid)
+        self.rosters = RunFiles(directory / "xray/rosters", Roster)

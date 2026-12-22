@@ -276,7 +276,7 @@ RRULE:FREQ=DAILY;COUNT=2""",
     def test_grid_without_proposals_preserves_previous_files(self):
         self.request.side_effect = [pdf(), feed(EVENT), pdf("COMM")]
         path = self.refresh(CONFIG)
-        grid = self.directory / "grids/run27.json"
+        grid = self.directory / "xray/grids/run27.json"
         self.assertEqual(Grid.model_validate_json(grid.read_bytes()).cycle, "run27")
         previous = path.read_bytes(), grid.read_bytes()
         with self.assertRaisesRegex(ValueError, "no proposals in the grid"):
@@ -391,7 +391,7 @@ RRULE:FREQ=DAILY;COUNT=2""",
         previous = path.read_bytes()
         self.request.side_effect = [pdf(), feed(instant)]
         with self.assertRaisesRegex(
-            ValueError, "now empty.*delete lcls/run27.json on main"
+            ValueError, "now empty.*delete lcls/xray/cycles/run27.json on main"
         ):
             self.refresh(CONFIG)
         self.assertEqual(path.read_bytes(), previous)
@@ -418,7 +418,7 @@ RRULE:FREQ=DAILY;COUNT=2""",
                 self.request.side_effect = [pdf(), feed(EVENT + "\n" + recurrence)]
                 with self.assertRaisesRegex(ValueError, field):
                     self.refresh(CONFIG)
-                self.assertFalse((self.directory / "run27.json").exists())
+                self.assertFalse(self.archive.schedules.path("run27").exists())
 
     def test_reversed_series_starting_before_window_is_not_swapped(self):
         series = EVENT.replace("20260901", "20260831").replace("190000Z", "060000Z")
