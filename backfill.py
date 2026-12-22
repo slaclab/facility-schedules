@@ -28,6 +28,7 @@ from models import (
     Window,
     midnight,
 )
+from page import fetch_listing
 from store import Archive, File, RunFiles
 
 
@@ -190,14 +191,15 @@ def main(root: Path = ROOT) -> None:
         raise SystemExit("Move the previous review directory before regenerating")
     archive = Archive(root / "lcls")
     history = archive.history.read()
-    active = archive.active.read()
-    if history.end_exclusive > active.start or active.cycle in history.cycles:
-        raise ValueError("History intersects the active cycle")
+    newest = archive.grids.all()[-1]
+    if history.end_exclusive > newest.window.start or newest.cycle in history.cycles:
+        raise ValueError(f"History intersects {newest.cycle}")
+    calendars = fetch_listing().calendars
     grids = {
         cycle: fetch_grid(cycle, source.url) for cycle, source in history.cycles.items()
     }
     events = fetch_events(
-        active.calendars, midnight(history.start), midnight(history.end_exclusive)
+        calendars, midnight(history.start), midnight(history.end_exclusive)
     )
     schedules, report = compare(grids, events)
     File(output / "report.json", Report).save(report)

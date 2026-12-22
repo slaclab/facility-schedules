@@ -7,7 +7,6 @@ from evidence import build_schedule, event_cells, event_days, first_slot, set_da
 from grids import fetch_grid
 from models import (
     PACIFIC,
-    ActiveConfig,
     CalendarEvent,
     CalendarName,
     Cycle,
@@ -116,27 +115,18 @@ def main(archive: Archive | None = None, today: date | None = None) -> None:
     archive = archive or Archive()
     today = today or datetime.now(PACIFIC).date()
     listing = fetch_listing()
-    active = archive.active.read()
-    if run_number(listing.cycle) < run_number(active.cycle):
-        raise ValueError(f"Schedules page lists {listing.cycle} after {active.cycle}")
+    last = archive.grids.cycles()[-1]
+    if run_number(listing.cycle) < run_number(last):
+        raise ValueError(f"Schedules page lists {listing.cycle} after {last}")
     newest = fetch_grid(listing.cycle, listing.source.url)
     if today >= newest.window.end_exclusive:
         raise ValueError(f"No schedule PDF after {newest.cycle}, which has ended")
     earlier = [grid for grid in archive.grids.all() if grid.cycle != newest.cycle]
     refresh(archive, listing.calendars, [*earlier, newest], today)
-    # The newest run becomes active with its first snapshot.
+    # A new run gets its roster with its first snapshot.
     if archive.schedules.find(newest.cycle):
         save_rosters(archive, [fetch_roster(newest.cycle, listing.source.url)])
         hold_new_people(archive)
-        archive.active.save(
-            ActiveConfig(
-                cycle=newest.cycle,
-                pdf=listing.source.pdf,
-                start=newest.window.start,
-                end_exclusive=newest.window.end_exclusive,
-                calendars=listing.calendars,
-            )
-        )
     save_dates(archive)
 
 

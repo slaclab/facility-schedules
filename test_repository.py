@@ -8,13 +8,11 @@ from evidence import build_schedule, set_dates
 from models import (
     ROOT,
     SCHEMAS,
-    ActiveConfig,
     CalendarEvent,
     Schedule,
     schema,
 )
 from store import Archive
-from test_sync import SETTINGS
 
 
 class RepositoryTests(unittest.TestCase):
@@ -35,22 +33,10 @@ class RepositoryTests(unittest.TestCase):
 
     def test_repository_config(self):
         archive = Archive()
-        active, history = archive.active.read(), archive.history.read()
-        self.assertLessEqual(history.end_exclusive, active.start)
-        self.assertNotIn(active.cycle, history.cycles)
+        history, newest = archive.history.read(), archive.grids.all()[-1]
+        self.assertLessEqual(history.end_exclusive, newest.window.start)
+        self.assertNotIn(newest.cycle, history.cycles)
         self.assertLessEqual(set(history.cycles), set(archive.schedules.cycles()))
-
-    def test_invalid_refresh_settings(self):
-        for change in [
-            {"cycle": "../run27"},
-            {"pdf": "../example.pdf"},
-            {"start": SETTINGS["end_exclusive"]},
-            {"calendars": {"unknown": "a"}},
-            {"calendars": {"MFX": "a", "CXI": "a"}},
-            {"unexpected": 1},
-        ]:
-            with self.subTest(change=change), self.assertRaises(ValidationError):
-                ActiveConfig.model_validate_json(json.dumps(SETTINGS | change))
 
     def test_committed_evidence_follows_committed_grids(self):
         archive = Archive()

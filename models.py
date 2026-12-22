@@ -161,19 +161,6 @@ class PdfSource(Model):
         return PDF_ROOT + self.pdf
 
 
-class ActiveConfig(PdfSource, Window):
-    cycle: Cycle
-    calendars: dict[
-        CalendarName, Annotated[str, Field(pattern=r"^[a-zA-Z0-9_-]+$")]
-    ] = Field(min_length=1)
-
-    @model_validator(mode="after")
-    def distinct_sources(self) -> Self:
-        if len(set(self.calendars.values())) != len(self.calendars):
-            raise ValueError("Duplicate calendar source")
-        return self
-
-
 class CycleEvidence(StrEnum):
     PDF_DATE = "pdf_date"
     PDF_PROPOSAL = "pdf_proposal"

@@ -11,7 +11,6 @@ from backfill import Rejection, SlotGap, UnassignedEvent, compare, main
 from calendars import calendar_events
 from models import (
     PDF_ROOT,
-    ActiveConfig,
     Beam,
     CalendarEvent,
     Grid,
@@ -24,7 +23,7 @@ from models import (
     Shift,
 )
 from store import Archive
-from test_sync import EVENT, SETTINGS, feed, pdf
+from test_sync import CONFIG, EVENT, feed, pdf
 
 PDF_URL = PDF_ROOT + "2026-11/example.pdf"
 
@@ -92,18 +91,27 @@ def roster(cycle: str, source: str, proposal: str) -> Roster:
     )
 
 
+def save_newest(root: Path) -> None:
+    october = date(2026, 10, 1)
+    run27 = grid("run27", [october], slot("1012510", october, Shift.DAY))
+    Archive(root / "lcls").grids.save(run27)
+
+
 class BackfillTests(unittest.TestCase):
+    def setUp(self):
+        self.listing = self.enterContext(
+            patch("backfill.fetch_listing", return_value=CONFIG)
+        )
+
     def test_backfill_checks_manifests_before_fetching_and_preserves_review(self):
         with (
             tempfile.TemporaryDirectory() as tmp,
             patch("urllib3.request") as request,
         ):
             root = Path(tmp)
-            (root / "lcls").mkdir()
-            active = SETTINGS | {"start": "2026-10-01"}
-            (root / "lcls/active.json").write_text(json.dumps(active))
+            save_newest(root)
             history = root / "lcls/history.json"
-            source = {"pdf": SETTINGS["pdf"]}
+            source = {"pdf": CONFIG.source.pdf}
             settings = {
                 "start": "2026-09-01",
                 "end_exclusive": "2026-10-01",
@@ -121,6 +129,7 @@ class BackfillTests(unittest.TestCase):
                 ):
                     main(root)
                 request.assert_not_called()
+                self.listing.assert_not_called()
                 self.assertFalse((root / "review").exists())
 
             history.write_text(json.dumps(settings))
@@ -156,7 +165,7 @@ class BackfillTests(unittest.TestCase):
         dates = ("2026-09-01T07:00:00+00:00", "2026-09-01T19:00:00+00:00")
         for roster_pdf, expected in [
             (None, (None, None)),
-            (SETTINGS["pdf"], dates),
+            (CONFIG.source.pdf, dates),
             ("2026-10/older.pdf", (None, None)),
         ]:
             with (
@@ -166,14 +175,11 @@ class BackfillTests(unittest.TestCase):
             ):
                 root = Path(tmp)
                 archive = Archive(root / "lcls")
-                active = SETTINGS | {"start": "2026-10-01"}
-                archive.active.save(
-                    ActiveConfig.model_validate_json(json.dumps(active))
-                )
+                save_newest(root)
                 history = {
                     "start": "2026-09-01",
                     "end_exclusive": "2026-10-01",
-                    "cycles": {"run26": {"pdf": SETTINGS["pdf"]}},
+                    "cycles": {"run26": {"pdf": CONFIG.source.pdf}},
                 }
                 (root / "lcls/history.json").write_text(json.dumps(history))
                 if roster_pdf:
@@ -294,14 +300,11 @@ class BackfillTests(unittest.TestCase):
             ),
         ):
             root = Path(tmp)
-            (root / "lcls").mkdir()
-            (root / "lcls/active.json").write_text(
-                json.dumps(SETTINGS | {"start": "2026-10-01"})
-            )
+            save_newest(root)
             history = {
                 "start": "2026-09-01",
                 "end_exclusive": "2026-10-01",
-                "cycles": {"run26": {"pdf": SETTINGS["pdf"]}},
+                "cycles": {"run26": {"pdf": CONFIG.source.pdf}},
             }
             (root / "lcls/history.json").write_text(json.dumps(history))
             with self.assertRaisesRegex(SystemExit, "run26"):

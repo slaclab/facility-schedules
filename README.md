@@ -20,7 +20,6 @@ drops its branch's data; the next run starts again from `main`.
 | `lcls/xray/grids/run<N>.json` | That cycle's PDF grid as dated shift slots, colored by instrument ([schema](schemas/grid.json)) |
 | `lcls/xray/rosters/run<N>.json` | The proposal table printed under that X-ray cycle's PDF grid, including any MeV-UED proposals it lists ([schema](schemas/roster.json)) |
 | `lcls/people.json` | ORCID and Google Scholar IDs for people the rosters print ([schema](schemas/people.json)). Confirmed people take ORCID's name; everyone else keeps the roster's and carries no IDs. The refresh adds newly printed names last, as `unreviewed`. `roster_names` lists each exact printed spelling, to join roster rows |
-| `lcls/active.json` | The cycle, window, PDF and calendars the last refresh found; written by `sync.py` |
 | `lcls/history.json` | Pinned PDFs for the Runs 12–26 backfill |
 
 Event and cycle times are UTC; grid days are Pacific. A cycle runs from the
