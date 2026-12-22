@@ -167,16 +167,22 @@ def column_edges(page: pymupdf.Page) -> list[float]:
     return [bands[0][0] - 1, *inner, bands[-1][1] + 1]
 
 
+def page_tables(page: pymupdf.Page, **options: object) -> list[pymupdf.table.Table]:
+    found = page.find_tables(**options)
+    # PyMuPDF prints its own errors and returns None.
+    if found is None:
+        raise ValueError(f"Could not read tables on {page}")
+    return found.tables
+
+
 def page_rows(page: pymupdf.Page) -> list[list[str]]:
-    found = page.find_tables()
-    if not found or not found.tables:
-        # Runs 13–17 rule rows but not columns.
-        found = page.find_tables(
-            vertical_strategy="explicit",
-            vertical_lines=column_edges(page),
-            horizontal_strategy="lines",
-        )
-    tables = found.tables if found else []
+    # Runs 13–17 rule rows but not columns.
+    tables = page_tables(page) or page_tables(
+        page,
+        vertical_strategy="explicit",
+        vertical_lines=column_edges(page),
+        horizontal_strategy="lines",
+    )
     return [[clean(c) for c in row] for t in tables for row in t.extract()]
 
 

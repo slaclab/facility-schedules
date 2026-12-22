@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import pymupdf
 from pydantic import ValidationError
@@ -178,6 +179,21 @@ class RosterTests(unittest.TestCase):
                 json.loads(only.model_dump_json())
             )
         )
+
+    def test_failed_page_stops_the_parse(self):
+        row = ["L-10282", "Linda Young", "Campaign", "Radiolysis", "Garratt", "MFX"]
+        pdf = table_pdf([[COLUMNS, row], [row]], ruled=True)
+        read_tables = pymupdf.Page.find_tables
+
+        # PyMuPDF returns None when it fails on a page.
+        def fail_on_last(page, *args, **kwargs):
+            return None if page.number == 2 else read_tables(page, *args, **kwargs)
+
+        with (
+            patch.object(pymupdf.Page, "find_tables", fail_on_last),
+            self.assertRaisesRegex(ValueError, "page 2 of"),
+        ):
+            parse_roster(pdf)
 
     def test_blank_cells_are_null(self):
         blank = ["L-10282", "Linda Young", "", "Radiolysis", "", "ChemRIXS"]
