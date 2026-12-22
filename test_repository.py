@@ -6,12 +6,11 @@ from pydantic import ValidationError
 
 from evidence import build_schedule, set_dates
 from models import (
-    LCLS,
     ROOT,
     SCHEMAS,
     ActiveConfig,
     CalendarEvent,
-    ScheduleCycles,
+    Schedule,
     schema,
 )
 from store import Archive
@@ -25,38 +24,20 @@ class RepositoryTests(unittest.TestCase):
                 published = json.loads((ROOT / "schemas" / filename).read_text())
                 self.assertEqual(published, schema(model))
 
-    def test_cycles_can_have_partial_dates(self):
-        ScheduleCycles.model_validate_json(
-            json.dumps(
-                {
-                    "name": "Example",
-                    "cycles": [
-                        {"name": "run1", "start_time": "2026-01-01T00:00:00Z"},
-                        {"name": "run2", "end_time": "2026-02-01T00:00:00Z"},
-                    ],
-                }
-            )
-        )
-
-    def test_invalid_cycles(self):
-        start = "2026-01-01T00:00:00Z"
-        for cycles in [
-            [{"name": "run1"}, {"name": "run1", "start_time": start}],
-            [{"name": "run1", "start_time": start, "end_time": start}],
-            [{"name": "run1", "start_time": start, "end_time": "2025-12-31T23:00:00Z"}],
-            [{"name": "run1", "start_time": "2026-01-01"}],
-        ]:
-            with self.subTest(cycles=cycles), self.assertRaises(ValidationError):
-                ScheduleCycles.model_validate_json(
-                    json.dumps({"name": "Example", "cycles": cycles})
-                )
+    def test_a_run_ends_after_it_starts(self):
+        run = json.loads(Archive().schedules.read("run27").model_dump_json())
+        for end in (run["start_time"], "2025-12-31T23:00:00Z"):
+            with (
+                self.subTest(end=end),
+                self.assertRaisesRegex(ValidationError, "end_time must follow"),
+            ):
+                Schedule.model_validate_json(json.dumps(run | {"end_time": end}))
 
     def test_repository_config(self):
         archive = Archive()
         active, history = archive.active.read(), archive.history.read()
         self.assertLessEqual(history.end_exclusive, active.start)
         self.assertNotIn(active.cycle, history.cycles)
-        ScheduleCycles.model_validate_json((LCLS / "mev-ued/cycles.json").read_bytes())
         self.assertLessEqual(set(history.cycles), set(archive.schedules.cycles()))
 
     def test_invalid_refresh_settings(self):

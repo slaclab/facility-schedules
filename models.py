@@ -139,33 +139,6 @@ class Document(Model):
     facility: Literal["lcls"]
 
 
-def check_bounds(start: datetime | None, end: datetime | None) -> None:
-    if start is not None and end is not None and start >= end:
-        raise ValueError("end_time must follow start_time")
-
-
-class CyclePeriod(Model):
-    name: Cycle
-    start_time: Instant | None = None
-    end_time: Instant | None = None
-
-    @model_validator(mode="after")
-    def ordered(self) -> Self:
-        check_bounds(self.start_time, self.end_time)
-        return self
-
-
-class ScheduleCycles(Model):
-    name: Name
-    cycles: list[CyclePeriod] = Field(min_length=1)
-
-    @model_validator(mode="after")
-    def unique_names(self) -> Self:
-        if len({cycle.name for cycle in self.cycles}) != len(self.cycles):
-            raise ValueError("Duplicate cycle name")
-        return self
-
-
 class Window(Model):
     start: date
     end_exclusive: date
@@ -345,8 +318,13 @@ class Schedule(Document):
     events: list[ScheduleEvent] = Field(min_length=1)
 
     @model_validator(mode="after")
-    def ordered(self) -> Self:
-        check_bounds(self.start_time, self.end_time)
+    def check_bounds(self) -> Self:
+        if (
+            self.start_time is not None
+            and self.end_time is not None
+            and self.start_time >= self.end_time
+        ):
+            raise ValueError("end_time must follow start_time")
         return self
 
     @model_validator(mode="after")
@@ -535,7 +513,6 @@ def schema(model: type[Model]) -> dict[str, object]:
 
 SCHEMAS: dict[str, type[Model]] = {
     "schedule.json": Schedule,
-    "cycles.json": ScheduleCycles,
     "roster.json": Roster,
     "grid.json": Grid,
     "people.json": People,
