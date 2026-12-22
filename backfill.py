@@ -209,7 +209,9 @@ def main(root: Path = ROOT) -> None:
     for cycle, schedule in schedules.items():
         for event in schedule.events:
             event.quality_flags.extend(history.instrument_flags.get(event.id, []))
-        if roster := archive.rosters.find(cycle):
+        roster = archive.rosters.find(cycle)
+        # A repinned run keeps its old PDF's roster until rosters.py runs.
+        if roster and roster.source == schedule.source:
             set_dates(schedule, grids[cycle], roster)
         RunFiles(output, Schedule).save(schedule)
     print(f"{len(events)} events, {len(report.unassigned)} unassigned")
