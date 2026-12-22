@@ -103,6 +103,7 @@ class SnapshotTests(unittest.TestCase):
         self.request.side_effect = [
             pdf(),
             feed(
+                "UID:cancelled\nSTATUS:CANCELLED",
                 "UID:all-day\nDTSTART;VALUE=DATE:20261201\nDTEND;VALUE=DATE:20261202",
                 "UID:early\nDTSTART:20260901T065959Z\nDTEND:20260901T090000Z",
                 "UID:late\nDTSTART:20270601T070000Z\nDTEND:20270601T080000Z",
@@ -173,7 +174,7 @@ class SnapshotTests(unittest.TestCase):
             ],
         )
 
-    def test_recurrence_respects_dst_exclusions_and_moves(self):
+    def test_recurrence_respects_dst_exclusions_moves_and_cancellations(self):
         self.request.side_effect = [
             pdf(),
             feed(
@@ -181,13 +182,16 @@ class SnapshotTests(unittest.TestCase):
 LAST-MODIFIED:20261001T070000Z
 DTSTART;TZID=America/Los_Angeles:20261031T060000
 DTEND;TZID=America/Los_Angeles:20261031T180000
-RRULE:FREQ=DAILY;COUNT=4
+RRULE:FREQ=DAILY;COUNT=5
 EXDATE;TZID=America/Los_Angeles:20261102T060000""",
                 """UID:series
 LAST-MODIFIED:20261102T210000Z
 RECURRENCE-ID;TZID=America/Los_Angeles:20261103T060000
 DTSTART:20261103T160000Z
 DTEND:20261104T020000Z""",
+                """UID:series
+RECURRENCE-ID;TZID=America/Los_Angeles:20261104T060000
+STATUS:CANCELLED""",
             ),
         ]
         path = self.refresh(CONFIG)
@@ -251,6 +255,24 @@ RRULE:FREQ=DAILY;COUNT=2""",
                 "2027-03-14T14:00:00+00:00",
             ],
         )
+
+    def test_cancelled_series_suppresses_moved_occurrences(self):
+        moved = (
+            EVENT.replace("20260901", "20260904") + "\nRECURRENCE-ID:20260902T070000Z"
+        )
+        single = EVENT.replace("internal-id", "single") + "\nSTATUS:cancelled "
+        kept = EVENT.replace("internal-id", "kept")
+        for master in ["UID:internal-id", EVENT + "\nRRULE:FREQ=DAILY;COUNT=2"]:
+            with self.subTest(master=master):
+                self.request.side_effect = [
+                    pdf(),
+                    feed(moved, single, kept, master + "\nSTATUS:CANCELLED"),
+                ]
+                path = self.refresh(CONFIG)
+                rows = json.loads(path.read_bytes())["events"]
+                self.assertEqual(
+                    [r["start"] for r in rows], ["2026-09-01T07:00:00+00:00"]
+                )
 
     def test_grid_without_proposals_preserves_previous_files(self):
         self.request.side_effect = [pdf(), feed(EVENT), pdf("COMM")]
@@ -316,7 +338,7 @@ RRULE:FREQ=DAILY;COUNT=2""",
             ),
             (
                 feed(EVENT.replace("20260901T190000Z", "private notes")),
-                "CXI: invalid iCalendar.*DTEND",
+                "CXI 2026-09-01T07:00:00.*DTEND",
             ),
             (feed(EVENT, EVENT), "duplicate occurrence"),
             (feed(EVENT + "\nSUMMARY:private notes"), "duplicate SUMMARY"),
@@ -334,7 +356,6 @@ RRULE:FREQ=DAILY;COUNT=2""",
                 feed(EVENT.replace("DTEND:20260901T190000Z", "DURATION:PT1H")),
                 "unsupported DURATION",
             ),
-            (feed(EVENT + "\nSTATUS:CANCELLED"), "unsupported cancelled"),
             (feed(EVENT.replace("DTEND:20260901T190000Z\n", "")), "missing DTSTART"),
             (
                 feed(EVENT.replace("LAST-MODIFIED:20260831T220000Z\n", "")),

@@ -3,7 +3,7 @@ from datetime import UTC, date, datetime
 from uuid import NAMESPACE_URL, uuid5
 
 import recurring_ical_events
-from icalendar import Calendar, Event
+from icalendar import Calendar, Event, vDDDTypes
 
 from models import CalendarEvent, CalendarName, instrument
 from proposals import title_proposal
@@ -18,14 +18,15 @@ SINGLE_FIELDS = {
     "LAST-MODIFIED",
     "RECURRENCE-ID",
     "RRULE",
+    "STATUS",
     "DTSTAMP",
     "CREATED",
     "SEQUENCE",
 }
-# Google exports none of these; reading them wrongly would misdate beamtime.
+# Google's feeds have none of these; reading them wrongly would misdate beamtime.
 UNSUPPORTED_FIELDS = ("DURATION", "RDATE")
 # Error messages name only these, since other text can be private.
-KNOWN_FIELDS = SINGLE_FIELDS | {"STATUS", "EXDATE", *UNSUPPORTED_FIELDS}
+KNOWN_FIELDS = SINGLE_FIELDS | {"EXDATE", *UNSUPPORTED_FIELDS}
 
 # A calendar entry and, for one occurrence of a series, its original start.
 Occurrence = tuple[str, date | None]
@@ -51,7 +52,38 @@ def check_syntax(feed: Calendar, calendar: str) -> None:
         field = part.errors[0][0]
         if field not in KNOWN_FIELDS:
             field = "unknown property"
-        raise ValueError(f"{calendar}: invalid iCalendar component ({field})")
+        # The start finds the event in Google Calendar.
+        start = part.get("DTSTART")
+        first = start.dt if isinstance(start, vDDDTypes) else None
+        label = calendar
+        if isinstance(first, datetime) and first.tzinfo is not None:
+            label += f" {first.astimezone(UTC).isoformat()}"
+        raise ValueError(f"{label}: invalid iCalendar component ({field})")
+
+
+def is_cancelled(event: Event) -> bool:
+    return event.get("STATUS", "").strip().upper() == "CANCELLED"
+
+
+def drop_cancelled(feed: Calendar) -> None:
+    """Drops cancelled events and series; keeps a series' cancelled occurrences.
+
+    Expansion needs those to leave the occurrence out of the series.
+    """
+    cancelled = {
+        event.uid
+        for event in feed.events
+        if is_cancelled(event) and not event.RECURRENCE_ID
+    }
+    feed.subcomponents = [
+        part
+        for part in feed.subcomponents
+        if not isinstance(part, Event) or part.uid not in cancelled
+    ]
+    for event in feed.events:
+        # Expansion ignores an occurrence without a start.
+        if is_cancelled(event) and "DTSTART" not in event:
+            event["DTSTART"] = event["RECURRENCE-ID"]
 
 
 def check_recurrence(event: Event, calendar: str) -> None:
@@ -76,10 +108,10 @@ def check_event(event: Event, calendar: str) -> None:
     for field in UNSUPPORTED_FIELDS:
         if field in event:
             raise ValueError(f"{calendar}: unsupported {field}")
-    if event.get("STATUS", "").strip().upper() == "CANCELLED":
-        raise ValueError(f"{calendar}: unsupported cancelled event")
     if not event.uid.strip():
         raise ValueError(f"{calendar}: missing event UID")
+    if is_cancelled(event):
+        return
     first, last = event.DTSTART, event.DTEND
     if first is None or last is None:
         raise ValueError(f"{calendar}: missing DTSTART or DTEND")
@@ -122,6 +154,7 @@ def calendar_events(
         if key in printed:
             raise ValueError(f"{calendar}: duplicate occurrence")
         printed[key] = event
+    drop_cancelled(feed)
     # Expansion gives single events a recurrence ID too.
     series = {event.uid for event in feed.events if event.rrules or event.RECURRENCE_ID}
     try:
@@ -133,6 +166,8 @@ def calendar_events(
     for item in expanded:
         # All-day events are not beamtime.
         if not isinstance(item, Event) or not isinstance(item.start, datetime):
+            continue
+        if is_cancelled(item):
             continue
         first = utc(item.start, calendar, "DTSTART")
         if not start <= first < end:
