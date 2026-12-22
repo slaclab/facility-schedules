@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "facility": "lcls",
+  "cycle": "run6",
+  "start_time": "2012-05-31T16:00:00+00:00",
+  "end_time": "2012-12-20T05:00:00+00:00",
+  "source": {
+    "schedule": "https://lcls.slac.stanford.edu/sites/default/files/2023-10/lcls-scheduling-run_6.pdf"
+  },
+  "events": []
+}

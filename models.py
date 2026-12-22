@@ -51,6 +51,10 @@ Proposal = Annotated[
 Activity = Annotated[str, Field(pattern=r"^\S+$")]
 
 
+# Transcribed once from PDFs whose layouts vary; no calendar goes back that far.
+HAND_READ = frozenset(f"run{number}" for number in range(6, 12))
+
+
 def run_number(cycle: Cycle) -> int:
     return int(cycle.removeprefix("run"))
 
@@ -302,7 +306,14 @@ class Schedule(Document):
     start_time: Instant | None
     end_time: Instant | None
     source: ScheduleSource
-    events: list[ScheduleEvent] = Field(min_length=1)
+    # Empty only for the runs older than the calendars.
+    events: list[ScheduleEvent]
+
+    @model_validator(mode="after")
+    def check_events(self) -> Self:
+        if not self.events and self.cycle not in HAND_READ:
+            raise ValueError(f"{self.cycle}: no events")
+        return self
 
     @model_validator(mode="after")
     def check_bounds(self) -> Self:

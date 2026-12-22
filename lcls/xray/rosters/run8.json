@@ -1,0 +1,448 @@
+{
+  "schema_version": 1,
+  "facility": "lcls",
+  "cycle": "run8",
+  "source": {
+    "schedule": "https://lcls.slac.stanford.edu/sites/default/files/2023-10/lcls-scheduling-run_8.pdf"
+  },
+  "columns": [
+    "Prop. No.",
+    "Instr.",
+    "Spokes Person",
+    "Title"
+  ],
+  "entries": [
+    {
+      "proposal_id": "LA06",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Barends, Thomas",
+        "given_name": "Thomas",
+        "family_name": "Barends"
+      },
+      "title": "Seeded FEL Beams for Biomolecular Structure Determination"
+    },
+    {
+      "proposal_id": "LA11",
+      "activity": null,
+      "instrument": "mec",
+      "endstation": null,
+      "spokesperson": {
+        "name": "BOLME, CYNTHIA",
+        "given_name": "CYNTHIA",
+        "family_name": "BOLME"
+      },
+      "title": "Dynamic Strength of Titanium"
+    },
+    {
+      "proposal_id": "LA12",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Bostedt, Christoph",
+        "given_name": "Christoph",
+        "family_name": "Bostedt"
+      },
+      "title": "Time-resolved imaging of x-ray induced dynamics in clusters"
+    },
+    {
+      "proposal_id": "LA17",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "CAMMARATA, MARCO",
+        "given_name": "MARCO",
+        "family_name": "CAMMARATA"
+      },
+      "title": "Direct measurement of the Hard X-ray pulse duration"
+    },
+    {
+      "proposal_id": "LA18",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Canton, Sophie",
+        "given_name": "Sophie",
+        "family_name": "Canton"
+      },
+      "title": "Correlating Structural and Spin Dynamics in Non-Equilibrium Intramolecular Electron Transfer"
+    },
+    {
+      "proposal_id": "LA25",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "CHEREZOV, VADIM",
+        "given_name": "VADIM",
+        "family_name": "CHEREZOV"
+      },
+      "title": "Femtosecond Nanocrystallography of G protein-Coupled Receptors in Lipidic Cubic Phase"
+    },
+    {
+      "proposal_id": "LA26",
+      "activity": null,
+      "instrument": "mec",
+      "endstation": null,
+      "spokesperson": {
+        "name": "CHO, BYOUNG-ICK",
+        "given_name": "BYOUNG-ICK",
+        "family_name": "CHO"
+      },
+      "title": "Time and space-resolved measurement of hot electron transport in solid density plasmas produced by an intense laser pulse"
+    },
+    {
+      "proposal_id": "LA35",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "DAVID, CHRISTIAN",
+        "given_name": "CHRISTIAN",
+        "family_name": "DAVID"
+      },
+      "title": "High resolution single-shot spectral monitoring of hard XFEL radiation"
+    },
+    {
+      "proposal_id": "LA41",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "DONIACH, SEBASTIAN",
+        "given_name": "SEBASTIAN",
+        "family_name": "DONIACH"
+      },
+      "title": "Structure of ferritin-encapsulated ferrihydrite nanoparticles probed by correlated x-ray scattering"
+    },
+    {
+      "proposal_id": "LA45",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "DURR, HERMANN",
+        "given_name": "HERMANN",
+        "family_name": "DURR"
+      },
+      "title": "How is angular momentum conserved on the femtosecond time scale?"
+    },
+    {
+      "proposal_id": "LA51",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "FOERST, MICHAEL",
+        "given_name": "MICHAEL",
+        "family_name": "FOERST"
+      },
+      "title": "Tracking charge correlations in YBa_2Cu_3O_7-d in the non-equilibrium light-induced superconducting state"
+    },
+    {
+      "proposal_id": "LA52",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "FRANK, MATTHIAS",
+        "given_name": "MATTHIAS",
+        "family_name": "FRANK"
+      },
+      "title": "Advanced Imaging of 2D Protein Crystals with LCLS CXI"
+    },
+    {
+      "proposal_id": "LA56",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Fuchs, Matthias",
+        "given_name": "Matthias",
+        "family_name": "Fuchs"
+      },
+      "title": "X-ray Nonlinear Optics Beyond Free-Electron Interactions"
+    },
+    {
+      "proposal_id": "LA60",
+      "activity": null,
+      "instrument": "mec",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Gleason, Arianna",
+        "given_name": "Arianna",
+        "family_name": "Gleason"
+      },
+      "title": "Ultrafast x-ray studies on the solidification and structural transition dynamics of liquid and crystalline H2O"
+    },
+    {
+      "proposal_id": "LA61",
+      "activity": null,
+      "instrument": "mec",
+      "endstation": null,
+      "spokesperson": {
+        "name": "GLENZER, SIEGFRIED",
+        "given_name": "SIEGFRIED",
+        "family_name": "GLENZER"
+      },
+      "title": "Creation and measurements of novel high-pressure electride materials at the matter in extreme conditions end station"
+    },
+    {
+      "proposal_id": "LA77",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "JIANG, MASON",
+        "given_name": "MASON",
+        "family_name": "JIANG"
+      },
+      "title": "Unraveling the Nature of the Giant Anharmonic Phonon Coupling in PbTe by Femtosecond X-ray Diffuse Scattering"
+    },
+    {
+      "proposal_id": "LA85",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "LaRue, Jerry",
+        "given_name": "Jerry",
+        "family_name": "LaRue"
+      },
+      "title": "Transiently Probing the Essential Intermediate CHO in Artificial Photosynthesis"
+    },
+    {
+      "proposal_id": "LA86",
+      "activity": null,
+      "instrument": "mec",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Lazicki, Amy",
+        "given_name": "Amy",
+        "family_name": "Lazicki"
+      },
+      "title": "Ultrafast Diffraction Studies of Phase Transformation Pathways, Kinetics And Strength in Dynamically Compressed Metals"
+    },
+    {
+      "proposal_id": "LB01",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "MINITTI, MICHAEL",
+        "given_name": "MICHAEL",
+        "family_name": "MINITTI"
+      },
+      "title": "Femtosecond Chemical Dynamics: Imaging Chemistry in Space and Time"
+    },
+    {
+      "proposal_id": "LB23",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Robinson, Robert",
+        "given_name": "Robert",
+        "family_name": "Robinson"
+      },
+      "title": "The Helical Structure of Dynamic Polymerizing Biological Filaments"
+    },
+    {
+      "proposal_id": "LB24",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "ROHRINGER, NINA",
+        "given_name": "NINA",
+        "family_name": "ROHRINGER"
+      },
+      "title": "Stimulated Inelastic X-Ray Scattering in Molecular Gases"
+    },
+    {
+      "proposal_id": "LB31",
+      "activity": null,
+      "instrument": "mec",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Sandberg, Richard",
+        "given_name": "Richard",
+        "family_name": "Sandberg"
+      },
+      "title": "Sub-picosecond diffractive imaging of a collapsing void in a shocked material"
+    },
+    {
+      "proposal_id": "LB32",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Schertler, Gebhard",
+        "given_name": "Gebhard",
+        "family_name": "Schertler"
+      },
+      "title": "Femtosecond Crystallography of G Protein-coupled Receptors"
+    },
+    {
+      "proposal_id": "LB33",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "SCHLICHTING, ILME",
+        "given_name": "ILME",
+        "family_name": "SCHLICHTING"
+      },
+      "title": "Towards femtosecond X-ray imaging of macromolecular assemblies – Studies of medium to small viruses"
+    },
+    {
+      "proposal_id": "LB43",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "SOLTIS, S",
+        "given_name": "S",
+        "family_name": "SOLTIS"
+      },
+      "title": "Structure Determination of Metalloproteins using Femtosecond Crystallography"
+    },
+    {
+      "proposal_id": "LB48",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "STAUB, URS",
+        "given_name": "URS",
+        "family_name": "STAUB"
+      },
+      "title": "How do localized and itinerant spins interact in metallic antiferromagnets?"
+    },
+    {
+      "proposal_id": "LB51",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Stohr, Jo",
+        "given_name": "Jo",
+        "family_name": "Stohr"
+      },
+      "title": "Stimulated Soft X-ray Resonant Processes,"
+    },
+    {
+      "proposal_id": "LB59",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "VODUNGBO, Boris",
+        "given_name": "Boris",
+        "family_name": "VODUNGBO"
+      },
+      "title": "Investigating the role of direct spin angular momentum transfer in laser-induced ultrafast demagnetization"
+    },
+    {
+      "proposal_id": "LB63",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "WEIS, WILLIAM",
+        "given_name": "WILLIAM",
+        "family_name": "WEIS"
+      },
+      "title": "Extending the resolution of G protein coupled receptor structures using femtosecond crystallography on a novel sample support system"
+    },
+    {
+      "proposal_id": "LB64",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "WERNET, PHILIPPE",
+        "given_name": "PHILIPPE",
+        "family_name": "WERNET"
+      },
+      "title": "Localization dynamics of electrons in liquid water"
+    },
+    {
+      "proposal_id": "LB67",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "YACHANDRA, VITTAL",
+        "given_name": "VITTAL",
+        "family_name": "YACHANDRA"
+      },
+      "title": "Taking Snapshots of O-O Bond Formation in Photosynthetic Water-Splitting Using Simultaneous X-ray Emission Spectroscopy and Crystallography"
+    },
+    {
+      "proposal_id": "LB68",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "YANO, JUNKO",
+        "given_name": "JUNKO",
+        "family_name": "YANO"
+      },
+      "title": "Electronic Structure of the Mn4CaO5 Complex of Photosystem II and the Mechanism of Photosynthetic Water Oxidation Studied by Mn L-edge Spectroscopy"
+    },
+    {
+      "proposal_id": "L403",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "ANFINRUD, PHILIP",
+        "given_name": "PHILIP",
+        "family_name": "ANFINRUD"
+      },
+      "title": "Towards ultrafast time-resolved diffraction studies of proteins - the myoglobin showcase"
+    },
+    {
+      "proposal_id": "L688",
+      "activity": null,
+      "instrument": "mec",
+      "endstation": null,
+      "spokesperson": {
+        "name": "FAJARDO, MARTA",
+        "given_name": "MARTA",
+        "family_name": "FAJARDO"
+      },
+      "title": "Ultrafast time resolved measurement of the complex refractive index of solid density matter heated by the LCLS"
+    },
+    {
+      "proposal_id": "L703",
+      "activity": null,
+      "instrument": "xcs",
+      "endstation": null,
+      "spokesperson": {
+        "name": "GRUEBEL, GERHARD",
+        "given_name": "GERHARD",
+        "family_name": "GRUEBEL"
+      },
+      "title": "Bond orientational order of liquid and supercooled water"
+    },
+    {
+      "proposal_id": "L756",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Reid, Alex",
+        "given_name": "Alex",
+        "family_name": "Reid"
+      },
+      "title": "Shaping the future of magnetic data storage: How does all-optical magnetic switching work?"
+    }
+  ]
+}

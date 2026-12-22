@@ -2,6 +2,8 @@ import unittest
 from datetime import date, datetime
 from uuid import NAMESPACE_URL, uuid5
 
+from pydantic import ValidationError
+
 from evidence import Cell, build_schedule, event_cells, set_dates
 from models import (
     PACIFIC,
@@ -103,12 +105,16 @@ class GridEvidenceTests(unittest.TestCase):
 
 class CyclePeriodTests(unittest.TestCase):
     def period(
-        self, slots, events, roster=frozenset({"1012510", "1012511"})
+        self,
+        slots,
+        events,
+        roster=frozenset({"1012510", "1012511"}),
+        cycle="run27",
     ) -> tuple[datetime | None, datetime | None]:
         grid = Grid(
             schema_version=1,
             facility="lcls",
-            cycle="run27",
+            cycle=cycle,
             source=ScheduleSource(schedule=PDF_URL),
             months=[date(2026, month, 1) for month in (9, 10, 11)],
             slots=[
@@ -140,7 +146,7 @@ class CyclePeriodTests(unittest.TestCase):
         printed = Roster(
             schema_version=1,
             facility="lcls",
-            cycle="run27",
+            cycle=cycle,
             source=grid.source,
             columns=["Prop No", "Spokesperson", "Title", "Inst"],
             entries=entries,
@@ -169,6 +175,18 @@ class CyclePeriodTests(unittest.TestCase):
         ]
         self.assertEqual(self.period(slots, events), (local(3, 6), local(6, 6)))
         self.assertEqual(self.period(slots, events, {"1000000"}), (None, None))
+
+    def test_a_run_older_than_the_calendars_spans_its_grid(self):
+        slots = [
+            ("1019999", Shift.DAY, date(2026, 9, 1), date(2026, 9, 1)),
+            ("1012510", Shift.DAY, date(2026, 9, 3), date(2026, 9, 7)),
+            ("1012511", Shift.NIGHT, date(2026, 9, 4), date(2026, 9, 7)),
+        ]
+        self.assertEqual(
+            self.period(slots, [], cycle="run11"), (local(3, 9), local(8, 9))
+        )
+        with self.assertRaisesRegex(ValidationError, "run27: no events"):
+            self.period(slots, [])
 
     def test_only_full_shifts_set_the_shift_times(self):
         slots = [("1012510", Shift.DAY, date(2026, 9, 1), date(2026, 9, 3))]

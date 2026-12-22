@@ -9,6 +9,7 @@ from math import dist
 import pymupdf
 
 from models import (
+    HAND_READ,
     Beam,
     Cycle,
     Grid,
@@ -343,8 +344,15 @@ def fetch_grid(cycle: Cycle, url: str) -> Grid:
 
 
 def pinned_pdfs(archive: Archive) -> dict[Cycle, str]:
-    """Every run's PDF URL; a changed pin in history.json replaces the grid's."""
-    pins = {grid.cycle: grid.source.schedule for grid in archive.grids.all()}
+    """PDF URLs of the runs a rebuild can parse.
+
+    A changed pin in history.json replaces the grid's.
+    """
+    pins = {
+        grid.cycle: grid.source.schedule
+        for grid in archive.grids.all()
+        if grid.cycle not in HAND_READ
+    }
     history = archive.history.read().cycles
     return pins | {cycle: source.url for cycle, source in history.items()}
 

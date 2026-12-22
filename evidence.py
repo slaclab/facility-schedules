@@ -4,6 +4,7 @@ from typing import NamedTuple
 from uuid import UUID
 
 from models import (
+    HAND_READ,
     PACIFIC,
     Beam,
     CalendarEvent,
@@ -21,6 +22,8 @@ from models import (
 # Shifts start at 06:00 or 09:00; these split both.
 DAY_START = time(7, 30)
 NIGHT_START = time(19, 30)
+# The hand-read PDFs print 9 am to 9 pm.
+HAND_READ_DAY_START = time(9)
 
 
 def intersecting_ids(events: list[CalendarEvent]) -> set[UUID]:
@@ -168,10 +171,24 @@ def shift_clock(events: list[ScheduleEvent], near: datetime) -> time | None:
 def set_dates(schedule: Schedule, grid: Grid, roster: Roster) -> None:
     """Dates a run from the first to the last shift its grid and calendars share.
 
-    Only the roster's proposals count.
+    Only the roster's proposals count. A hand-read run has only its grid.
     """
     proposals = {row.proposal_id for row in roster.entries if row.proposal_id}
     schedule.start_time = schedule.end_time = None
+    if schedule.cycle in HAND_READ:
+        shifts = [
+            cell
+            for slot in xray_slots(grid)
+            if slot.proposal_id in proposals
+            for cell in slot_cells(slot)
+        ]
+        start, _ = cell_bounds(min(shifts), HAND_READ_DAY_START)
+        _, end = cell_bounds(max(shifts), HAND_READ_DAY_START)
+        schedule.start_time, schedule.end_time = (
+            start.astimezone(UTC),
+            end.astimezone(UTC),
+        )
+        return
     agreed = [
         event
         for event in schedule.events

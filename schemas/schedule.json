@@ -184,7 +184,6 @@
       "items": {
         "$ref": "#/$defs/ScheduleEvent"
       },
-      "minItems": 1,
       "title": "Events",
       "type": "array"
     }

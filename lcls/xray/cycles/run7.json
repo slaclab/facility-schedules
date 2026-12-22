@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "facility": "lcls",
+  "cycle": "run7",
+  "start_time": "2013-01-18T17:00:00+00:00",
+  "end_time": "2013-07-16T16:00:00+00:00",
+  "source": {
+    "schedule": "https://lcls.slac.stanford.edu/sites/default/files/2023-10/lcls-scheduling-run_7.pdf"
+  },
+  "events": []
+}
