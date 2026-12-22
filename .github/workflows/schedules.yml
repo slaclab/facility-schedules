@@ -4,7 +4,8 @@ on:
   pull_request:
   workflow_dispatch:
   schedule:
-    - cron: "17 16 * * *"
+    - cron: "0 8 * * *"
+      timezone: America/Los_Angeles
 
 permissions:
   contents: read
