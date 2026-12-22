@@ -75,7 +75,7 @@ jobs:
               # Main's code, the branch's changed data; main wins where both changed.
               LC_ALL=C comm -23 \
                 <(git diff --name-only --diff-filter=AM "$base" "$ref" -- lcls) \
-                <(git diff --name-only "$base" HEAD -- lcls) |
+                <(git diff --no-renames --name-only "$base" HEAD -- lcls) |
                 xargs -r git checkout "$ref" --
             fi
           fi
