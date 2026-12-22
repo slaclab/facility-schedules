@@ -67,7 +67,7 @@ class Archive:
 
     lcls/
       active.json  history.json  people.json
-      run27.json                schedules
+      xray/cycles/run27.json    schedules
       xray/grids/run27.json     grids
       xray/rosters/run27.json   rosters
     """
@@ -76,6 +76,6 @@ class Archive:
         self.active = File(directory / "active.json", ActiveConfig)
         self.history = File(directory / "history.json", HistoryConfig)
         self.people = File(directory / "people.json", People)
-        self.schedules = RunFiles(directory, Schedule)
+        self.schedules = RunFiles(directory / "xray/cycles", Schedule)
         self.grids = RunFiles(directory / "xray/grids", Grid)
         self.rosters = RunFiles(directory / "xray/rosters", Roster)

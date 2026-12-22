@@ -16,7 +16,7 @@ drops its branch's data; the next run starts again from `main`.
 
 | File | Contents |
 | --- | --- |
-| `lcls/run<N>.json` | One X-ray cycle: its dates and events ([schema](schemas/schedule.json)) |
+| `lcls/xray/cycles/run<N>.json` | One X-ray cycle: its dates and events ([schema](schemas/schedule.json)) |
 | `lcls/xray/grids/run<N>.json` | That cycle's PDF grid as dated shift slots, colored by instrument ([schema](schemas/grid.json)) |
 | `lcls/xray/rosters/run<N>.json` | The proposal table printed under that X-ray cycle's PDF grid, including any MeV-UED proposals it lists ([schema](schemas/roster.json)) |
 | `lcls/people.json` | ORCID and Google Scholar IDs for people the rosters print ([schema](schemas/people.json)). Confirmed people take ORCID's name; everyone else keeps the roster's and carries no IDs. The refresh adds newly printed names last, as `unreviewed`. `roster_names` lists each exact printed spelling, to join roster rows |
