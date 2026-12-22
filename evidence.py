@@ -146,7 +146,6 @@ def build_schedule(grid: Grid, events: list[CalendarEvent]) -> Schedule:
         schema_version=1,
         facility="lcls",
         cycle=grid.cycle,
-        timezone="America/Los_Angeles",
         source=grid.source,
         events=rows,
     )

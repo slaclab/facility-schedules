@@ -137,17 +137,23 @@ def entry(cells: dict[Column, str]) -> RosterEntry:
     number = cells[Column.NUMBER]
     proposal = proposal_number(number)
     instrument, endstation = roster_station(cells[Column.INSTRUMENT])
-    category = cells.get(Column.CATEGORY)
-    return RosterEntry(
+    row = RosterEntry(
         proposal_id=proposal,
         activity=None if proposal else number,
         instrument=instrument,
         endstation=endstation,
         spokesperson=person(cells[Column.SPOKESPERSON]),
         title=cells[Column.TITLE],
-        point_of_contact=contact(cells.get(Column.POINT_OF_CONTACT, "")),
-        category=Category(category) if category else None,
     )
+
+    # Set only for printed columns, so the JSON leaves out the others.
+    if Column.POINT_OF_CONTACT in cells:
+        row.point_of_contact = contact(cells[Column.POINT_OF_CONTACT])
+    if Column.CATEGORY in cells:
+        category = cells[Column.CATEGORY]
+        row.category = Category(category) if category else None
+
+    return row
 
 
 def column_edges(page: pymupdf.Page) -> list[float]:

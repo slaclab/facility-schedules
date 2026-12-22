@@ -15,8 +15,10 @@ from pydantic import (
     ConfigDict,
     Field,
     PlainSerializer,
+    SerializerFunctionWrapHandler,
     WithJsonSchema,
     field_validator,
+    model_serializer,
     model_validator,
 )
 
@@ -336,7 +338,6 @@ class ScheduleSource(Model):
 
 class Schedule(Document):
     cycle: Cycle
-    timezone: Literal["America/Los_Angeles"]
     source: ScheduleSource
     events: list[ScheduleEvent] = Field(min_length=1)
 
@@ -422,7 +423,7 @@ class RosterEntry(Model):
     endstation: Endstation | None
     spokesperson: Person | None
     title: str
-    # Null when blank or when the roster lacks the column.
+    # Null when the cell is blank; left out when the roster lacks the column.
     point_of_contact: Person | None = None
     category: Category | None = None
 
@@ -433,12 +434,30 @@ class RosterEntry(Model):
         check_endstation(Station(self.instrument, self.endstation))
         return self
 
+    @model_serializer(mode="wrap")
+    def omit_missing_columns(
+        self, serialize: SerializerFunctionWrapHandler
+    ) -> dict[str, object]:
+        fields = serialize(self)
+        return {
+            name: value
+            for name, value in fields.items()
+            if name in self.model_fields_set
+        }
+
 
 class Roster(Document):
     cycle: Cycle
     source: ScheduleSource
     columns: list[str] = Field(min_length=4)
     entries: list[RosterEntry] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def same_columns(self) -> Self:
+        first = self.entries[0].model_fields_set
+        if any(entry.model_fields_set != first for entry in self.entries):
+            raise ValueError("Expected the same columns in every entry")
+        return self
 
 
 def check_orcid(value: str) -> str:

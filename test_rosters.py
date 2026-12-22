@@ -173,6 +173,24 @@ class RosterTests(unittest.TestCase):
         self.assertEqual(only.title, "Charge modes in cuprates")
         self.assertEqual(only.spokesperson, person("Abbamonte, Peter"))
         self.assertEqual((only.point_of_contact, only.category), (None, None))
+        self.assertTrue(
+            {"point_of_contact", "category"}.isdisjoint(
+                json.loads(only.model_dump_json())
+            )
+        )
+
+    def test_blank_cells_are_null(self):
+        blank = ["L-10282", "Linda Young", "", "Radiolysis", "", "ChemRIXS"]
+        _, (only,) = parse_roster(table_pdf([[COLUMNS, blank]], ruled=True))
+        saved = json.loads(only.model_dump_json())
+        self.assertIsNone(saved["point_of_contact"])
+        self.assertIsNone(saved["category"])
+
+    def test_entries_share_their_columns(self):
+        without_category = {k: v for k, v in ENTRY.items() if k != "category"}
+        roster_json([without_category])
+        with self.assertRaisesRegex(ValidationError, "same columns"):
+            roster_json([ENTRY, without_category])
 
     def test_invalid_entries(self):
         for entries in [

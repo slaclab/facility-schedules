@@ -121,7 +121,6 @@ class SnapshotTests(unittest.TestCase):
                 "schema_version": 1,
                 "facility": "lcls",
                 "cycle": "run27",
-                "timezone": "America/Los_Angeles",
                 "source": {
                     "schedule": "https://lcls.slac.stanford.edu/sites/default/files/2026-11/example.pdf"
                 },
