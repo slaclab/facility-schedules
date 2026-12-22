@@ -1,6 +1,13 @@
-from evidence import label_events
+from evidence import cycle_period, label_events
 from grids import parse_grid
-from models import Cycle, PrintedRun, Run, ScheduleEvent, ScheduleSource
+from models import (
+    Cycle,
+    PrintedRun,
+    Run,
+    ScheduleCycles,
+    ScheduleEvent,
+    ScheduleSource,
+)
 from rosters import hold_new_people, parse_roster, resplit_names
 from store import Archive
 from web import download
@@ -34,6 +41,22 @@ def with_events(printed: PrintedRun, events: list[ScheduleEvent]) -> Run:
     )
 
 
+def xray_cycles(archive: Archive) -> ScheduleCycles:
+    cycles = archive.xray_cycles.read()
+    listed = {period.name: period for period in cycles.cycles}
+    # A new run goes last.
+    for run in archive.runs.all():
+        listed[run.cycle] = cycle_period(run)
+    return ScheduleCycles(name=cycles.name, cycles=list(listed.values()))
+
+
+def save_derived(archive: Archive) -> None:
+    """Rewrites what the runs together determine: names, people, cycle dates."""
+    resplit_names(archive)
+    hold_new_people(archive)
+    archive.xray_cycles.save(xray_cycles(archive))
+
+
 def main(archive: Archive | None = None) -> None:
     """Reads every run's PDF again and compares its committed events with it.
 
@@ -48,8 +71,7 @@ def main(archive: Archive | None = None) -> None:
         archive.runs.save(with_events(printed, events))
         slots, entries = len(printed.grid.slots), len(printed.roster.entries)
         print(f"{run.cycle}: {slots} slots, {entries} roster entries")
-    resplit_names(archive)
-    hold_new_people(archive)
+    save_derived(archive)
 
 
 if __name__ == "__main__":

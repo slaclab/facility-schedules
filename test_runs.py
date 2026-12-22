@@ -6,7 +6,13 @@ from pathlib import Path
 from unittest.mock import patch
 
 from fixtures import PDF_URL, run, slot
-from models import LCLS, HistoryConfig, PdfSource
+from models import (
+    LCLS,
+    CyclePeriod,
+    HistoryConfig,
+    PdfSource,
+    ScheduleCycles,
+)
 from runs import main
 from store import Archive
 from test_sync import pdf
@@ -26,11 +32,16 @@ class RereadTests(unittest.TestCase):
             archive = Archive(Path(name))
             archive.history.save(history)
             shutil.copy(LCLS / "people.json", name)
+            archive.xray_cycles.save(
+                ScheduleCycles(name="X-ray", cycles=[CyclePeriod(name="run26")])
+            )
             for cycle in ("run26", "run27"):
                 archive.runs.save(run(cycle, [september], slot("1019999", september)))
             main(archive)
             run26, run27 = archive.runs.all()
+            listed = archive.xray_cycles.read().cycles
         urls = [call.args[1] for call in request.call_args_list]
         self.assertEqual(urls, [pin.url, PDF_URL])
         self.assertEqual(run26.source.schedule, pin.url)
         self.assertEqual(run27.grid.slots[0].proposal_id, "1012510")
+        self.assertEqual([cycle.name for cycle in listed], ["run26", "run27"])

@@ -11,8 +11,8 @@ from models import (
     ScheduleCycles,
     schema,
 )
+from runs import xray_cycles
 from store import Archive
-from sync import xray_cycles
 
 
 class RepositoryTests(unittest.TestCase):

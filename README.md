@@ -33,6 +33,6 @@ uv run --locked python -m unittest
 uv run --locked pyrefly check
 uv run --locked python sync.py      # discover, then refresh the current runs and cycle dates
 uv run --locked python backfill.py  # Runs 12–26 candidates into review/
-uv run --locked python runs.py      # reread every run's PDF and compare its events again
+uv run --locked python runs.py      # reread every run's PDF, compare its events again and refresh cycle dates
 uv run --locked python models.py    # regenerate schemas/
 ```

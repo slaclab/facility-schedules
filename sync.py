@@ -3,7 +3,7 @@ from collections.abc import Sequence
 from datetime import date, datetime
 
 from calendars import fetch_events
-from evidence import cycle_period, event_cells, event_days, first_slot, label_events
+from evidence import event_cells, event_days, first_slot, label_events
 from models import (
     PACIFIC,
     CalendarEvent,
@@ -11,23 +11,12 @@ from models import (
     Cycle,
     PrintedRun,
     Run,
-    ScheduleCycles,
     midnight,
     run_number,
 )
 from page import fetch_listing
-from rosters import hold_new_people, resplit_names
-from runs import fetch_run, with_events
+from runs import fetch_run, save_derived, with_events
 from store import Archive
-
-
-def xray_cycles(archive: Archive) -> ScheduleCycles:
-    cycles = archive.xray_cycles.read()
-    listed = {period.name: period for period in cycles.cycles}
-    # A new run goes last.
-    for run in archive.runs.all():
-        listed[run.cycle] = cycle_period(run)
-    return ScheduleCycles(name=cycles.name, cycles=list(listed.values()))
 
 
 def owning_cycle(event: CalendarEvent, runs: Sequence[PrintedRun]) -> Cycle | None:
@@ -122,9 +111,7 @@ def main(archive: Archive | None = None, today: date | None = None) -> None:
         raise ValueError(f"No schedule PDF after {newest.cycle}, which has ended")
     earlier = [run for run in committed if run.cycle != newest.cycle]
     refresh(archive, listing.calendars, [*earlier, newest], today)
-    resplit_names(archive)
-    hold_new_people(archive)
-    archive.xray_cycles.save(xray_cycles(archive))
+    save_derived(archive)
 
 
 if __name__ == "__main__":
