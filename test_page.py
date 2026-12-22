@@ -60,6 +60,7 @@ class SchedulesPageTests(unittest.TestCase):
             ([*run28, run28[0].replace("v1", "v1.1")], HUTCHES, "Unreadable run sch"),
             (run28, [*HUTCHES, ("New Hutch", "new")], "Unknown hutch"),
             (run28, without_mfx, r"Missing hutch calendars: \['MFX'\]"),
+            (run28, [*without_mfx, ("MFX", "xpp")], "Two hutches share"),
             (run28, [*HUTCHES, ("MFX", "other")], "Several MFX calendars"),
             (run28, [*HUTCHES, ("New Hutch", "a@b")], "Unreadable New-Hutch calendar"),
         ]:

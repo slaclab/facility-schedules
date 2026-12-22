@@ -1,13 +1,14 @@
 import json
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 
 import pymupdf
 from pydantic import ValidationError
 
+from fixtures import add_table, run, slot
 from models import (
-    PDF_ROOT,
     Category,
     Endstation,
     IdentityMatch,
@@ -41,36 +42,16 @@ ENTRY = {
 
 def roster_json(entries: list[dict]) -> Roster:
     return Roster.model_validate_json(
-        json.dumps(
-            {
-                "schema_version": 1,
-                "facility": "lcls",
-                "cycle": "run27",
-                "source": {"schedule": PDF_ROOT + "2026-11/example.pdf"},
-                "columns": COLUMNS,
-                "entries": entries,
-            }
-        )
+        json.dumps({"columns": COLUMNS, "entries": entries})
     )
 
 
 def table_pdf(pages: list[list[list[str]]], ruled: bool) -> bytes:
-    with pymupdf.open() as doc:
-        doc.new_page()  # The grid page.
+    with pymupdf.open() as document:
+        document.new_page()  # The grid page.
         for rows in pages:
-            page = doc.new_page(width=800, height=400)
-            edges = [20, 120, 260, 360, 580, 680, 780][: len(rows[0]) + 1]
-            for i, row in enumerate(rows):
-                top = 40 + i * 30
-                for left, text in zip(edges, row):
-                    page.insert_text((left + 4, top + 20), text, fontsize=9)
-                page.draw_line((edges[0], top), (edges[-1], top))
-            bottom = 40 + len(rows) * 30
-            page.draw_line((edges[0], bottom), (edges[-1], bottom))
-            if ruled:
-                for x in edges:
-                    page.draw_line((x, 40), (x, bottom))
-        return doc.tobytes()
+            add_table(document, rows, ruled)
+        return document.tobytes()
 
 
 class RosterTests(unittest.TestCase):
@@ -126,7 +107,7 @@ class RosterTests(unittest.TestCase):
             self.assertIsNone(person(missing))
 
     def test_ruled_table_continues_across_pages(self):
-        header, entries = parse_roster(
+        roster = parse_roster(
             table_pdf(
                 [
                     [
@@ -145,8 +126,8 @@ class RosterTests(unittest.TestCase):
                 ruled=True,
             )
         )
-        self.assertEqual(header, COLUMNS)
-        first, second = entries
+        self.assertEqual(roster.columns, COLUMNS)
+        first, second = roster.entries
         self.assertEqual(
             (first.proposal_id, first.activity, first.instrument, first.endstation),
             ("L10282", None, Instrument.RIX, Endstation.CHEMRIXS),
@@ -157,7 +138,7 @@ class RosterTests(unittest.TestCase):
         self.assertEqual(second.category, Category.IH_COMM)
 
     def test_unruled_columns_come_from_word_gaps(self):
-        header, entries = parse_roster(
+        roster = parse_roster(
             table_pdf(
                 [
                     [
@@ -168,8 +149,10 @@ class RosterTests(unittest.TestCase):
                 ruled=False,
             )
         )
-        self.assertEqual(header, ["Proposal #", "Instrument", "Spokesperson", "Title"])
-        (only,) = entries
+        self.assertEqual(
+            roster.columns, ["Proposal #", "Instrument", "Spokesperson", "Title"]
+        )
+        (only,) = roster.entries
         self.assertEqual(only.title, "Charge modes in cuprates")
         self.assertEqual(only.spokesperson, person("Abbamonte, Peter"))
         self.assertEqual((only.point_of_contact, only.category), (None, None))
@@ -184,18 +167,13 @@ class RosterTests(unittest.TestCase):
             with self.subTest(entries=entries), self.assertRaises(ValidationError):
                 roster_json(entries)
 
-    def test_schema_version_true_is_not_one(self):
-        raw = roster_json([ENTRY]).model_dump(mode="json") | {"schema_version": True}
-        with self.assertRaisesRegex(ValidationError, "schema_version"):
-            Roster.model_validate_json(json.dumps(raw))
-
     def test_committed_rosters(self):
-        rosters = Archive().rosters.all()
-        self.assertTrue(rosters)
+        runs = Archive().runs.all()
+        self.assertTrue(runs)
         people = [
             row.spokesperson
-            for roster in rosters
-            for row in roster.entries
+            for run in runs
+            for row in run.roster.entries
             if row.spokesperson
         ]
         splits = printed_splits(people)
@@ -203,7 +181,7 @@ class RosterTests(unittest.TestCase):
             with self.subTest(name=someone.name):
                 self.assertEqual(person(someone.name, splits), someone)
         names = {cycle.name for cycle in Archive().xray_cycles.read().cycles}
-        self.assertLessEqual({roster.cycle for roster in rosters}, names)
+        self.assertLessEqual({run.cycle for run in runs}, names)
 
 
 ORCID = "0000-0002-1825-0097"
@@ -265,7 +243,10 @@ class PeopleTests(unittest.TestCase):
                 ENTRY | {"spokesperson": person(name).model_dump()}
                 for name in ("Carberry, Josiah", "Lovelace, Ada", "Ada Lovelace")
             ]
-            archive.rosters.save(roster_json(entries))
+            may = date(2027, 5, 1)
+            run27 = run("run27", [may], slot("1012510", may))
+            roster = roster_json(entries)
+            archive.runs.save(run27.model_copy(update={"roster": roster}))
             # A second pass changes nothing.
             for _ in range(2):
                 hold_new_people(archive)
@@ -286,8 +267,8 @@ class PeopleTests(unittest.TestCase):
         found = Archive().people.read()
         printed = {
             someone.name
-            for roster in Archive().rosters.all()
-            for row in roster.entries
+            for run in Archive().runs.all()
+            for row in run.roster.entries
             for someone in (row.spokesperson, row.point_of_contact)
             if someone
         }

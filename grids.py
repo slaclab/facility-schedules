@@ -10,17 +10,13 @@ import pymupdf
 
 from models import (
     Beam,
-    Cycle,
     Grid,
     GridSlot,
-    ScheduleSource,
     Shift,
     Station,
     station,
 )
 from proposals import glued_proposals
-from store import Archive
-from web import download
 
 HEADER_TOLERANCE = 1
 WHITE = (1.0, 1.0, 1.0)
@@ -298,7 +294,7 @@ def join_wraps(segments: list[Segment]) -> list[Segment]:
     return joined
 
 
-def parse_grid(data: bytes, cycle: Cycle, url: str) -> Grid:
+def parse_grid(data: bytes) -> Grid:
     with pymupdf.open(stream=data, filetype="pdf") as document:
         words = page_words(document[0])
         fills = page_fills(document[0])
@@ -325,37 +321,4 @@ def parse_grid(data: bytes, cycle: Cycle, url: str) -> Grid:
             )
         )
     slots.sort(key=lambda s: (s.first_day, s.beam, s.shift, s.last_day))
-    return Grid(
-        schema_version=1,
-        facility="lcls",
-        cycle=cycle,
-        source=ScheduleSource(schedule=url),
-        months=[month.first for month in months],
-        slots=slots,
-    )
-
-
-def fetch_grid(cycle: Cycle, url: str) -> Grid:
-    grid = parse_grid(download(url, cycle, "application/pdf"), cycle, url)
-    if not any(slot.proposal_id for slot in grid.slots):
-        raise ValueError(f"{cycle}: no proposals in the grid")
-    return grid
-
-
-def pinned_pdfs(archive: Archive) -> dict[Cycle, str]:
-    """Every run's PDF URL; a changed pin in history.json replaces the grid's."""
-    pins = {grid.cycle: grid.source.schedule for grid in archive.grids.all()}
-    history = archive.history.read().cycles
-    return pins | {cycle: source.url for cycle, source in history.items()}
-
-
-def main() -> None:
-    archive = Archive()
-    for cycle, url in pinned_pdfs(archive).items():
-        grid = fetch_grid(cycle, url)
-        archive.grids.save(grid)
-        print(f"{cycle}: {len(grid.slots)} slots")
-
-
-if __name__ == "__main__":
-    main()
+    return Grid(months=[month.first for month in months], slots=slots)

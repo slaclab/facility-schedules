@@ -4,19 +4,15 @@ from itertools import pairwise
 
 from pydantic import ValidationError
 
-from evidence import build_schedule
+from evidence import label_events
 from models import (
-    LCLS,
     ROOT,
     SCHEMAS,
-    ActiveConfig,
-    CalendarEvent,
     ScheduleCycles,
     schema,
 )
 from store import Archive
 from sync import xray_cycles
-from test_sync import SETTINGS
 
 
 class RepositoryTests(unittest.TestCase):
@@ -52,52 +48,25 @@ class RepositoryTests(unittest.TestCase):
                     json.dumps({"name": "Example", "cycles": cycles})
                 )
 
-    def test_repository_config(self):
+    def test_every_run_is_a_listed_cycle(self):
         archive = Archive()
-        active, history = archive.active.read(), archive.history.read()
-        self.assertLessEqual(history.end_exclusive, active.start)
-        self.assertNotIn(active.cycle, history.cycles)
-        ScheduleCycles.model_validate_json((LCLS / "mev-ued/cycles.json").read_bytes())
+        archive.ued_cycles.read()
         names = {cycle.name for cycle in archive.xray_cycles.read().cycles}
-        self.assertIn(active.cycle, names)
-        self.assertLessEqual(set(history.cycles), names)
-        self.assertLessEqual(set(archive.schedules.cycles()), names)
+        self.assertLessEqual(set(archive.history.read().cycles), names)
+        self.assertLessEqual(set(archive.runs.cycles()), names)
 
-    def test_invalid_refresh_settings(self):
-        for change in [
-            {"cycle": "../run27"},
-            {"pdf": "../example.pdf"},
-            {"start": SETTINGS["end_exclusive"]},
-            {"calendars": {"unknown": "a"}},
-            {"calendars": {"MFX": "a", "CXI": "a"}},
-            {"unexpected": 1},
-        ]:
-            with self.subTest(change=change), self.assertRaises(ValidationError):
-                ActiveConfig.model_validate_json(json.dumps(SETTINGS | change))
+    def test_history_ends_before_the_newest_run(self):
+        history, newest = Archive().history.read(), Archive().runs.all()[-1]
+        self.assertLessEqual(history.end_exclusive, newest.grid.window.start)
+        self.assertNotIn(newest.cycle, history.cycles)
 
     def test_committed_evidence_follows_committed_grids(self):
-        archive = Archive()
-        flags = archive.history.read().instrument_flags
-        schedules = archive.schedules.all()
-        self.assertTrue(schedules)
-        for schedule in schedules:
-            with self.subTest(cycle=schedule.cycle):
-                grid = archive.grids.read(schedule.cycle)
-                self.assertEqual(grid.source, schedule.source)
-                events = [
-                    CalendarEvent.model_validate(
-                        event.model_dump(exclude={"cycle_evidence", "quality_flags"})
-                    )
-                    for event in schedule.events
-                ]
-                rebuilt = build_schedule(grid, events)
-                self.assertEqual(
-                    [(e.cycle_evidence, e.quality_flags) for e in schedule.events],
-                    [
-                        (e.cycle_evidence, e.quality_flags + flags.get(e.id, []))
-                        for e in rebuilt.events
-                    ],
-                )
+        flags = Archive().history.read().instrument_flags
+        runs = Archive().runs.all()
+        self.assertTrue(runs)
+        for run in runs:
+            with self.subTest(cycle=run.cycle):
+                self.assertEqual(run.events, label_events(run.grid, run.events, flags))
 
     def test_committed_cycle_dates_follow_schedules_and_rosters(self):
         committed = Archive().xray_cycles.read()

@@ -7,23 +7,20 @@ from types import MappingProxyType
 
 import pymupdf
 
-from grids import page_words, pinned_pdfs
+from grids import page_words
 from models import (
     Category,
-    Cycle,
     Identity,
     IdentityMatch,
     People,
     Person,
     Roster,
     RosterEntry,
-    ScheduleSource,
     Station,
     station,
 )
 from proposals import proposal_number
 from store import Archive
-from web import download
 
 
 class Column(Enum):
@@ -104,16 +101,6 @@ def printed_splits(people: Iterable[Person]) -> dict[str, str]:
     return splits
 
 
-def resplit(roster: Roster, splits: Mapping[str, str]) -> Roster:
-    entries = [
-        row.model_copy(update={"spokesperson": person(row.spokesperson.name, splits)})
-        if row.spokesperson
-        else row
-        for row in roster.entries
-    ]
-    return roster.model_copy(update={"entries": entries})
-
-
 def contact(name: str) -> Person | None:
     if not name or NOBODY.fullmatch(name):
         return None
@@ -174,7 +161,7 @@ def page_rows(page: pymupdf.Page) -> list[list[str]]:
     return [[clean(c) for c in row] for t in tables for row in t.extract()]
 
 
-def parse_roster(data: bytes) -> tuple[list[str], list[RosterEntry]]:
+def parse_roster(data: bytes) -> Roster:
     header: list[str] = []
     columns: list[Column] = []
     entries = []
@@ -192,33 +179,23 @@ def parse_roster(data: bytes) -> tuple[list[str], list[RosterEntry]]:
                 entries.append(entry(dict(zip(columns, row, strict=True))))
     if not entries:
         raise ValueError("No roster rows")
-    return header, entries
+    return Roster(columns=header, entries=entries)
 
 
-def fetch_roster(cycle: Cycle, url: str) -> Roster:
-    header, entries = parse_roster(download(url, cycle, "application/pdf"))
-    return Roster(
-        schema_version=1,
-        facility="lcls",
-        cycle=cycle,
-        source=ScheduleSource(schedule=url),
-        columns=header,
-        entries=entries,
-    )
-
-
-def save_rosters(archive: Archive, fetched: list[Roster]) -> None:
-    rosters = {roster.cycle: roster for roster in [*archive.rosters.all(), *fetched]}
-    # A new run's splits fix earlier rosters.
+def resplit_names(archive: Archive) -> None:
+    """Splits each spokesperson's name the way any run prints it."""
+    runs = archive.runs.all()
     splits = printed_splits(
         row.spokesperson
-        for roster in rosters.values()
-        for row in roster.entries
+        for run in runs
+        for row in run.roster.entries
         if row.spokesperson
     )
-    for roster in rosters.values():
-        archive.rosters.save(resplit(roster, splits))
-        print(f"{roster.cycle}: {len(roster.entries)} entries")
+    for run in runs:
+        for row in run.roster.entries:
+            if row.spokesperson:
+                row.spokesperson = person(row.spokesperson.name, splits)
+        archive.runs.save(run)
 
 
 def hold_new_people(archive: Archive) -> None:
@@ -230,8 +207,8 @@ def hold_new_people(archive: Archive) -> None:
     reviewed = [p for p in people if p.match != IdentityMatch.UNREVIEWED]
     known = {name for someone in reviewed for name in someone.roster_names}
     printed: dict[str, Person] = {}
-    for roster in archive.rosters.all():
-        for row in roster.entries:
+    for run in archive.runs.all():
+        for row in run.roster.entries:
             # The spokesperson column splits a full name; the contact one doesn't.
             for someone in (row.point_of_contact, row.spokesperson):
                 if not someone or someone.name in known:
@@ -258,14 +235,3 @@ def hold_new_people(archive: Archive) -> None:
         People(schema_version=1, facility="lcls", people=[*reviewed, *unreviewed])
     )
     print(f"people: {len(unreviewed)} unreviewed")
-
-
-def main() -> None:
-    archive = Archive()
-    pins = pinned_pdfs(archive)
-    save_rosters(archive, [fetch_roster(cycle, url) for cycle, url in pins.items()])
-    hold_new_people(archive)
-
-
-if __name__ == "__main__":
-    main()

@@ -6,13 +6,12 @@ from pathlib import Path
 from calendars import fetch_events
 from evidence import (
     Cell,
-    build_schedule,
     event_cells,
     event_days,
+    label_events,
     slot_cells,
     xray_slots,
 )
-from grids import fetch_grid
 from models import (
     ROOT,
     CalendarEvent,
@@ -20,13 +19,16 @@ from models import (
     CycleEvidence,
     Grid,
     GridSlot,
+    InstrumentFlags,
     Model,
     Proposal,
-    Schedule,
+    ScheduleEvent,
     Shift,
     Window,
     midnight,
 )
+from page import fetch_listing
+from runs import fetch_run, with_events
 from store import Archive, File, RunFiles
 
 
@@ -96,7 +98,7 @@ def beamtime(grid: Grid) -> Window:
 
 def partition(
     grids: dict[Cycle, Grid], events: list[CalendarEvent]
-) -> tuple[dict[Cycle, Schedule], list[UnassignedEvent]]:
+) -> tuple[dict[Cycle, list[CalendarEvent]], list[UnassignedEvent]]:
     windows = {cycle: beamtime(grid) for cycle, grid in grids.items()}
     proposals: dict[Proposal | None, list[Cycle]] = defaultdict(list)
     for cycle, grid in grids.items():
@@ -131,18 +133,19 @@ def partition(
             assigned[eligible[0]].append(event)
             continue
         unassigned.append(UnassignedEvent(reason=reason, event=event))
-    schedules = {
-        cycle: build_schedule(grid, assigned[cycle])
-        for cycle, grid in grids.items()
-        if assigned[cycle]
-    }
-    return schedules, unassigned
+    return assigned, unassigned
 
 
 def compare(
-    grids: dict[Cycle, Grid], events: list[CalendarEvent]
-) -> tuple[dict[Cycle, Schedule], Report]:
-    schedules, unassigned = partition(grids, events)
+    grids: dict[Cycle, Grid],
+    events: list[CalendarEvent],
+    flags: InstrumentFlags | None = None,
+) -> tuple[dict[Cycle, list[ScheduleEvent]], Report]:
+    assigned, unassigned = partition(grids, events)
+    labelled = {
+        cycle: label_events(grid, assigned[cycle], flags)
+        for cycle, grid in grids.items()
+    }
     covered: dict[Proposal | None, set[Cell]] = defaultdict(set)
     for event in events:
         covered[event.proposal_id].update(event_cells(event))
@@ -163,7 +166,7 @@ def compare(
             if (reason := slot_gap(slot, covered))
         ]
         discrepancies += gaps
-        candidates = schedules[cycle].events if cycle in schedules else []
+        candidates = labelled[cycle]
         cycles[cycle] = CycleSummary(
             first_day=min(slot.first_day for slot in printed),
             last_day=max(slot.last_day for slot in printed),
@@ -180,7 +183,7 @@ def compare(
         pdf_discrepancies=discrepancies,
         unassigned=unassigned,
     )
-    return schedules, report
+    return labelled, report
 
 
 def main(root: Path = ROOT) -> None:
@@ -189,26 +192,29 @@ def main(root: Path = ROOT) -> None:
         raise SystemExit("Move the previous review directory before regenerating")
     archive = Archive(root / "lcls")
     history = archive.history.read()
-    active = archive.active.read()
-    if history.end_exclusive > active.start or active.cycle in history.cycles:
-        raise ValueError("History intersects the active cycle")
-    grids = {
-        cycle: fetch_grid(cycle, source.url) for cycle, source in history.cycles.items()
+    newest = archive.runs.all()[-1]
+    if (
+        history.end_exclusive > newest.grid.window.start
+        or newest.cycle in history.cycles
+    ):
+        raise ValueError(f"History intersects {newest.cycle}")
+    calendars = fetch_listing().calendars
+    runs = {
+        cycle: fetch_run(cycle, source.url) for cycle, source in history.cycles.items()
     }
     events = fetch_events(
-        active.calendars, midnight(history.start), midnight(history.end_exclusive)
+        calendars, midnight(history.start), midnight(history.end_exclusive)
     )
-    schedules, report = compare(grids, events)
+    grids = {cycle: run.grid for cycle, run in runs.items()}
+    labelled, report = compare(grids, events, history.instrument_flags)
     File(output / "report.json", Report).save(report)
-    empty = sorted(grids.keys() - schedules.keys())
+    empty = sorted(cycle for cycle in runs if not labelled[cycle])
     if empty:
         raise SystemExit(
             f"No candidates for {', '.join(empty)}; see review/report.json"
         )
-    for schedule in schedules.values():
-        for event in schedule.events:
-            event.quality_flags.extend(history.instrument_flags.get(event.id, []))
-        RunFiles(output, Schedule).save(schedule)
+    for cycle, run in runs.items():
+        RunFiles(output).save(with_events(run, labelled[cycle]))
     print(f"{len(events)} events, {len(report.unassigned)} unassigned")
     print(f"{len(report.pdf_discrepancies)} PDF discrepancies; see review/report.json")
 

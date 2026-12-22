@@ -186,19 +186,6 @@ class PdfSource(Model):
         return PDF_ROOT + self.pdf
 
 
-class ActiveConfig(PdfSource, Window):
-    cycle: Cycle
-    calendars: dict[
-        CalendarName, Annotated[str, Field(pattern=r"^[a-zA-Z0-9_-]+$")]
-    ] = Field(min_length=1)
-
-    @model_validator(mode="after")
-    def distinct_sources(self) -> Self:
-        if len(set(self.calendars.values())) != len(self.calendars):
-            raise ValueError("Duplicate calendar source")
-        return self
-
-
 class CycleEvidence(StrEnum):
     PDF_DATE = "pdf_date"
     PDF_PROPOSAL = "pdf_proposal"
@@ -221,11 +208,12 @@ InstrumentFlag = Literal[
 ]
 
 
+InstrumentFlags = dict[UUID, Annotated[list[InstrumentFlag], Field(min_length=1)]]
+
+
 class HistoryConfig(Window):
     cycles: dict[Cycle, PdfSource] = Field(min_length=1)
-    instrument_flags: dict[
-        UUID, Annotated[list[InstrumentFlag], Field(min_length=1)]
-    ] = Field(default_factory=dict)
+    instrument_flags: InstrumentFlags = Field(default_factory=dict)
 
 
 class Instrument(StrEnum):
@@ -334,22 +322,6 @@ class ScheduleSource(Model):
         return self.schedule.removeprefix(PDF_ROOT)
 
 
-class Schedule(Document):
-    cycle: Cycle
-    timezone: Literal["America/Los_Angeles"]
-    source: ScheduleSource
-    events: list[ScheduleEvent] = Field(min_length=1)
-
-    @model_validator(mode="after")
-    def unique_ids(self) -> Self:
-        ids = set()
-        for event in self.events:
-            if event.id in ids:
-                raise ValueError(f"{event.label}: duplicate event id")
-            ids.add(event.id)
-        return self
-
-
 class Shift(StrEnum):
     DAY = "day"
     NIGHT = "night"
@@ -382,9 +354,7 @@ class GridSlot(Model):
         return self
 
 
-class Grid(Document):
-    cycle: Cycle
-    source: ScheduleSource
+class Grid(Model):
     # Months the grid prints; Run 21 skips six.
     months: list[CalendarMonth] = Field(min_length=1)
     slots: list[GridSlot] = Field(min_length=1)
@@ -434,11 +404,33 @@ class RosterEntry(Model):
         return self
 
 
-class Roster(Document):
-    cycle: Cycle
-    source: ScheduleSource
+class Roster(Model):
     columns: list[str] = Field(min_length=4)
     entries: list[RosterEntry] = Field(min_length=1)
+
+
+class PrintedRun(Document):
+    """What a run's schedule PDF says: its grid and the proposal table below."""
+
+    cycle: Cycle
+    source: ScheduleSource
+    grid: Grid
+    roster: Roster
+
+
+class Run(PrintedRun):
+    timezone: Literal["America/Los_Angeles"]
+    # Empty until the calendars fill in.
+    events: list[ScheduleEvent]
+
+    @model_validator(mode="after")
+    def unique_ids(self) -> Self:
+        ids = set()
+        for event in self.events:
+            if event.id in ids:
+                raise ValueError(f"{event.label}: duplicate event id")
+            ids.add(event.id)
+        return self
 
 
 def check_orcid(value: str) -> str:
@@ -507,10 +499,8 @@ def schema(model: type[Model]) -> dict[str, object]:
 
 
 SCHEMAS: dict[str, type[Model]] = {
-    "schedule.json": Schedule,
+    "run.json": Run,
     "cycles.json": ScheduleCycles,
-    "roster.json": Roster,
-    "grid.json": Grid,
     "people.json": People,
 }
 

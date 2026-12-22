@@ -2,20 +2,16 @@ import unittest
 from datetime import date, datetime
 from uuid import NAMESPACE_URL, uuid5
 
-from evidence import Cell, build_schedule, cycle_period, event_cells
+from evidence import Cell, cycle_period, event_cells, label_events
+from fixtures import roster, run, slot
 from models import (
     PACIFIC,
-    PDF_ROOT,
-    Beam,
     CalendarEvent,
     Grid,
     GridSlot,
     Instrument,
-    ScheduleSource,
     Shift,
 )
-
-PDF_URL = PDF_ROOT + "2026-11/example.pdf"
 
 
 def local(day: int, hour: int, month: int = 9) -> datetime:
@@ -54,29 +50,17 @@ class GridEvidenceTests(unittest.TestCase):
                 )
 
     def test_evidence_and_disagreement_follow_the_bars(self):
-        def slot(proposal, instrument, shift, first, last=None) -> GridSlot:
-            return GridSlot(
-                beam=Beam.LCLS_NC,
-                shift=shift,
-                instrument=instrument,
-                endstation=None,
-                proposal_id=proposal,
-                activity=None,
-                first_day=date(2026, 9, first),
-                last_day=date(2026, 9, last or first),
-            )
+        def bar(proposal, instrument, shift, first, last=None) -> GridSlot:
+            days = date(2026, 9, first), date(2026, 9, last or first)
+            return slot(proposal, *days, shift=shift, instrument=instrument)
 
         grid = Grid(
-            schema_version=1,
-            facility="lcls",
-            cycle="run27",
-            source=ScheduleSource(schedule=PDF_URL),
             months=[date(2026, 9, 1)],
             slots=[
-                slot("1012510", Instrument.MFX, Shift.DAY, 1, 2),
-                slot("1012510", Instrument.CXI, Shift.NIGHT, 3),
-                slot("1012511", Instrument.CXI, Shift.NIGHT, 5),
-                slot("1012512", None, Shift.DAY, 7),
+                bar("1012510", Instrument.MFX, Shift.DAY, 1, 2),
+                bar("1012510", Instrument.CXI, Shift.NIGHT, 3),
+                bar("1012511", Instrument.CXI, Shift.NIGHT, 5),
+                bar("1012512", None, Shift.DAY, 7),
             ],
         )
         cases = [
@@ -92,39 +76,26 @@ class GridEvidenceTests(unittest.TestCase):
             (None, local(11, 9), local(11, 21), "date_only", []),
         ]  # fmt: skip
         events = [calendar_event(*case[:3]) for case in cases]
-        schedule = build_schedule(grid, events)
+        rows = label_events(grid, events)
         self.assertEqual(
-            [(e.cycle_evidence, e.quality_flags) for e in schedule.events],
+            [(e.cycle_evidence, e.quality_flags) for e in rows],
             [(evidence, flags) for *_, evidence, flags in cases],
         )
 
 
 class CyclePeriodTests(unittest.TestCase):
     def period(
-        self, slots, events, roster=frozenset({"1012510", "1012511"})
+        self, slots, events, proposals=("1012510", "1012511")
     ) -> tuple[datetime | None, datetime | None]:
-        grid = Grid(
-            schema_version=1,
-            facility="lcls",
-            cycle="run27",
-            source=ScheduleSource(schedule=PDF_URL),
-            months=[date(2026, month, 1) for month in (9, 10, 11)],
-            slots=[
-                GridSlot(
-                    beam=Beam.LCLS_NC,
-                    shift=shift,
-                    instrument=Instrument.MFX,
-                    endstation=None,
-                    proposal_id=proposal,
-                    activity=None,
-                    first_day=first,
-                    last_day=last,
-                )
-                for proposal, shift, first, last in slots
-            ],
+        months = [date(2026, month, 1) for month in (9, 10, 11)]
+        bars = [
+            slot(proposal, first, last, shift) for proposal, shift, first, last in slots
+        ]
+        printed = run("run27", months, *bars)
+        rows = label_events(printed.grid, [calendar_event(*event) for event in events])
+        period = cycle_period(
+            printed.model_copy(update={"events": rows, "roster": roster(*proposals)})
         )
-        schedule = build_schedule(grid, [calendar_event(*event) for event in events])
-        period = cycle_period(schedule, grid, set(roster))
         return period.start_time, period.end_time
 
     def test_cycle_spans_the_shifts_the_grid_and_a_calendar_agree_on(self):
@@ -147,7 +118,7 @@ class CyclePeriodTests(unittest.TestCase):
             (None, local(9, 6), local(9, 18)),
         ]
         self.assertEqual(self.period(slots, events), (local(3, 6), local(6, 6)))
-        self.assertEqual(self.period(slots, events, set()), (None, None))
+        self.assertEqual(self.period(slots, events, ["1010000"]), (None, None))
 
     def test_only_full_shifts_set_the_shift_times(self):
         slots = [("1012510", Shift.DAY, date(2026, 9, 1), date(2026, 9, 3))]

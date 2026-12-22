@@ -5,49 +5,33 @@ import unittest
 from datetime import date
 from functools import cache
 from pathlib import Path
-from typing import get_args
 from unittest.mock import patch
 from uuid import UUID
 
 from pydantic import ValidationError
 from urllib3 import HTTPResponse
 
-from grids import fetch_grid
+from fixtures import COLUMNS, PDF_URL, add_table, run, slot
 from models import (
     LCLS,
     PDF_ROOT,
-    ActiveConfig,
     Beam,
     CalendarName,
     CycleEvidence,
     CyclePeriod,
-    Grid,
-    GridSlot,
     IdentityMatch,
-    Instrument,
-    Roster,
-    RosterEntry,
-    Schedule,
+    Run,
     ScheduleCycles,
-    ScheduleSource,
-    Shift,
 )
 from page import SCHEDULES
-from rosters import person
+from runs import fetch_run
 from store import Archive
 from sync import main, owning_cycle, refresh
 from test_evidence import calendar_event, local
 from test_grids import RED, Sheet
 from test_page import HUTCHES, schedules_page
 
-SETTINGS = {
-    "cycle": "run27",
-    "pdf": "2026-11/example.pdf",
-    "start": "2026-09-01",
-    "end_exclusive": "2027-06-01",
-    "calendars": {"MFX": "example"},
-}
-CONFIG = ActiveConfig.model_validate_json(json.dumps(SETTINGS))
+CALENDARS = {"MFX": "example"}
 EVENT = """UID:internal-id
 LAST-MODIFIED:20260831T220000Z
 DTSTART:20260901T070000Z
@@ -61,16 +45,35 @@ def printed(label: str) -> bytes:
     sheet = Sheet()
     day, _ = sheet.month(date(2026, 9, 1), ["Day", "Night"])
     sheet.bar(day, 1, 1, RED, (1, label))
-    # The rest of CONFIG's window.
+    # The rest of Run 27.
     for month in range(9, 17):
         sheet.month(date(2026 + month // 12, month % 12 + 1, 1), ["Day", "Night"])
     sheet.legend({"MFX": RED})
+    add_table(sheet.doc, [COLUMNS, ["1012510", "Linda Young", "Example", "MFX"]])
     return sheet.pdf()
 
 
 def pdf(label: str = "1012510") -> HTTPResponse:
     return HTTPResponse(
         status=200, headers={"Content-Type": "application/pdf"}, body=printed(label)
+    )
+
+
+def respond(method: str, url: str, event: str = EVENT, **options) -> HTTPResponse:
+    """Serves a schedules page, its PDF, and one event on the MFX calendar."""
+    if url == SCHEDULES:
+        return page("2026-11/LCLS_Run27_Schedule-v1.pdf")
+    if url.endswith(".pdf"):
+        return pdf()
+    return feed(event) if "page-mfx" in url else feed()
+
+
+def page(pdf: str) -> HTTPResponse:
+    hutches = [(label, f"page-{source}") for label, source in HUTCHES]
+    return HTTPResponse(
+        status=200,
+        headers={"Content-Type": "text/html; charset=UTF-8"},
+        body=schedules_page([PDF_ROOT + pdf], hutches).encode(),
     )
 
 
@@ -86,6 +89,11 @@ def feed(*events: str) -> HTTPResponse:
     )
 
 
+def reprint(run: Run, cycle: str | None = None, **grid: object) -> Run:
+    changes = {"cycle": cycle or run.cycle, "grid": run.grid.model_copy(update=grid)}
+    return run.model_copy(update=changes)
+
+
 class SnapshotTests(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
@@ -94,10 +102,10 @@ class SnapshotTests(unittest.TestCase):
         self.archive = Archive(self.directory)
         self.request = self.enterContext(patch("urllib3.request"))
 
-    def refresh(self, config: ActiveConfig) -> Path:
-        grid = fetch_grid(config.cycle, config.url)
-        refresh(self.archive, config.calendars, [grid], config.start)
-        return self.archive.schedules.path(config.cycle)
+    def refresh(self, calendars: dict[CalendarName, str] = CALENDARS) -> Path:
+        run27 = fetch_run("run27", PDF_URL)
+        refresh(self.archive, calendars, [run27], date(2026, 9, 1))
+        return self.archive.runs.path("run27")
 
     def test_private_fields_never_reach_the_snapshot(self):
         self.request.side_effect = [
@@ -110,10 +118,12 @@ class SnapshotTests(unittest.TestCase):
                 EVENT,
             ),
         ]
-        path = self.refresh(CONFIG)
-        archived = Schedule.model_validate_json(path.read_bytes())
+        path = self.refresh()
+        archived = Run.model_validate_json(path.read_bytes())
         self.assertEqual(archived.cycle, path.stem)
         snapshot = json.loads(path.read_text())
+        self.assertEqual(snapshot.pop("grid")["months"][0], "2026-09")
+        self.assertEqual(len(snapshot.pop("roster")["entries"]), 1)
         self.assertEqual(UUID(snapshot["events"][0].pop("id")).version, 5)
         self.assertEqual(
             snapshot,
@@ -148,7 +158,7 @@ class SnapshotTests(unittest.TestCase):
                 f"DTSTART:{start}\nDTEND:{end}\nSUMMARY:{summary}",
             )
 
-        config = CONFIG.model_copy(update={"calendars": {"MFX": "a", "CXI": "b"}})
+        calendars = {"MFX": "a", "CXI": "b"}
         # The no-proposal day ends last, hiding the shift from a naive sweep.
         day = event("day", "20260901T070000Z", "20260902T070000Z", "MFX checkout")
         repeat = event("repeat", "20260901T080000Z", "20260901T090000Z", "1012510")
@@ -160,7 +170,7 @@ class SnapshotTests(unittest.TestCase):
             feed(later, rival, repeat, day, EVENT),
             feed(other),
         ]
-        path = self.refresh(config)
+        path = self.refresh(calendars)
         events = json.loads(path.read_text())["events"]
         self.assertEqual(
             [(e["calendar"], e["proposal_id"], e["quality_flags"]) for e in events],
@@ -194,7 +204,7 @@ RECURRENCE-ID;TZID=America/Los_Angeles:20261104T060000
 STATUS:CANCELLED""",
             ),
         ]
-        path = self.refresh(CONFIG)
+        path = self.refresh()
         events = json.loads(path.read_text())["events"]
         self.assertEqual(events[-1]["last_modified"], "2026-11-02T21:00:00+00:00")
         self.assertEqual(
@@ -218,9 +228,9 @@ STATUS:CANCELLED""",
             pdf(),
             feed(moved, series, exception),
         ]
-        path = self.refresh(CONFIG)
+        path = self.refresh()
         old = json.loads(path.read_text())["events"]
-        self.refresh(CONFIG)
+        self.refresh()
         new = json.loads(path.read_text())["events"]
         self.assertEqual(len({e["id"] for e in old}), 3)
         self.assertCountEqual([e["id"] for e in old], [e["id"] for e in new])
@@ -245,7 +255,7 @@ DTEND;TZID=America/Los_Angeles:20270313T060000
 RRULE:FREQ=DAILY;COUNT=2""",
             ),
         ]
-        path = self.refresh(CONFIG)
+        path = self.refresh()
         self.assertEqual(
             [e["end"] for e in json.loads(path.read_bytes())["events"]],
             [
@@ -268,7 +278,7 @@ RRULE:FREQ=DAILY;COUNT=2""",
                     pdf(),
                     feed(moved, single, kept, master + "\nSTATUS:CANCELLED"),
                 ]
-                path = self.refresh(CONFIG)
+                path = self.refresh()
                 rows = json.loads(path.read_bytes())["events"]
                 self.assertEqual(
                     [r["start"] for r in rows], ["2026-09-01T07:00:00+00:00"]
@@ -276,34 +286,30 @@ RRULE:FREQ=DAILY;COUNT=2""",
 
     def test_grid_without_proposals_preserves_previous_files(self):
         self.request.side_effect = [pdf(), feed(EVENT), pdf("COMM")]
-        path = self.refresh(CONFIG)
-        grid = self.directory / "grids/run27.json"
-        self.assertEqual(Grid.model_validate_json(grid.read_bytes()).cycle, "run27")
-        previous = path.read_bytes(), grid.read_bytes()
+        path = self.refresh()
+        previous = path.read_bytes()
         with self.assertRaisesRegex(ValueError, "no proposals in the grid"):
-            self.refresh(CONFIG)
-        self.assertEqual((path.read_bytes(), grid.read_bytes()), previous)
+            self.refresh()
+        self.assertEqual(path.read_bytes(), previous)
 
     def test_wrong_cycle_baseline_is_not_overwritten(self):
         self.request.side_effect = [pdf(), feed(EVENT), pdf(), feed(EVENT)]
-        path = self.refresh(CONFIG)
+        path = self.refresh()
         previous = path.read_bytes().replace(b"run27", b"run26")
         path.write_bytes(previous)
         with self.assertRaisesRegex(ValueError, "cycle"):
-            self.refresh(CONFIG)
+            self.refresh()
         self.assertEqual(path.read_bytes(), previous)
 
     def test_distinct_sources_and_deterministic_replays(self):
-        config = CONFIG.model_copy(
-            update={"calendars": {"qRIXS-SC": "a", "chemRIXS-NC": "b"}}
-        )
+        calendars = {"qRIXS-SC": "a", "chemRIXS-NC": "b"}
         other = EVENT.replace("internal-id", "other").replace(
             "1012510", "Commissioning"
         )
         previous = None
         for items in ([EVENT, other], [other, EVENT]):
             self.request.side_effect = [pdf(), feed(*items), feed(EVENT)]
-            path = self.refresh(config)
+            path = self.refresh(calendars)
             if previous:
                 self.assertEqual(path.read_bytes(), previous)
             previous = path.read_bytes()
@@ -316,9 +322,9 @@ RRULE:FREQ=DAILY;COUNT=2""",
         )
 
     def test_failed_or_incomplete_refresh_preserves_previous_file(self):
-        config = CONFIG.model_copy(update={"calendars": {"MFX": "a", "CXI": "b"}})
+        calendars = {"MFX": "a", "CXI": "b"}
         self.request.side_effect = [pdf(), feed(EVENT), feed(EVENT)]
-        path = self.refresh(config)
+        path = self.refresh(calendars)
         previous = path.read_bytes()
         for failure, message in [
             (HTTPResponse(status=400, body=b"private notes"), "CXI: HTTP 400"),
@@ -379,27 +385,27 @@ RRULE:FREQ=DAILY;COUNT=2""",
                 with self.assertRaisesRegex(
                     (RuntimeError, ValueError), message
                 ) as error:
-                    self.refresh(config)
+                    self.refresh(calendars)
                 self.assertNotIn("private notes", str(error.exception))
                 self.assertEqual(path.read_bytes(), previous)
 
     def test_zero_duration_is_not_beamtime(self):
         instant = EVENT.replace("internal-id", "instant").replace("190000Z", "070000Z")
         self.request.side_effect = [pdf(), feed(instant, EVENT)]
-        path = self.refresh(CONFIG)
+        path = self.refresh()
         events = json.loads(path.read_text())["events"]
         self.assertEqual([e["end"] for e in events], ["2026-09-01T19:00:00+00:00"])
         previous = path.read_bytes()
         self.request.side_effect = [pdf(), feed(instant)]
         with self.assertRaisesRegex(
-            ValueError, "now empty.*delete lcls/run27.json on main"
+            ValueError, r"now empty.*set events to \[\] in lcls/xray/run27.json"
         ):
-            self.refresh(CONFIG)
+            self.refresh()
         self.assertEqual(path.read_bytes(), previous)
-        # Deleting the snapshot accepts the cleared calendar.
-        path.unlink()
+        # Emptying the events accepts the cleared calendar.
+        path.write_text(json.dumps(json.loads(previous) | {"events": []}))
         self.request.side_effect = [pdf(), feed(instant)]
-        self.assertFalse(self.refresh(CONFIG).exists())
+        self.assertEqual(json.loads(self.refresh().read_bytes())["events"], [])
 
     def test_invalid_recurrence_is_not_silently_reinterpreted(self):
         for recurrence, field in [
@@ -418,25 +424,23 @@ RRULE:FREQ=DAILY;COUNT=2""",
             with self.subTest(recurrence=recurrence):
                 self.request.side_effect = [pdf(), feed(EVENT + "\n" + recurrence)]
                 with self.assertRaisesRegex(ValueError, field):
-                    self.refresh(CONFIG)
-                self.assertFalse((self.directory / "run27.json").exists())
+                    self.refresh()
+                self.assertEqual(self.archive.runs.cycles(), [])
 
     def test_reversed_series_starting_before_window_is_not_swapped(self):
         series = EVENT.replace("20260901", "20260831").replace("190000Z", "060000Z")
         self.request.side_effect = [pdf(), feed(series + "\nRRULE:FREQ=DAILY;COUNT=4")]
         with self.assertRaisesRegex(ValueError, "MFX 2026-08-31T07:00:00.*DTEND"):
-            self.refresh(CONFIG)
+            self.refresh()
 
     def test_reject_invalid_archives_without_echoing_values(self):
         self.request.side_effect = [pdf(), feed(EVENT)]
-        path = self.refresh(CONFIG)
+        path = self.refresh()
         schedule = json.loads(path.read_text())
         event = schedule["events"][0]
         label = "MFX 2026-09-01T07:00:00.*"
         with self.assertRaisesRegex(ValidationError, "schema_version"):
-            Schedule.model_validate_json(
-                json.dumps(schedule | {"schema_version": True})
-            )
+            Run.model_validate_json(json.dumps(schedule | {"schema_version": True}))
         for events, message in [
             ([event, event], label + "duplicate event id"),
             ([event | {"id": str(UUID(int=0))}], "UUIDv5"),
@@ -454,7 +458,7 @@ RRULE:FREQ=DAILY;COUNT=2""",
             with self.subTest(message=message):
                 raw = json.dumps(schedule | {"events": events})
                 with self.assertRaisesRegex(ValidationError, message) as error:
-                    Schedule.model_validate_json(raw)
+                    Run.model_validate_json(raw)
                 self.assertNotIn("private notes", str(error.exception))
 
 
@@ -478,39 +482,14 @@ class DiscoveryTests(unittest.TestCase):
         self.directory = Path(directory.name)
         self.archive = Archive(self.directory)
         self.request = self.enterContext(patch("urllib3.request"))
-        self.roster = self.enterContext(patch("sync.fetch_roster"))
-        self.archive.active.save(CONFIG)
-        shutil.copy(LCLS / "people.json", self.directory)
-        cycles = ScheduleCycles(name="X-ray", cycles=[CyclePeriod(name="run27")])
-        self.archive.xray_cycles.save(cycles)
-        # Run 27's grid prints through May 2027.
-        last = Grid(
-            schema_version=1,
-            facility="lcls",
-            cycle="run27",
-            source=ScheduleSource(schedule=PDF_ROOT + SETTINGS["pdf"]),
-            months=[date(2027, 5, 1)],
-            slots=[
-                GridSlot(
-                    beam=Beam.LCLS_NC,
-                    shift=Shift.DAY,
-                    instrument=Instrument.MFX,
-                    endstation=None,
-                    proposal_id="1012510",
-                    activity=None,
-                    first_day=date(2027, 5, 14),
-                    last_day=date(2027, 5, 14),
-                )
-            ],
+        self.archive.xray_cycles.save(
+            ScheduleCycles(name="X-ray", cycles=[CyclePeriod(name="run27")])
         )
-        self.archive.grids.save(last)
-
-    def page(self, pdf: str) -> HTTPResponse:
-        # Sources differ from active.json's, so refreshes must use the page.
-        hutches = [(label, f"page-{source}") for label, source in HUTCHES]
-        body = schedules_page([PDF_ROOT + pdf], hutches).encode()
-        headers = {"Content-Type": "text/html; charset=UTF-8"}
-        return HTTPResponse(status=200, headers=headers, body=body)
+        shutil.copy(LCLS / "people.json", self.directory)
+        may = date(2027, 5, 14)
+        # Run 27's grid prints through May 2027.
+        self.run27 = run("run27", [date(2027, 5, 1)], slot("1012510", may))
+        self.archive.runs.save(self.run27)
 
     def discover(self, today: date, events: tuple[str, ...] = FEED) -> list[str]:
         sheet = Sheet()
@@ -518,55 +497,28 @@ class DiscoveryTests(unittest.TestCase):
         sheet.bar(day, 3, 3, RED, (3, "1012511"))
         sheet.month(date(2027, 7, 1), ["Day", "Night"])
         sheet.legend({"MFX": RED})
+        row = ["1012511", "Countess Lovelace", "Example", "MFX"]
+        add_table(sheet.doc, [COLUMNS, row])
         headers = {"Content-Type": "application/pdf"}
-        grid = HTTPResponse(status=200, headers=headers, body=sheet.pdf())
+        printed = HTTPResponse(status=200, headers=headers, body=sheet.pdf())
 
         def respond(method: str, url: str, **options: object) -> HTTPResponse:
             if url == SCHEDULES:
-                return self.page(self.NEXT_PDF)
+                return page(self.NEXT_PDF)
             if url.endswith(".pdf"):
-                return grid
+                return printed
             return feed(*events) if "page-mfx" in url else feed()
 
         self.request.side_effect = respond
-        self.roster.return_value = Roster(
-            schema_version=1,
-            facility="lcls",
-            cycle="run28",
-            source=ScheduleSource(schedule=PDF_ROOT + self.NEXT_PDF),
-            columns=["Prop No", "Spokesperson", "Title", "Inst"],
-            entries=[
-                RosterEntry(
-                    proposal_id="1012511",
-                    activity=None,
-                    instrument=Instrument.MFX,
-                    endstation=None,
-                    spokesperson=person("Countess Lovelace"),
-                    title="Example",
-                )
-            ],
-        )
         main(self.archive, today)
         return [call.args[1] for call in self.request.call_args_list]
 
     def schedule(self, cycle: str) -> list[tuple[str | None, CycleEvidence]]:
-        schedule = self.archive.schedules.read(cycle)
-        return [(event.proposal_id, event.cycle_evidence) for event in schedule.events]
+        run = self.archive.runs.read(cycle)
+        return [(event.proposal_id, event.cycle_evidence) for event in run.events]
 
     def test_a_new_run_takes_over_while_the_last_one_finishes(self):
         urls = self.discover(date(2027, 5, 15))
-        self.assertEqual(
-            self.archive.active.read(),
-            ActiveConfig(
-                cycle="run28",
-                pdf=self.NEXT_PDF,
-                start=date(2027, 6, 1),
-                end_exclusive=date(2027, 8, 1),
-                calendars={
-                    name: f"page-{name.lower()}" for name in get_args(CalendarName)
-                },
-            ),
-        )
         # Run 27 reuses its committed grid.
         self.assertEqual(urls[:2], [SCHEDULES, PDF_ROOT + self.NEXT_PDF])
         self.assertEqual(len(urls), 2 + len(HUTCHES))
@@ -576,7 +528,6 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(self.schedule("run28"), [("1012511", pdf_date)])
         cycles = self.archive.xray_cycles.read()
         self.assertEqual([cycle.name for cycle in cycles.cycles], ["run27", "run28"])
-        self.assertEqual(self.archive.rosters.cycles(), ["run28"])
         listed = self.archive.people.read()
         self.assertEqual(
             [
@@ -590,12 +541,11 @@ class DiscoveryTests(unittest.TestCase):
     def test_a_finished_run_stops_refreshing(self):
         urls = self.discover(date(2027, 6, 10))
         self.assertEqual(len(urls), 2 + len(HUTCHES))
-        self.assertEqual(self.archive.schedules.cycles(), ["run28"])
+        self.assertEqual(self.archive.runs.read("run27"), self.run27)
 
     def test_a_shared_month_splits_where_the_new_run_starts(self):
         months = [date(2027, 5, 1), date(2027, 6, 1)]
-        run27 = self.archive.grids.read("run27")
-        self.archive.grids.save(run27.model_copy(update={"months": months}))
+        self.archive.runs.save(reprint(self.run27, months=months))
         # Run 28 starts June 3; that morning's small hours are still Run 27's.
         june = (
             (
@@ -620,7 +570,6 @@ class DiscoveryTests(unittest.TestCase):
                 )
 
     def test_months_the_grid_skips_are_left_out(self):
-        run27 = self.archive.grids.read("run27")
         # May 31's night shift runs into the skipped June.
         days = ("20270601", "20270610", "20270710")
         events = [
@@ -630,15 +579,13 @@ class DiscoveryTests(unittest.TestCase):
         ]
         self.request.side_effect = [feed(*events)]
         months = [date(2027, 5, 1), date(2027, 7, 1)]
-        run27 = run27.model_copy(update={"months": months})
+        run27 = reprint(self.run27, months=months)
         refresh(self.archive, {"MFX": "mfx"}, [run27], date(2027, 5, 15))
-        schedule = self.archive.schedules.read("run27")
-        self.assertEqual([e.local_start.month for e in schedule.events], [6, 7])
-        self.assertEqual(schedule.events[0].local_start.day, 1)
+        events = self.archive.runs.read("run27").events
+        self.assertEqual([e.local_start.month for e in events], [6, 7])
+        self.assertEqual(events[0].local_start.day, 1)
         # Run 26 printed the month Run 27 skips.
-        run26 = run27.model_copy(
-            update={"cycle": "run26", "months": [date(2027, 6, 1)]}
-        )
+        run26 = reprint(run27, "run26", months=[date(2027, 6, 1)])
         june = calendar_event(None, local(10, 9, 6), local(10, 13, 6))
         june = june.model_copy(
             update={
@@ -649,31 +596,21 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(owning_cycle(june, [run26, run27]), "run26")
 
     def test_the_first_small_hours_go_to_the_run_that_fetches_them(self):
-        run27 = Archive().grids.read("run27")
-        run27 = run27.model_copy(update={"months": [date(2026, 5, 1)]})
-        run28 = run27.model_copy(
-            update={"cycle": "run28", "months": [date(2026, 6, 1)]}
-        )
+        run27 = reprint(self.run27, months=[date(2026, 5, 1)])
+        run28 = reprint(self.run27, "run28", months=[date(2026, 6, 1)])
         # May 31's night shift, but Run 27's fetch stops at midnight.
         event = calendar_event(None, local(1, 1, 6), local(1, 5, 6))
         self.assertEqual(owning_cycle(event, [run28, run27]), "run28")
 
     def test_commissioning_starts_a_run(self):
-        run27 = Archive().grids.read("run27")
-        numbered = next(
-            s for s in run27.slots if s.proposal_id and s.beam != Beam.MEV_UED
-        )
         june = [date(2026, 6, 1)]
-
-        def slot(day: int, **changes: object) -> GridSlot:
-            days = {"first_day": date(2026, 6, day), "last_day": date(2026, 6, day)}
-            return numbered.model_copy(update=days | changes)
-
-        older = run27.model_copy(update={"months": june, "slots": [slot(1)]})
-        commissioning = slot(8, proposal_id=None, activity="COMM")
-        ued = slot(2, beam=Beam.MEV_UED)
-        newer = older.model_copy(
-            update={"cycle": "run28", "slots": [ued, commissioning, slot(20)]}
+        older = run("run27", june, slot("1012510", date(2026, 6, 1)))
+        newer = run(
+            "run28",
+            june,
+            slot("U110", date(2026, 6, 2), beam=Beam.MEV_UED),
+            slot(None, date(2026, 6, 8)),
+            slot("1012511", date(2026, 6, 20)),
         )
         for day, owner in ((5, "run27"), (10, "run28")):
             event = calendar_event(None, local(day, 9, 6), local(day, 13, 6))
@@ -681,28 +618,19 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_a_calendar_moving_to_the_new_run_is_not_lost(self):
         months = [date(2027, 5, 1), date(2027, 6, 1)]
-        run27 = self.archive.grids.read("run27")
-        run27 = run27.model_copy(update={"months": months})
-        (slot,) = run27.slots
-        start = {"first_day": date(2027, 6, 3), "last_day": date(2027, 6, 3)}
-        run28 = run27.model_copy(
-            update={
-                "cycle": "run28",
-                "months": months[1:],
-                "slots": [slot.model_copy(update=start)],
-            }
-        )
+        run27 = reprint(self.run27, months=months)
+        run28 = run("run28", months[1:], slot("1012511", date(2027, 6, 3)))
 
-        def renew(*grids: Grid) -> None:
+        def renew(*runs: Run) -> None:
             calendars = {"MFX": "mfx", "XPP": "xpp"}
-            refresh(self.archive, calendars, list(grids), date(2027, 5, 15))
+            refresh(self.archive, calendars, runs, date(2027, 5, 15))
 
-        for grids, proposals in (
+        for runs, proposals in (
             ([run27], ["1012510", "1012511"]),
             ([run27, run28], ["1012510"]),
         ):
             self.request.side_effect = [feed(event) for event in self.FEED]
-            renew(*grids)
+            renew(*runs)
             self.assertEqual([p for p, _ in self.schedule("run27")], proposals)
         self.request.side_effect = [feed(self.FEED[1]) for _ in range(4)]
         renew(run27)
@@ -716,22 +644,19 @@ class DiscoveryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r"now empty: \['XPP'\]"):
             renew(run27, run28)
 
-    def test_a_new_run_waits_for_its_first_events(self):
+    def test_a_new_run_starts_without_events(self):
         self.discover(date(2027, 5, 15), self.FEED[:1])
         self.assertEqual(self.schedule("run27"), [("1012510", CycleEvidence.PDF_DATE)])
-        self.assertEqual(self.archive.schedules.cycles(), ["run27"])
-        self.assertEqual(self.archive.grids.cycles(), ["run27"])
-        self.roster.assert_not_called()
-        self.assertEqual(self.archive.active.read(), CONFIG)
-        cycles = self.archive.xray_cycles.read()
-        self.assertEqual([cycle.name for cycle in cycles.cycles], ["run27"])
+        self.assertEqual(self.schedule("run28"), [])
+        cycles = self.archive.xray_cycles.read().cycles
+        self.assertEqual(cycles[-1], CyclePeriod(name="run28"))
 
     def test_an_ended_newest_run_fails(self):
         with self.assertRaisesRegex(ValueError, "No schedule PDF after run28"):
             self.discover(date(2027, 8, 1))
 
     def test_the_schedules_page_never_goes_back_a_run(self):
-        self.request.side_effect = [self.page("2026-07/LCLS_Run26_Schedule-v7.pdf")]
+        self.request.side_effect = [page("2026-07/LCLS_Run26_Schedule-v7.pdf")]
         with self.assertRaisesRegex(ValueError, "lists run26 after run27"):
             main(self.archive, date(2027, 5, 15))
         self.assertEqual(self.request.call_count, 1)

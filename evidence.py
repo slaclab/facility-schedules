@@ -1,4 +1,5 @@
 from collections import Counter, defaultdict
+from collections.abc import Sequence
 from datetime import date, datetime, time, timedelta
 from typing import NamedTuple
 from uuid import UUID
@@ -12,9 +13,9 @@ from models import (
     CyclePeriod,
     Grid,
     GridSlot,
-    Proposal,
+    InstrumentFlags,
     QualityFlag,
-    Schedule,
+    Run,
     ScheduleEvent,
     Shift,
 )
@@ -24,7 +25,7 @@ DAY_START = time(7, 30)
 NIGHT_START = time(19, 30)
 
 
-def intersecting_ids(events: list[CalendarEvent]) -> set[UUID]:
+def intersecting_ids(events: Sequence[CalendarEvent]) -> set[UUID]:
     running: dict[CalendarName, list[CalendarEvent]] = defaultdict(list)
     intersecting: set[UUID] = set()
     for event in sorted(events, key=lambda e: e.start):
@@ -106,7 +107,10 @@ def first_slot(grid: Grid) -> Cell | None:
     return min((Cell(slot.first_day, slot.shift) for slot in xray), default=None)
 
 
-def build_schedule(grid: Grid, events: list[CalendarEvent]) -> Schedule:
+def label_events(
+    grid: Grid, events: Sequence[CalendarEvent], flags: InstrumentFlags | None = None
+) -> list[ScheduleEvent]:
+    """Compares each event with the grid; `flags` adds the ones set by hand."""
     proposals = {slot.proposal_id for slot in grid.slots} - {None}
     cells = grid_cells(grid)
     intersecting = intersecting_ids(events)
@@ -125,31 +129,28 @@ def build_schedule(grid: Grid, events: list[CalendarEvent]) -> Schedule:
             evidence = CycleEvidence.PDF_PROPOSAL
         else:
             evidence = CycleEvidence.DATE_ONLY
-        flags: list[QualityFlag] = []
+        quality: list[QualityFlag] = []
         # Off its shifts, the proposal's bars anywhere decide.
         drawn = matches or [
             s for s in grid.slots if proposal and s.proposal_id == proposal
         ]
         colors = {slot.instrument for slot in drawn} - {None}
         if colors and event.instrument not in colors:
-            flags.append(QualityFlag.GRID_DISAGREEMENT)
+            quality.append(QualityFlag.GRID_DISAGREEMENT)
         if event.id in intersecting:
-            flags.append(QualityFlag.INTERSECTS)
+            quality.append(QualityFlag.INTERSECTS)
         if event.end - event.start >= timedelta(days=1):
-            flags.append(QualityFlag.MULTI_DAY)
+            quality.append(QualityFlag.MULTI_DAY)
+        if flags:
+            quality += flags.get(event.id, [])
         rows.append(
             ScheduleEvent(
-                **event.model_dump(), cycle_evidence=evidence, quality_flags=flags
+                **event.model_dump(include=set(CalendarEvent.model_fields)),
+                cycle_evidence=evidence,
+                quality_flags=quality,
             )
         )
-    return Schedule(
-        schema_version=1,
-        facility="lcls",
-        cycle=grid.cycle,
-        timezone="America/Los_Angeles",
-        source=grid.source,
-        events=rows,
-    )
+    return rows
 
 
 def shift_clock(events: list[ScheduleEvent], near: datetime) -> time | None:
@@ -165,18 +166,17 @@ def shift_clock(events: list[ScheduleEvent], near: datetime) -> time | None:
     return clocks.most_common(1)[0][0] if clocks else None
 
 
-def cycle_period(
-    schedule: Schedule, grid: Grid, proposals: set[Proposal]
-) -> CyclePeriod:
+def cycle_period(run: Run) -> CyclePeriod:
+    proposals = {row.proposal_id for row in run.roster.entries if row.proposal_id}
     agreed = [
         event
-        for event in schedule.events
+        for event in run.events
         if event.proposal_id in proposals
         and event.cycle_evidence == CycleEvidence.PDF_DATE
     ]
     if not agreed:
-        return CyclePeriod(name=schedule.cycle)
-    cells = grid_cells(grid)
+        return CyclePeriod(name=run.cycle)
+    cells = grid_cells(run.grid)
     # Events can spill into another proposal's shift.
     drawn = [
         cell
@@ -189,9 +189,9 @@ def cycle_period(
     opening = shift_clock(agreed, min(event.start for event in agreed))
     closing = shift_clock(agreed, max(event.end for event in agreed))
     if opening is None or closing is None:
-        return CyclePeriod(name=schedule.cycle)
+        return CyclePeriod(name=run.cycle)
     return CyclePeriod(
-        name=schedule.cycle,
+        name=run.cycle,
         start_time=cell_bounds(first, opening)[0],
         end_time=cell_bounds(last, closing)[1],
     )

@@ -1,28 +1,20 @@
 import json
-import shutil
-import tempfile
 import unittest
 from calendar import monthrange
 from datetime import date
-from pathlib import Path
 
 import pymupdf
 from pydantic import ValidationError
 
-from grids import Color, Word, page_words, parse_grid, parse_months, pinned_pdfs
+from grids import Color, Word, page_words, parse_grid, parse_months
 from models import (
-    LCLS,
-    PDF_ROOT,
     Beam,
     Endstation,
     Grid,
     Instrument,
-    PdfSource,
     Shift,
 )
-from store import Archive
 
-URL = PDF_ROOT + "2026-11/example.pdf"
 LEFT = 100.0
 DAY_WIDTH = 25.0
 LINE = 12.0
@@ -125,7 +117,7 @@ class GridTests(unittest.TestCase):
         sheet.legend({"MFX": RED, "CXI": BLUE, "chemRIXS": GREEN, "Down": GRAY})
         mfx, rix = Instrument.MFX, Instrument.RIX
         self.assertEqual(
-            slots(parse_grid(sheet.pdf(), "run27", URL)),
+            slots(parse_grid(sheet.pdf())),
             [
                 (september(1), september(2), NC, DAY, mfx, None, "1012510", None),
                 (september(1), september(2), NC, NIGHT, Instrument.CXI, None, "1012513", None),
@@ -149,7 +141,7 @@ class GridTests(unittest.TestCase):
         sheet.bar(first, 1, 1, BLUE)
         sheet.bar(night, 1, 1, RED, (1, "1012540"))
         sheet.legend({"MFX": RED, "CXI": BLUE})
-        grid = parse_grid(sheet.pdf(), "run27", URL)
+        grid = parse_grid(sheet.pdf())
         self.assertEqual(grid.months, [date(2026, 9, 1), date(2026, 10, 1)])
         self.assertEqual(
             [(s.first_day, s.last_day, s.shift, s.proposal_id) for s in grid.slots],
@@ -165,7 +157,7 @@ class GridTests(unittest.TestCase):
         sheet = Sheet()
         (day,) = sheet.month(date(2026, 9, 1), ["Day"])
         sheet.bar(day, 1, 1, RED, (1, "1012510"))
-        raw = json.loads(parse_grid(sheet.pdf(), "run27", URL).model_dump_json())
+        raw = json.loads(parse_grid(sheet.pdf()).model_dump_json())
         self.assertEqual(raw["months"], ["2026-09"])
         for month in ["2026-09-01", "2026-13", "2026-9"]:
             with (
@@ -190,7 +182,7 @@ class GridTests(unittest.TestCase):
         sheet.doc.new_page().insert_text((20, 30), "LX37")
         june = date(2018, 6, 23)
         self.assertEqual(
-            slots(parse_grid(sheet.pdf(), "run16", URL)),
+            slots(parse_grid(sheet.pdf())),
             [
                 (june, june, NC, DAY, Instrument.MFX, None, "LX35", None),
                 (june, june, UED, DAY, Instrument.UED, None, "LX36", None),
@@ -226,19 +218,3 @@ class GridTests(unittest.TestCase):
                 self.assertRaisesRegex(ValueError, message),
             ):
                 parse_months(page)
-
-
-class PinnedPdfTests(unittest.TestCase):
-    def test_history_repins_a_run_and_others_keep_their_grids_pdf(self):
-        with tempfile.TemporaryDirectory() as name:
-            archive = Archive(Path(name))
-            shutil.copytree(LCLS / "grids", Path(name) / "grids")
-            history = Archive().history.read()
-            pdf = PdfSource(pdf="2026-04/LCLS_Run26_Schedule-v99.pdf")
-            cycles = history.cycles | {"run26": pdf}
-            archive.history.save(history.model_copy(update={"cycles": cycles}))
-            pins = pinned_pdfs(archive)
-        run27 = Archive().grids.read("run27")
-        self.assertEqual(pins["run27"], run27.source.schedule)
-        self.assertEqual(pins["run26"], pdf.url)
-        self.assertEqual(len(pins), len(Archive().grids.cycles()))

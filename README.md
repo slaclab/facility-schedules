@@ -16,12 +16,9 @@ drops its branch's data; the next run starts again from `main`.
 
 | File | Contents |
 | --- | --- |
-| `lcls/run<N>.json` | One X-ray cycle's events ([schema](schemas/schedule.json)) |
-| `lcls/grids/run<N>.json` | That cycle's PDF grid as dated shift slots, colored by instrument ([schema](schemas/grid.json)) |
-| `lcls/rosters/run<N>.json` | The proposal table printed under that cycle's PDF grid ([schema](schemas/roster.json)) |
+| `lcls/xray/run<N>.json` | One X-ray run ([schema](schemas/run.json)): the calendars' `events`, the PDF's `grid` as dated shift slots colored by instrument, and the `roster` printed under it |
 | `lcls/people.json` | ORCID and Google Scholar IDs for people the rosters print ([schema](schemas/people.json)). Confirmed people take ORCID's name; everyone else keeps the roster's and carries no IDs. The refresh adds newly printed names last, as `unreviewed`. `roster_names` lists each exact printed spelling, to join roster rows |
-| `lcls/xray/cycles.json`, `lcls/mev-ued/cycles.json` | Each schedule's cycles ([schema](schemas/cycles.json)). An X-ray cycle runs from the first to the last shift its grid and calendars agree on, for its roster's proposals |
-| `lcls/active.json` | The cycle, window, PDF and calendars the last refresh found; written by `sync.py` |
+| `lcls/xray/cycles.json`, `lcls/mev-ued/cycles.json` | Each schedule's runs ([schema](schemas/cycles.json)). X-ray and MeV-UED number theirs separately, so Run 1 of one is not Run 1 of the other. An X-ray cycle runs from the first to the last shift its grid and calendars agree on, for its roster's proposals |
 | `lcls/history.json` | Pinned PDFs for the Runs 12–26 backfill |
 
 Skip events with any `quality_flags`. To read one commit, download
@@ -34,9 +31,8 @@ names included.
 ```sh
 uv run --locked python -m unittest
 uv run --locked pyrefly check
-uv run --locked python sync.py      # discover, then refresh snapshots, rosters and cycle dates
+uv run --locked python sync.py      # discover, then refresh the current runs and cycle dates
 uv run --locked python backfill.py  # Runs 12–26 candidates into review/
-uv run --locked python rosters.py   # rewrite lcls/rosters/ from the pinned PDFs
-uv run --locked python grids.py     # rewrite lcls/grids/ from the pinned PDFs
+uv run --locked python runs.py      # reread every run's PDF and compare its events again
 uv run --locked python models.py    # regenerate schemas/
 ```

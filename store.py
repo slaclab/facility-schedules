@@ -3,14 +3,11 @@ from pathlib import Path
 
 from models import (
     LCLS,
-    ActiveConfig,
     Cycle,
-    Grid,
     HistoryConfig,
     Model,
     People,
-    Roster,
-    Schedule,
+    Run,
     ScheduleCycles,
     run_number,
 )
@@ -33,11 +30,10 @@ class File[M: Model]:
 
 
 @dataclass(frozen=True)
-class RunFiles[M: (Schedule, Grid, Roster)]:
+class RunFiles:
     """One file per run: run26.json, run27.json."""
 
     directory: Path
-    model: type[M]
 
     def path(self, cycle: Cycle) -> Path:
         return self.directory / f"{cycle}.json"
@@ -46,39 +42,37 @@ class RunFiles[M: (Schedule, Grid, Roster)]:
         names = [path.stem for path in self.directory.glob("run*.json")]
         return sorted(names, key=run_number)
 
-    def read(self, cycle: Cycle) -> M:
-        document = File(self.path(cycle), self.model).read()
-        if document.cycle != cycle:
-            raise ValueError(f"{cycle}.json: unexpected cycle {document.cycle}")
-        return document
+    def read(self, cycle: Cycle) -> Run:
+        run = File(self.path(cycle), Run).read()
+        if run.cycle != cycle:
+            raise ValueError(f"{cycle}.json: unexpected cycle {run.cycle}")
+        return run
 
-    def find(self, cycle: Cycle) -> M | None:
+    def find(self, cycle: Cycle) -> Run | None:
         return self.read(cycle) if self.path(cycle).exists() else None
 
-    def all(self) -> list[M]:
-        """Every run's document, oldest first."""
+    def all(self) -> list[Run]:
+        """Every run, oldest first."""
         return [self.read(cycle) for cycle in self.cycles()]
 
-    def save(self, document: M) -> None:
-        File(self.path(document.cycle), self.model).save(document)
+    def save(self, run: Run) -> None:
+        File(self.path(run.cycle), Run).save(run)
 
 
 class Archive:
     """The committed files of one facility.
 
+    X-ray and MeV-UED number their runs separately:
+
     lcls/
-      active.json  history.json  people.json
-      xray/cycles.json
-      run27.json           schedules
-      grids/run27.json     grids
-      rosters/run27.json   rosters
+      history.json  people.json
+      xray/cycles.json  xray/run27.json
+      mev-ued/cycles.json
     """
 
     def __init__(self, directory: Path = LCLS) -> None:
-        self.active = File(directory / "active.json", ActiveConfig)
         self.history = File(directory / "history.json", HistoryConfig)
         self.people = File(directory / "people.json", People)
+        self.runs = RunFiles(directory / "xray")
         self.xray_cycles = File(directory / "xray/cycles.json", ScheduleCycles)
-        self.schedules = RunFiles(directory, Schedule)
-        self.grids = RunFiles(directory / "grids", Grid)
-        self.rosters = RunFiles(directory / "rosters", Roster)
+        self.ued_cycles = File(directory / "mev-ued/cycles.json", ScheduleCycles)
