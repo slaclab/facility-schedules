@@ -237,8 +237,10 @@ class RosterTests(unittest.TestCase):
             with self.subTest(name=someone.name):
                 self.assertEqual(person(someone.name, splits), someone)
         # A roster stays when a reviewer deletes its run's file.
+        # Run 3's PDF prints no proposal table.
         self.assertLessEqual(
-            set(Archive().schedules.cycles()), {roster.cycle for roster in rosters}
+            set(Archive().schedules.cycles()) - {"run3"},
+            {roster.cycle for roster in rosters},
         )
 
 

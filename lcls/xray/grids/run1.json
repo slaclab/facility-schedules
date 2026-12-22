@@ -1,0 +1,387 @@
+{
+  "schema_version": 1,
+  "facility": "lcls",
+  "cycle": "run1",
+  "source": {
+    "schedule": "https://lcls.slac.stanford.edu/sites/default/files/2023-10/lcls-scheduling-run_1.pdf"
+  },
+  "months": [
+    "2009-08",
+    "2009-09",
+    "2009-10",
+    "2009-11",
+    "2009-12"
+  ],
+  "slots": [
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": null,
+      "first_day": "2009-08-17",
+      "last_day": "2009-08-18"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": null,
+      "first_day": "2009-08-17",
+      "last_day": "2009-08-18"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "Commissioning",
+      "first_day": "2009-08-21",
+      "last_day": "2009-08-25"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "Commissioning",
+      "first_day": "2009-08-21",
+      "last_day": "2009-08-25"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "Commissioning",
+      "first_day": "2009-08-28",
+      "last_day": "2009-08-31"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "Commissioning",
+      "first_day": "2009-08-28",
+      "last_day": "2009-08-31"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "Commissioning",
+      "first_day": "2009-09-03",
+      "last_day": "2009-09-07"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "Commissioning",
+      "first_day": "2009-09-03",
+      "last_day": "2009-09-07"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "Commissioning",
+      "first_day": "2009-09-10",
+      "last_day": "2009-09-14"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "Commissioning",
+      "first_day": "2009-09-10",
+      "last_day": "2009-09-14"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "Commissioning",
+      "first_day": "2009-09-17",
+      "last_day": "2009-09-21"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "Commissioning",
+      "first_day": "2009-09-17",
+      "last_day": "2009-09-21"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "Commissioning",
+      "first_day": "2009-09-24",
+      "last_day": "2009-09-29"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "Commissioning",
+      "first_day": "2009-09-24",
+      "last_day": "2009-09-29"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "L018",
+      "activity": null,
+      "first_day": "2009-10-01",
+      "last_day": "2009-10-05"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "L018",
+      "activity": null,
+      "first_day": "2009-10-01",
+      "last_day": "2009-10-05"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "L026",
+      "activity": null,
+      "first_day": "2009-10-08",
+      "last_day": "2009-10-12"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "L026",
+      "activity": null,
+      "first_day": "2009-10-08",
+      "last_day": "2009-10-12"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "L015",
+      "activity": null,
+      "first_day": "2009-10-15",
+      "last_day": "2009-10-19"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "L015",
+      "activity": null,
+      "first_day": "2009-10-15",
+      "last_day": "2009-10-19"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "L027",
+      "activity": null,
+      "first_day": "2009-10-22",
+      "last_day": "2009-10-26"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "L027",
+      "activity": null,
+      "first_day": "2009-10-22",
+      "last_day": "2009-10-26"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "L017",
+      "activity": null,
+      "first_day": "2009-10-29",
+      "last_day": "2009-11-02"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "L017",
+      "activity": null,
+      "first_day": "2009-10-29",
+      "last_day": "2009-11-02"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "L013",
+      "activity": null,
+      "first_day": "2009-11-05",
+      "last_day": "2009-11-09"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "L009",
+      "activity": null,
+      "first_day": "2009-11-05",
+      "last_day": "2009-11-09"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "L013",
+      "activity": null,
+      "first_day": "2009-11-05",
+      "last_day": "2009-11-09"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "L009",
+      "activity": null,
+      "first_day": "2009-11-05",
+      "last_day": "2009-11-09"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "L021",
+      "activity": null,
+      "first_day": "2009-11-13",
+      "last_day": "2009-11-17"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "L021",
+      "activity": null,
+      "first_day": "2009-11-13",
+      "last_day": "2009-11-17"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "L004",
+      "activity": null,
+      "first_day": "2009-11-24",
+      "last_day": "2009-11-30"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "L004",
+      "activity": null,
+      "first_day": "2009-11-24",
+      "last_day": "2009-11-30"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "L028",
+      "activity": null,
+      "first_day": "2009-12-03",
+      "last_day": "2009-12-07"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "L028",
+      "activity": null,
+      "first_day": "2009-12-03",
+      "last_day": "2009-12-07"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "L011",
+      "activity": null,
+      "first_day": "2009-12-10",
+      "last_day": "2009-12-14"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "L011",
+      "activity": null,
+      "first_day": "2009-12-10",
+      "last_day": "2009-12-16"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "L011",
+      "activity": null,
+      "first_day": "2009-12-16",
+      "last_day": "2009-12-17"
+    }
+  ]
+}

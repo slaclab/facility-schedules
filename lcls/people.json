@@ -273,7 +273,8 @@
       "orcid": "0000-0003-3231-1164",
       "google_scholar": null,
       "roster_names": [
-        "BERRAH, NORA"
+        "BERRAH, NORA",
+        "Nora Berrah"
       ]
     },
     {
@@ -366,7 +367,8 @@
       "orcid": "0000-0001-8169-8639",
       "google_scholar": null,
       "roster_names": [
-        "Bostedt, Christoph"
+        "Bostedt, Christoph",
+        "Christoph Bostedt"
       ]
     },
     {
@@ -377,6 +379,7 @@
       "google_scholar": null,
       "roster_names": [
         "BOUTET, SEBASTIEN",
+        "BOUTET,SEBASTIEN",
         "Sebastien Boutet (Sp)"
       ]
     },
@@ -605,6 +608,7 @@
       "roster_names": [
         "ADRIAN CAVALIERI",
         "CAVALIERI, ADRIAN",
+        "CAVALIERI,ADRIAN",
         "Cavalieri, Adrian"
       ]
     },
@@ -627,6 +631,7 @@
       "google_scholar": null,
       "roster_names": [
         "CHAPMAN, HENRY",
+        "CHAPMAN,HENRY",
         "Chapman, Henry",
         "HENRY CHAPMAN",
         "Henry Chapman"
@@ -753,7 +758,8 @@
       "google_scholar": null,
       "roster_names": [
         "COFFEE, RYAN",
-        "Coffee, Ryan"
+        "Coffee, Ryan",
+        "Ryan Coffee"
       ]
     },
     {
@@ -1252,6 +1258,7 @@
       "google_scholar": null,
       "roster_names": [
         "FROMME, PETRA",
+        "FROMME,PETRA",
         "Fromme, Petra",
         "PETRA FROMME",
         "Petra Fromme"
@@ -1264,6 +1271,7 @@
       "orcid": "0000-0003-1878-8986",
       "google_scholar": null,
       "roster_names": [
+        "FUCHS, MATTHIAS",
         "Fuchs, Matthias"
       ]
     },
@@ -1384,6 +1392,7 @@
       "orcid": "0000-0001-7824-9197",
       "google_scholar": null,
       "roster_names": [
+        "GAWELDA,WOJCIECH",
         "Wojciech Gawelda"
       ]
     },
@@ -1418,6 +1427,7 @@
       "google_scholar": null,
       "roster_names": [
         "GESSNER, OLIVER",
+        "GESSNER,OLIVER",
         "OLIVER GESSNER"
       ]
     },
@@ -1580,6 +1590,7 @@
       "google_scholar": "tinwF-kAAAAJ",
       "roster_names": [
         "GUEHR, MARKUS",
+        "GUEHR,MARKUS",
         "Guehr, Markus",
         "Markus Guehr"
       ]
@@ -1976,7 +1987,8 @@
       "roster_names": [
         "JOHNSON, STEVEN",
         "Johnson, Steven",
-        "STEVEN JOHNSON"
+        "STEVEN JOHNSON",
+        "Steven Johnson"
       ]
     },
     {
@@ -3454,6 +3466,7 @@
       "roster_names": [
         "David Reis",
         "REIS, DAVID",
+        "REIS,DAVID",
         "Reis, David"
       ]
     },
@@ -4437,6 +4450,7 @@
       "roster_names": [
         "Josh Turner",
         "Joshua Turner (Sp)",
+        "TURNER, JOSH",
         "Turner, Joshua",
         "Turner, Joshua (SP)"
       ]
@@ -4789,6 +4803,7 @@
       "orcid": "0000-0001-7011-9072",
       "google_scholar": null,
       "roster_names": [
+        "Philippe Wernet",
         "WERNET, PHILIPPE",
         "Wernet, Philippe"
       ]
@@ -4940,6 +4955,7 @@
       "roster_names": [
         "VITTAL YACHANDRA",
         "YACHANDRA, VITTAL",
+        "YACHANDRA,VITTAL",
         "Yachandra, Vittal"
       ]
     },
@@ -5181,6 +5197,16 @@
       ]
     },
     {
+      "given_name": "BRIAN",
+      "family_name": "ABBEY",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "ABBEY, BRIAN"
+      ]
+    },
+    {
       "given_name": "LORENZO",
       "family_name": "AVALDI",
       "match": "unreviewed",
@@ -5211,6 +5237,16 @@
       ]
     },
     {
+      "given_name": "CHRISTINE",
+      "family_name": "BOEGLIN",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "BOEGLIN, CHRISTINE"
+      ]
+    },
+    {
       "given_name": "MICHAEL",
       "family_name": "BOGAN",
       "match": "unreviewed",
@@ -5227,7 +5263,8 @@
       "orcid": null,
       "google_scholar": null,
       "roster_names": [
-        "BRESSLER, CHRISTIAN"
+        "BRESSLER, CHRISTIAN",
+        "BRESSLER,CHRISTIAN"
       ]
     },
     {
@@ -5258,6 +5295,56 @@
       "google_scholar": null,
       "roster_names": [
         "Barnes, Christopher"
+      ]
+    },
+    {
+      "given_name": "Mike",
+      "family_name": "Bogan",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "Mike Bogan"
+      ]
+    },
+    {
+      "given_name": null,
+      "family_name": "Bostedt",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "Bostedt"
+      ]
+    },
+    {
+      "given_name": null,
+      "family_name": "Bozek",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "Bozek"
+      ]
+    },
+    {
+      "given_name": "John",
+      "family_name": "Bozek",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "John Bozek"
+      ]
+    },
+    {
+      "given_name": "ANDREA",
+      "family_name": "CAVALLERI",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "CAVALLERI, ANDREA"
       ]
     },
     {
@@ -5307,7 +5394,8 @@
       "orcid": null,
       "google_scholar": null,
       "roster_names": [
-        "DAVID, CHRISTIAN"
+        "DAVID, CHRISTIAN",
+        "DAVID,CHRISTIAN"
       ]
     },
     {
@@ -5341,6 +5429,26 @@
       ]
     },
     {
+      "given_name": "Louis",
+      "family_name": "DiMauro",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "Louis DiMauro"
+      ]
+    },
+    {
+      "given_name": "Todd",
+      "family_name": "Ditmire",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "Todd Ditmire"
+      ]
+    },
+    {
       "given_name": "Fabien",
       "family_name": "Dorchies",
       "match": "unreviewed",
@@ -5351,6 +5459,26 @@
       ]
     },
     {
+      "given_name": "Hermann",
+      "family_name": "Duerr",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "Hermann Duerr"
+      ]
+    },
+    {
+      "given_name": "Stefan",
+      "family_name": "Duesterer",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "Stefan Duesterer"
+      ]
+    },
+    {
       "given_name": "Thomas",
       "family_name": "Duffy",
       "match": "unreviewed",
@@ -5358,6 +5486,26 @@
       "google_scholar": null,
       "roster_names": [
         "Duffy, Thomas"
+      ]
+    },
+    {
+      "given_name": "HANS",
+      "family_name": "ELMLUND",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "ELMLUND,HANS"
+      ]
+    },
+    {
+      "given_name": "SASCHA",
+      "family_name": "EPP",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "EPP,SASCHA"
       ]
     },
     {
@@ -5377,7 +5525,18 @@
       "orcid": null,
       "google_scholar": null,
       "roster_names": [
+        "FEIFEL,RAIMUND",
         "RAIMUND FEIFEL"
+      ]
+    },
+    {
+      "given_name": "JAN",
+      "family_name": "FELDKAMP",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "FELDKAMP,JAN"
       ]
     },
     {
@@ -5391,6 +5550,26 @@
       ]
     },
     {
+      "given_name": null,
+      "family_name": "Fritz",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "Fritz"
+      ]
+    },
+    {
+      "given_name": "Dave",
+      "family_name": "Fritz",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "Dave Fritz"
+      ]
+    },
+    {
       "given_name": "THORNTON",
       "family_name": "GLOVER",
       "match": "unreviewed",
@@ -5401,6 +5580,16 @@
       ]
     },
     {
+      "given_name": "TIMOTHY",
+      "family_name": "GRABER",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "GRABER, TIMOTHY"
+      ]
+    },
+    {
       "given_name": "GERHARD",
       "family_name": "GRUEBEL",
       "match": "unreviewed",
@@ -5408,6 +5597,16 @@
       "google_scholar": null,
       "roster_names": [
         "GRUEBEL, GERHARD"
+      ]
+    },
+    {
+      "given_name": "Mike",
+      "family_name": "Glownia",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "Glownia, Mike"
       ]
     },
     {
@@ -5427,6 +5626,7 @@
       "orcid": null,
       "google_scholar": null,
       "roster_names": [
+        "HAJDU, JANOS",
         "JANOS HAJDU"
       ]
     },
@@ -5491,6 +5691,16 @@
       ]
     },
     {
+      "given_name": "Stefan",
+      "family_name": "Hau-Riege",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "Stefan Hau-Riege"
+      ]
+    },
+    {
       "given_name": "James",
       "family_name": "Hawreliak",
       "match": "unreviewed",
@@ -5521,6 +5731,17 @@
       ]
     },
     {
+      "given_name": "FATON",
+      "family_name": "KRASNIQI",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "KRASNIQI, FATON",
+        "KRASNIQI,FATON"
+      ]
+    },
+    {
       "given_name": "Yves",
       "family_name": "Kayser",
       "match": "unreviewed",
@@ -5528,6 +5749,16 @@
       "google_scholar": null,
       "roster_names": [
         "Kayser, Yves"
+      ]
+    },
+    {
+      "given_name": "Reinhard",
+      "family_name": "Kienberger",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "Reinhard Kienberger"
       ]
     },
     {
@@ -5541,6 +5772,16 @@
       ]
     },
     {
+      "given_name": "Jochen",
+      "family_name": "Küpper",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "Jochen Küpper"
+      ]
+    },
+    {
       "given_name": "MATTHEW",
       "family_name": "LANGNER",
       "match": "unreviewed",
@@ -5548,6 +5789,16 @@
       "google_scholar": null,
       "roster_names": [
         "LANGNER, MATTHEW"
+      ]
+    },
+    {
+      "given_name": "RICHARD",
+      "family_name": "LEE",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "LEE,RICHARD"
       ]
     },
     {
@@ -5602,6 +5853,16 @@
     },
     {
       "given_name": null,
+      "family_name": "Lempke/Zhu/Feng",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "Lempke/Zhu/Feng"
+      ]
+    },
+    {
+      "given_name": null,
       "family_name": "Lin",
       "match": "unreviewed",
       "orcid": null,
@@ -5621,6 +5882,26 @@
       ]
     },
     {
+      "given_name": "Jan",
+      "family_name": "Luning",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "Jan Luning"
+      ]
+    },
+    {
+      "given_name": "ANDERS",
+      "family_name": "MADSEN",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "MADSEN, ANDERS"
+      ]
+    },
+    {
       "given_name": "FILIPE",
       "family_name": "MAIA",
       "match": "unreviewed",
@@ -5631,6 +5912,16 @@
       ]
     },
     {
+      "given_name": "JIANWEI",
+      "family_name": "MIAO",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "MIAO, JIANWEI"
+      ]
+    },
+    {
       "given_name": "DWAYNE",
       "family_name": "MILLER",
       "match": "unreviewed",
@@ -5638,6 +5929,16 @@
       "google_scholar": null,
       "roster_names": [
         "MILLER,DWAYNE"
+      ]
+    },
+    {
+      "given_name": "THOMAS",
+      "family_name": "MOELLER",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "MOELLER,THOMAS"
       ]
     },
     {
@@ -5712,6 +6013,16 @@
       ]
     },
     {
+      "given_name": "Anders",
+      "family_name": "Nilsson",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "Anders Nilsson"
+      ]
+    },
+    {
       "given_name": "Poul",
       "family_name": "Nissen",
       "match": "unreviewed",
@@ -5719,6 +6030,16 @@
       "google_scholar": null,
       "roster_names": [
         "Poul Nissen"
+      ]
+    },
+    {
+      "given_name": "KEVIN",
+      "family_name": "PRINCE",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "PRINCE,KEVIN"
       ]
     },
     {
@@ -5748,7 +6069,8 @@
       "orcid": null,
       "google_scholar": null,
       "roster_names": [
-        "Petrovic, Vladimir"
+        "Petrovic, Vladimir",
+        "Vladimir Petrovic"
       ]
     },
     {
@@ -5792,13 +6114,24 @@
       ]
     },
     {
+      "given_name": "AYMERIC",
+      "family_name": "ROBERT",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "ROBERT, AYMERIC"
+      ]
+    },
+    {
       "given_name": "NINA",
       "family_name": "ROHRINGER",
       "match": "unreviewed",
       "orcid": null,
       "google_scholar": null,
       "roster_names": [
-        "ROHRINGER, NINA"
+        "ROHRINGER, NINA",
+        "ROHRINGER,NINA"
       ]
     },
     {
@@ -5809,6 +6142,16 @@
       "google_scholar": null,
       "roster_names": [
         "Robinson, Robert"
+      ]
+    },
+    {
+      "given_name": "Nina",
+      "family_name": "Rohringer",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "Nina Rohringer"
       ]
     },
     {
@@ -5839,6 +6182,16 @@
       "google_scholar": null,
       "roster_names": [
         "SCHERZ, ANDREAS"
+      ]
+    },
+    {
+      "given_name": "ANDREAS",
+      "family_name": "SCHROPP",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "SCHROPP, ANDREAS"
       ]
     },
     {
@@ -5884,6 +6237,16 @@
       ]
     },
     {
+      "given_name": "JOHN",
+      "family_name": "SPENCE",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "SPENCE,JOHN"
+      ]
+    },
+    {
       "given_name": "GREGORY",
       "family_name": "STEPHENSON",
       "match": "unreviewed",
@@ -5894,6 +6257,26 @@
       ]
     },
     {
+      "given_name": "RAYMOND",
+      "family_name": "STEVENS",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "STEVENS, RAYMOND"
+      ]
+    },
+    {
+      "given_name": "Andreas",
+      "family_name": "Scherz",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "Andreas Scherz"
+      ]
+    },
+    {
       "given_name": "Hans-Peter",
       "family_name": "Schlenvoigt",
       "match": "unreviewed",
@@ -5901,6 +6284,26 @@
       "google_scholar": null,
       "roster_names": [
         "Schlenvoigt,Hans-Peter"
+      ]
+    },
+    {
+      "given_name": null,
+      "family_name": "Schlotter",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "Schlotter"
+      ]
+    },
+    {
+      "given_name": "Bill",
+      "family_name": "Schlotter",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "Bill Schlotter"
       ]
     },
     {
@@ -5921,6 +6324,16 @@
       "google_scholar": null,
       "roster_names": [
         "Seeman, Nadrian"
+      ]
+    },
+    {
+      "given_name": "Stephen",
+      "family_name": "Southworth",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "Stephen Southworth"
       ]
     },
     {
@@ -5974,6 +6387,26 @@
       ]
     },
     {
+      "given_name": "RAANAN",
+      "family_name": "TOBEY",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "TOBEY,RAANAN"
+      ]
+    },
+    {
+      "given_name": "ELMAR",
+      "family_name": "TRABERT",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "TRABERT, ELMAR"
+      ]
+    },
+    {
       "given_name": null,
       "family_name": "Turner",
       "match": "unreviewed",
@@ -6004,6 +6437,26 @@
       ]
     },
     {
+      "given_name": "ULRICH",
+      "family_name": "VOGT",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "VOGT, ULRICH"
+      ]
+    },
+    {
+      "given_name": "Ivan",
+      "family_name": "Vartaniants",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "Ivan Vartaniants"
+      ]
+    },
+    {
       "given_name": "FENGLIN",
       "family_name": "WANG",
       "match": "unreviewed",
@@ -6011,6 +6464,16 @@
       "google_scholar": null,
       "roster_names": [
         "WANG, FENGLIN"
+      ]
+    },
+    {
+      "given_name": "GARTH",
+      "family_name": "WILLIAMS",
+      "match": "unreviewed",
+      "orcid": null,
+      "google_scholar": null,
+      "roster_names": [
+        "WILLIAMS, GARTH"
       ]
     },
     {
@@ -6060,7 +6523,8 @@
       "orcid": null,
       "google_scholar": null,
       "roster_names": [
-        "SHUYUN ZHOU"
+        "SHUYUN ZHOU",
+        "ZHOU,SHUYUN"
       ]
     },
     {

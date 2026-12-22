@@ -1,4 +1,5 @@
 import json
+import re
 import unittest
 from itertools import pairwise
 
@@ -6,6 +7,7 @@ from pydantic import ValidationError
 
 from evidence import build_schedule, set_dates
 from models import (
+    LCLS,
     ROOT,
     SCHEMAS,
     CalendarEvent,
@@ -38,6 +40,13 @@ class RepositoryTests(unittest.TestCase):
         self.assertNotIn(newest.cycle, history.cycles)
         self.assertLessEqual(set(history.cycles), set(archive.schedules.cycles()))
 
+    def test_no_file_holds_control_characters(self):
+        # PDFs can hide them beside curly quotes and dashes.
+        for path in LCLS.rglob("*.json"):
+            with self.subTest(file=path.name):
+                found = re.findall(r"[\x00-\x09\x0b-\x1f\x7f-\x9f]", path.read_text())
+                self.assertEqual(found, [])
+
     def test_committed_evidence_follows_committed_grids(self):
         archive = Archive()
         flags = archive.history.read().instrument_flags
@@ -69,7 +78,7 @@ class RepositoryTests(unittest.TestCase):
             with self.subTest(cycle=schedule.cycle):
                 rebuilt = schedule.model_copy()
                 grid = archive.grids.read(schedule.cycle)
-                set_dates(rebuilt, grid, archive.rosters.read(schedule.cycle))
+                set_dates(rebuilt, grid, archive.rosters.find(schedule.cycle))
                 self.assertEqual(rebuilt.model_dump_json(), schedule.model_dump_json())
         # A new run has no dates until its grid and calendars agree.
         dated = [schedule for schedule in schedules if schedule.start_time]

@@ -1,0 +1,388 @@
+{
+  "schema_version": 1,
+  "facility": "lcls",
+  "cycle": "run4",
+  "source": {
+    "schedule": "https://lcls.slac.stanford.edu/sites/default/files/2023-10/lcls-scheduling-run_4.pdf"
+  },
+  "columns": [
+    "Beam Line/ Instrument",
+    "Proposal #",
+    "Proposal Lead Spokesperson/PI",
+    "Approved Commissioning and User Experiments"
+  ],
+  "entries": [
+    {
+      "proposal_id": "L268",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "WARK, JUSTIN",
+        "given_name": "JUSTIN",
+        "family_name": "WARK"
+      },
+      "title": "X-Ray Studies of Strength in Laser-Shocked Nano-Crystalline Foils, and Shock-Induced Melt"
+    },
+    {
+      "proposal_id": "L272",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "CAVALLERI, ANDREA",
+        "given_name": "ANDREA",
+        "family_name": "CAVALLERI"
+      },
+      "title": "Probing the Fate of Static Stripes in LESCO 1/8 as a Transient Superconducting Phase is Formed"
+    },
+    {
+      "proposal_id": "L273",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "SPENCE,JOHN",
+        "given_name": "JOHN",
+        "family_name": "SPENCE"
+      },
+      "title": "Dynamics of electron transfer: PSI/ferredoxin"
+    },
+    {
+      "proposal_id": "L277",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "PRINCE,KEVIN",
+        "given_name": "KEVIN",
+        "family_name": "PRINCE"
+      },
+      "title": "Two-core-hole spectroscopy of BIOmolecules"
+    },
+    {
+      "proposal_id": "L285",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "FEIFEL,RAIMUND",
+        "given_name": "RAIMUND",
+        "family_name": "FEIFEL"
+      },
+      "title": "Disentangling Formation and Decay of Molecular Two-Site Double-Core-Hole States"
+    },
+    {
+      "proposal_id": "L291",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "YACHANDRA,VITTAL",
+        "given_name": "VITTAL",
+        "family_name": "YACHANDRA"
+      },
+      "title": "Structure and MEChanism of the Photosynthetic Mn4Ca Water-Splitting Complex: Simultaneous Crystallography and"
+    },
+    {
+      "proposal_id": "L294",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "FROMME,PETRA",
+        "given_name": "PETRA",
+        "family_name": "FROMME"
+      },
+      "title": "Molecular movies of water oxidation in Photosystem II."
+    },
+    {
+      "proposal_id": "L302",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "CAVALIERI,ADRIAN",
+        "given_name": "ADRIAN",
+        "family_name": "CAVALIERI"
+      },
+      "title": "X-ray pulse characterization by tandem streaking"
+    },
+    {
+      "proposal_id": "L308",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "GUEHR,MARKUS",
+        "given_name": "MARKUS",
+        "family_name": "GUEHR"
+      },
+      "title": "Nucleobase Photoprotection"
+    },
+    {
+      "proposal_id": "L312",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "ROHRINGER,NINA",
+        "given_name": "NINA",
+        "family_name": "ROHRINGER"
+      },
+      "title": "Stimulated non-linear x-ray Raman scattering"
+    },
+    {
+      "proposal_id": "L313",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "CHAPMAN,HENRY",
+        "given_name": "HENRY",
+        "family_name": "CHAPMAN"
+      },
+      "title": "Water Window Imaging at LCLS"
+    },
+    {
+      "proposal_id": "L317",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "GESSNER,OLIVER",
+        "given_name": "OLIVER",
+        "family_name": "GESSNER"
+      },
+      "title": "Ultrafast pump-probe studies of photoinduced electronic dynamics in novel photovoltaic systems"
+    },
+    {
+      "proposal_id": "L328",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "MOELLER,THOMAS",
+        "given_name": "THOMAS",
+        "family_name": "MOELLER"
+      },
+      "title": "Ultrafast ionization dynamics in single clusters"
+    },
+    {
+      "proposal_id": "L331",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "TOBEY,RAANAN",
+        "given_name": "RAANAN",
+        "family_name": "TOBEY"
+      },
+      "title": "Terahertz Control of Magnetization in Multiferroic ErMn2O5"
+    },
+    {
+      "proposal_id": "L332",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "LEE,RICHARD",
+        "given_name": "RICHARD",
+        "family_name": "LEE"
+      },
+      "title": "Proposal to Perform the 1st High Energy Density Plasma Spectroscopic Pump/Probe Experiment"
+    },
+    {
+      "proposal_id": "L333",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "KRASNIQI,FATON",
+        "given_name": "FATON",
+        "family_name": "KRASNIQI"
+      },
+      "title": "Ultrafast Dynamics in Highly Excited Semiconductors: Relaxation of Hot Carriers and Coherent Motion of Atoms under Space-"
+    },
+    {
+      "proposal_id": "L336",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "ZHOU,SHUYUN",
+        "given_name": "SHUYUN",
+        "family_name": "ZHOU"
+      },
+      "title": "Revealing the ultrafast dynamics of orbital and spin orderings across the insulator to metal transition in PCMO manganites and"
+    },
+    {
+      "proposal_id": "L338",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "EPP,SASCHA",
+        "given_name": "SASCHA",
+        "family_name": "EPP"
+      },
+      "title": "Diffractive Femtosecond Photoelectron Holography: The “Molecular Movie”"
+    },
+    {
+      "proposal_id": "L345",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "BRESSLER,CHRISTIAN",
+        "given_name": "CHRISTIAN",
+        "family_name": "BRESSLER"
+      },
+      "title": "Femtosecond Spin State Changes – Implications for Photocatalysis"
+    },
+    {
+      "proposal_id": "L352",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "ELMLUND,HANS",
+        "given_name": "HANS",
+        "family_name": "ELMLUND"
+      },
+      "title": "SINGLE-PARTICLE X-RAY DIFFRACTIVE IMAGING OF GOLD-LABELED RNA POLYMERASE II ELONGATION COMPLEXES"
+    },
+    {
+      "proposal_id": "L357",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "FELDKAMP,JAN",
+        "given_name": "JAN",
+        "family_name": "FELDKAMP"
+      },
+      "title": "X-Ray Cross Correlation Analysis on Water"
+    },
+    {
+      "proposal_id": "L361",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "DAVID,CHRISTIAN",
+        "given_name": "CHRISTIAN",
+        "family_name": "DAVID"
+      },
+      "title": "Diffraction-limited nanofocusing of hard X-FEL radiation using diAMOnd-based Fresnel zone plates"
+    },
+    {
+      "proposal_id": "L362",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "REIS,DAVID",
+        "given_name": "DAVID",
+        "family_name": "REIS"
+      },
+      "title": "Time-and momentum resolved imaging of nonequilibrium phonons"
+    },
+    {
+      "proposal_id": "L367",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "REIS,DAVID",
+        "given_name": "DAVID",
+        "family_name": "REIS"
+      },
+      "title": "The role of lattice instabilities in ultrafast semiconductor to metal phase-transitions"
+    },
+    {
+      "proposal_id": "L371",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "GAWELDA,WOJCIECH",
+        "given_name": "WOJCIECH",
+        "family_name": "GAWELDA"
+      },
+      "title": "Elucidating ultrafast spin changes in a femtosecond single-shot cross-correlator"
+    },
+    {
+      "proposal_id": "L374",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "BOUTET,SEBASTIEN",
+        "given_name": "SEBASTIEN",
+        "family_name": "BOUTET"
+      },
+      "title": "Two-Color Hard X-ray Pump/Hard X-ray Probe"
+    },
+    {
+      "proposal_id": "L804",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "BOUTET,SEBASTIEN",
+        "given_name": "SEBASTIEN",
+        "family_name": "BOUTET"
+      },
+      "title": "Sebastien Boutet XCS Commissioning Proposal"
+    },
+    {
+      "proposal_id": "L806",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Lempke/Zhu/Feng",
+        "given_name": null,
+        "family_name": "Lempke/Zhu/Feng"
+      },
+      "title": "IN HOUSE"
+    },
+    {
+      "proposal_id": "L808",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "TURNER, JOSH",
+        "given_name": "JOSH",
+        "family_name": "TURNER"
+      },
+      "title": "IN HOUSE ( Need to find out in house proposal number)"
+    },
+    {
+      "proposal_id": "L810",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "WILLIAMS, GARTH",
+        "given_name": "GARTH",
+        "family_name": "WILLIAMS"
+      },
+      "title": "IN-HOUSE"
+    },
+    {
+      "proposal_id": "L811",
+      "activity": null,
+      "instrument": "xcs",
+      "endstation": null,
+      "spokesperson": {
+        "name": "ROBERT, AYMERIC",
+        "given_name": "AYMERIC",
+        "family_name": "ROBERT"
+      },
+      "title": "Commissioning"
+    }
+  ]
+}
