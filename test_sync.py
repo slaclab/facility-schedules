@@ -2,7 +2,7 @@ import json
 import shutil
 import tempfile
 import unittest
-from datetime import date
+from datetime import UTC, date, datetime
 from functools import cache
 from pathlib import Path
 from typing import get_args
@@ -571,7 +571,16 @@ class DiscoveryTests(unittest.TestCase):
         pdf_date = CycleEvidence.PDF_DATE
         self.assertEqual(self.schedule("run27"), [("1012510", pdf_date)])
         self.assertEqual(self.schedule("run28"), [("1012511", pdf_date)])
-        self.assertEqual(self.archive.schedules.cycles(), ["run27", "run28"])
+        run27, run28 = self.archive.schedules.all()
+        # Run 27 has no roster here.
+        self.assertEqual((run27.start_time, run27.end_time), (None, None))
+        self.assertEqual(
+            (run28.start_time, run28.end_time),
+            (
+                datetime(2027, 6, 3, 13, tzinfo=UTC),
+                datetime(2027, 6, 4, 1, tzinfo=UTC),
+            ),
+        )
         self.assertEqual(self.archive.rosters.cycles(), ["run28"])
         listed = self.archive.people.read()
         self.assertEqual(
