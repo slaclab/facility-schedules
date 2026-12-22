@@ -2,6 +2,7 @@ from evidence import cycle_period, label_events
 from grids import parse_grid
 from models import (
     Cycle,
+    CyclePeriod,
     PrintedRun,
     Run,
     ScheduleCycles,
@@ -46,7 +47,11 @@ def xray_cycles(archive: Archive) -> ScheduleCycles:
     listed = {period.name: period for period in cycles.cycles}
     # A new run goes last.
     for run in archive.runs.all():
-        listed[run.cycle] = cycle_period(run)
+        if run.events:
+            listed[run.cycle] = cycle_period(run)
+        else:
+            # A run whose events were emptied by hand keeps its dates.
+            listed.setdefault(run.cycle, CyclePeriod(name=run.cycle))
     return ScheduleCycles(name=cycles.name, cycles=list(listed.values()))
 
 

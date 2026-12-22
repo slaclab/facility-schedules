@@ -12,8 +12,9 @@ from models import (
     HistoryConfig,
     PdfSource,
     ScheduleCycles,
+    midnight,
 )
-from runs import main
+from runs import main, xray_cycles
 from store import Archive
 from test_sync import pdf
 
@@ -45,3 +46,14 @@ class RereadTests(unittest.TestCase):
         self.assertEqual(run26.source.schedule, pin.url)
         self.assertEqual(run27.grid.slots[0].proposal_id, "1012510")
         self.assertEqual([cycle.name for cycle in listed], ["run26", "run27"])
+
+    def test_a_run_with_emptied_events_keeps_its_dates(self):
+        september = date(2026, 9, 1)
+        dated = CyclePeriod(name="run27", start_time=midnight(september))
+        with tempfile.TemporaryDirectory() as name:
+            archive = Archive(Path(name))
+            archive.xray_cycles.save(ScheduleCycles(name="X-ray", cycles=[dated]))
+            for cycle in ("run27", "run28"):
+                archive.runs.save(run(cycle, [september], slot("1012510", september)))
+            periods = xray_cycles(archive).cycles
+        self.assertEqual(periods, [dated, CyclePeriod(name="run28")])
