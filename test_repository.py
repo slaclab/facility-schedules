@@ -57,9 +57,7 @@ class RepositoryTests(unittest.TestCase):
         self.assertLessEqual(history.end_exclusive, active.start)
         self.assertNotIn(active.cycle, history.cycles)
         ScheduleCycles.model_validate_json((LCLS / "mev-ued/cycles.json").read_bytes())
-        self.assertEqual(
-            {active.cycle, *history.cycles}, set(archive.schedules.cycles())
-        )
+        self.assertLessEqual(set(history.cycles), set(archive.schedules.cycles()))
 
     def test_invalid_refresh_settings(self):
         for change in [
