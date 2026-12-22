@@ -13,6 +13,7 @@ from models import (
     Cycle,
     Grid,
     GridSlot,
+    Instrument,
     ScheduleSource,
     Shift,
     Station,
@@ -28,10 +29,23 @@ WHITE = (1.0, 1.0, 1.0)
 LABEL_GAP = 0.25
 # Bars use shades of legend colors; hue survives shading.
 HUE_TOLERANCE = 10 / 360
+# Run 18 tints empty cells; every channel of a tint is at least this light.
+PALE = 0.6
 
 
 Color = tuple[float, ...]
 Fill = tuple[pymupdf.Rect, Color]
+
+# Run 18 prints no legend. These are the instruments its roster gives for
+# the proposals on each color.
+RUN_18_LEGEND: dict[Color, Station] = {
+    (0.0, 0.4, 1.0): Station(Instrument.TMO),
+    (0.0, 0.4, 0.0): Station(Instrument.XPP),
+    (0.44, 0.19, 0.63): Station(Instrument.XCS),
+    (1.0, 0.6, 0.0): Station(Instrument.MFX),
+    (1.0, 0.0, 0.0): Station(Instrument.CXI),
+    (0.8, 0.6, 0.0): Station(Instrument.MEC),
+}
 
 
 def hue_distance(a: Color, b: Color) -> float | None:
@@ -304,12 +318,15 @@ def parse_grid(data: bytes, cycle: Cycle, url: str) -> Grid:
         fills = page_fills(document[0])
     months = parse_months(words)
     segments = [s for month in months for s in month_segments(month, words, fills)]
-    legend = parse_legend(words, fills, max(m.rows[-1].bottom for m in months))
+    if cycle == "run18":
+        legend = RUN_18_LEGEND
+    else:
+        legend = parse_legend(words, fills, max(m.rows[-1].bottom for m in months))
     slots = []
     for segment in join_wraps(segments):
         found = match_color(segment.color, legend)
         label = segment.label
-        if found is None and label is None:
+        if label is None and (found is None or min(segment.color) >= PALE):
             continue
         instrument, endstation = found or Station(None)
         slots.append(

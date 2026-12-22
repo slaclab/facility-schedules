@@ -32,6 +32,7 @@ BLUE = (0.0, 0.0, 1.0)
 GREEN = (0.0, 0.6, 0.0)
 YELLOW = (1.0, 1.0, 0.0)
 GRAY = (0.5, 0.5, 0.5)
+PALE_RED = (0.96, 0.8, 0.8)
 WHITE = (1.0, 1.0, 1.0)
 NC, SC, UED = Beam.LCLS_NC, Beam.LCLS_SC, Beam.MEV_UED
 DAY, NIGHT = Shift.DAY, Shift.NIGHT
@@ -135,6 +136,32 @@ class GridTests(unittest.TestCase):
                 (september(13), september(13), NC, DAY, None, None, "LX41", None),
             ],
         )  # fmt: skip
+
+    def test_run_18_prints_no_legend(self):
+        sheet = Sheet()
+        day = sheet.month(date(2026, 9, 1), ["Day", "Night"])[0]
+        sheet.bar(day, 1, 3, RED, (1, "LV95"))
+        data = sheet.pdf()
+        for cycle, instrument in (("run18", Instrument.CXI), ("run27", None)):
+            with self.subTest(cycle=cycle):
+                (slot,) = parse_grid(data, cycle, URL).slots
+                self.assertEqual(slot.instrument, instrument)
+
+    def test_a_pale_tint_counts_only_with_a_label(self):
+        sheet = Sheet()
+        day = sheet.month(date(2026, 9, 1), ["Day", "Night"])[0]
+        sheet.bar(day, 1, 1, RED)
+        sheet.bar(day, 3, 3, PALE_RED)
+        sheet.bar(day, 5, 5, PALE_RED, (5, "PCS"))
+        sheet.legend({"CXI": RED})
+        grid = parse_grid(sheet.pdf(), "run27", URL)
+        self.assertEqual(
+            [(s.first_day, s.instrument, s.activity) for s in grid.slots],
+            [
+                (september(1), Instrument.CXI, None),
+                (september(5), Instrument.CXI, "PCS"),
+            ],
+        )
 
     def test_bars_crossing_a_month_join_when_day_one_repeats_or_says_nothing(self):
         sheet = Sheet()
