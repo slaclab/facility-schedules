@@ -66,6 +66,11 @@ jobs:
                 echo "::error::$BRANCH changes files outside lcls/; move them to their own PR"
                 exit 1
               fi
+              if ! git diff --quiet "$base" "$ref" -- lcls/people.json &&
+                ! git diff --quiet "$base" HEAD -- lcls/people.json; then
+                echo "::error::main and $BRANCH both changed people.json; merge main into $BRANCH"
+                exit 1
+              fi
               # Main's code, the branch's changed data; main wins where both changed.
               LC_ALL=C comm -23 \
                 <(git diff --name-only --diff-filter=AM "$base" "$ref" -- lcls) \
