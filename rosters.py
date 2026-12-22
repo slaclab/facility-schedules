@@ -3,31 +3,27 @@ from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from enum import Enum, auto
 from itertools import pairwise
-from pathlib import Path
 from types import MappingProxyType
 
 import pymupdf
 
+from grids import page_words, pinned_pdfs
 from models import (
-    LCLS,
-    PDF_ROOT,
-    AnyRosterEntry,
-    BaseRosterEntry,
-    CategorizedRosterEntry,
     Category,
-    ContactRosterEntry,
-    Endstation,
-    GridSource,
+    Cycle,
     Identity,
     IdentityMatch,
-    Instrument,
     People,
     Person,
     Roster,
     RosterEntry,
     ScheduleSource,
+    Station,
+    station,
 )
-from sources import download, pinned_pdfs, proposal_number, save
+from proposals import proposal_number
+from store import Archive
+from web import download
 
 
 class Column(Enum):
@@ -128,45 +124,41 @@ def contact(name: str) -> Person | None:
     return Person(name=name, given_name=None, family_name=" ".join(words))
 
 
-def parse_instrument(text: str) -> tuple[Instrument | None, Endstation | None]:
+def roster_station(text: str) -> Station:
     if not text:
-        return None, None
-    # Rosters print ChemRIXS, chemRIXS and qRIXS, all on RIX.
-    code = text.lower()
-    if code in Endstation:
-        return Instrument.RIX, Endstation(code)
-    return Instrument(code), None
+        return Station(None)
+    found = station(text)
+    if found is None:
+        raise ValueError(f"Unknown instrument {text}")
+    return found
 
 
-def entry(cells: dict[Column, str]) -> AnyRosterEntry:
+def entry(cells: dict[Column, str]) -> RosterEntry:
     number = cells[Column.NUMBER]
-    proposal_id = proposal_number(number)
-    instrument, endstation = parse_instrument(cells[Column.INSTRUMENT])
-    base = BaseRosterEntry(
-        proposal_id=proposal_id,
-        activity=None if proposal_id else number,
+    proposal = proposal_number(number)
+    instrument, endstation = roster_station(cells[Column.INSTRUMENT])
+    row = RosterEntry(
+        proposal_id=proposal,
+        activity=None if proposal else number,
         instrument=instrument,
         endstation=endstation,
         spokesperson=person(cells[Column.SPOKESPERSON]),
         title=cells[Column.TITLE],
     )
+
+    # Set only for printed columns, so the JSON leaves out the others.
+    if Column.POINT_OF_CONTACT in cells:
+        row.point_of_contact = contact(cells[Column.POINT_OF_CONTACT])
     if Column.CATEGORY in cells:
         category = cells[Column.CATEGORY]
-        return CategorizedRosterEntry(
-            **dict(base),
-            point_of_contact=contact(cells[Column.POINT_OF_CONTACT]),
-            category=Category(category) if category else None,
-        )
-    if Column.POINT_OF_CONTACT in cells:
-        return ContactRosterEntry(
-            **dict(base), point_of_contact=contact(cells[Column.POINT_OF_CONTACT])
-        )
-    return RosterEntry(**dict(base))
+        row.category = Category(category) if category else None
+
+    return row
 
 
 def column_edges(page: pymupdf.Page) -> list[float]:
     bands: list[list[float]] = []
-    for x0, _, x1, *_ in sorted(page.get_text("words")):
+    for x0, x1 in sorted((word.rect.x0, word.rect.x1) for word in page_words(page)):
         if bands and x0 <= bands[-1][1] + GAP:
             bands[-1][1] = max(bands[-1][1], x1)
         else:
@@ -175,19 +167,26 @@ def column_edges(page: pymupdf.Page) -> list[float]:
     return [bands[0][0] - 1, *inner, bands[-1][1] + 1]
 
 
+def page_tables(page: pymupdf.Page, **options: object) -> list[pymupdf.table.Table]:
+    found = page.find_tables(**options)
+    # PyMuPDF prints its own errors and returns None.
+    if found is None:
+        raise ValueError(f"Could not read tables on {page}")
+    return found.tables
+
+
 def page_rows(page: pymupdf.Page) -> list[list[str]]:
-    tables = page.find_tables().tables
-    if not tables:
-        # Runs 13–17 rule rows but not columns.
-        tables = page.find_tables(
-            vertical_strategy="explicit",
-            vertical_lines=column_edges(page),
-            horizontal_strategy="lines",
-        ).tables
+    # Runs 13–17 rule rows but not columns.
+    tables = page_tables(page) or page_tables(
+        page,
+        vertical_strategy="explicit",
+        vertical_lines=column_edges(page),
+        horizontal_strategy="lines",
+    )
     return [[clean(c) for c in row] for t in tables for row in t.extract()]
 
 
-def parse_roster(data: bytes) -> tuple[list[str], list[AnyRosterEntry]]:
+def parse_roster(data: bytes) -> tuple[list[str], list[RosterEntry]]:
     header: list[str] = []
     columns: list[Column] = []
     entries = []
@@ -208,8 +207,7 @@ def parse_roster(data: bytes) -> tuple[list[str], list[AnyRosterEntry]]:
     return header, entries
 
 
-def fetch_roster(cycle: str, source: GridSource) -> Roster:
-    url = PDF_ROOT + source.pdf
+def fetch_roster(cycle: Cycle, url: str) -> Roster:
     header, entries = parse_roster(download(url, cycle, "application/pdf"))
     return Roster(
         schema_version=1,
@@ -221,11 +219,8 @@ def fetch_roster(cycle: str, source: GridSource) -> Roster:
     )
 
 
-def save_rosters(directory: Path, fetched: list[Roster]) -> None:
-    rosters = {
-        path.stem: Roster.model_validate_json(path.read_bytes())
-        for path in directory.glob("run*.json")
-    } | {roster.cycle: roster for roster in fetched}
+def save_rosters(archive: Archive, fetched: list[Roster]) -> None:
+    rosters = {roster.cycle: roster for roster in [*archive.rosters.all(), *fetched]}
     # A new run's splits fix earlier rosters.
     splits = printed_splits(
         row.spokesperson
@@ -234,24 +229,23 @@ def save_rosters(directory: Path, fetched: list[Roster]) -> None:
         if row.spokesperson
     )
     for roster in rosters.values():
-        save(directory / f"{roster.cycle}.json", resplit(roster, splits))
+        archive.rosters.save(resplit(roster, splits))
         print(f"{roster.cycle}: {len(roster.entries)} entries")
 
 
-def hold_new_people(directory: Path) -> None:
+def hold_new_people(archive: Archive) -> None:
     """Rebuilds the unreviewed entries from the names no reviewed person has.
 
     Set `match` when editing one, or the next refresh rewrites it.
     """
-    path = directory / "people.json"
-    people = People.model_validate_json(path.read_bytes())
-    reviewed = [p for p in people.people if p.match != IdentityMatch.UNREVIEWED]
+    people = archive.people.read().people
+    reviewed = [p for p in people if p.match != IdentityMatch.UNREVIEWED]
     known = {name for someone in reviewed for name in someone.roster_names}
     printed: dict[str, Person] = {}
-    for roster in sorted((directory / "rosters").glob("run*.json")):
-        for row in Roster.model_validate_json(roster.read_bytes()).entries:
+    for roster in archive.rosters.all():
+        for row in roster.entries:
             # The spokesperson column splits a full name; the contact one doesn't.
-            for someone in (getattr(row, "point_of_contact", None), row.spokesperson):
+            for someone in (row.point_of_contact, row.spokesperson):
                 if not someone or someone.name in known:
                     continue
                 if someone.given_name or someone.name not in printed:
@@ -272,18 +266,17 @@ def hold_new_people(directory: Path) -> None:
         )
         for (family, given, _), names in sorted(held.items())
     ]
-    save(path, People(**dict(people) | {"people": [*reviewed, *unreviewed]}))
+    archive.people.save(
+        People(schema_version=1, facility="lcls", people=[*reviewed, *unreviewed])
+    )
     print(f"people: {len(unreviewed)} unreviewed")
 
 
 def main() -> None:
-    sources = pinned_pdfs(LCLS)
-    directory = LCLS / "rosters"
-    directory.mkdir(exist_ok=True)
-    save_rosters(
-        directory, [fetch_roster(cycle, source) for cycle, source in sources.items()]
-    )
-    hold_new_people(LCLS)
+    archive = Archive()
+    pins = pinned_pdfs(archive)
+    save_rosters(archive, [fetch_roster(cycle, url) for cycle, url in pins.items()])
+    hold_new_people(archive)
 
 
 if __name__ == "__main__":

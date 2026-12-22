@@ -2,24 +2,22 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import pymupdf
 from pydantic import ValidationError
 
 from models import (
-    LCLS,
     PDF_ROOT,
-    CategorizedRosterEntry,
     Category,
     Endstation,
     IdentityMatch,
     Instrument,
     People,
     Roster,
-    RosterEntry,
 )
 from rosters import contact, hold_new_people, parse_roster, person, printed_splits
-from sources import save
+from store import Archive
 
 COLUMNS = ["Prop No", "Spokesperson", "Category", "Title", "POC", "Inst"]
 ENTRY = {
@@ -40,7 +38,6 @@ ENTRY = {
     },
     "category": "Campaign",
 }
-PLAIN = {k: v for k, v in ENTRY.items() if k not in ("point_of_contact", "category")}
 
 
 def roster_json(entries: list[dict]) -> Roster:
@@ -151,8 +148,6 @@ class RosterTests(unittest.TestCase):
         )
         self.assertEqual(header, COLUMNS)
         first, second = entries
-        assert isinstance(first, CategorizedRosterEntry)
-        assert isinstance(second, CategorizedRosterEntry)
         self.assertEqual(
             (first.proposal_id, first.activity, first.instrument, first.endstation),
             ("L10282", None, Instrument.RIX, Endstation.CHEMRIXS),
@@ -176,14 +171,45 @@ class RosterTests(unittest.TestCase):
         )
         self.assertEqual(header, ["Proposal #", "Instrument", "Spokesperson", "Title"])
         (only,) = entries
-        assert isinstance(only, RosterEntry)
         self.assertEqual(only.title, "Charge modes in cuprates")
         self.assertEqual(only.spokesperson, person("Abbamonte, Peter"))
+        self.assertEqual((only.point_of_contact, only.category), (None, None))
+        self.assertTrue(
+            {"point_of_contact", "category"}.isdisjoint(
+                json.loads(only.model_dump_json())
+            )
+        )
 
-    def test_one_table_version_per_roster(self):
-        self.assertIsInstance(roster_json([ENTRY]).entries[0], CategorizedRosterEntry)
+    def test_failed_page_stops_the_parse(self):
+        row = ["L-10282", "Linda Young", "Campaign", "Radiolysis", "Garratt", "MFX"]
+        pdf = table_pdf([[COLUMNS, row], [row]], ruled=True)
+        read_tables = pymupdf.Page.find_tables
+
+        # PyMuPDF returns None when it fails on a page.
+        def fail_on_last(page, *args, **kwargs):
+            return None if page.number == 2 else read_tables(page, *args, **kwargs)
+
+        with (
+            patch.object(pymupdf.Page, "find_tables", fail_on_last),
+            self.assertRaisesRegex(ValueError, "page 2 of"),
+        ):
+            parse_roster(pdf)
+
+    def test_blank_cells_are_null(self):
+        blank = ["L-10282", "Linda Young", "", "Radiolysis", "", "ChemRIXS"]
+        _, (only,) = parse_roster(table_pdf([[COLUMNS, blank]], ruled=True))
+        saved = json.loads(only.model_dump_json())
+        self.assertIsNone(saved["point_of_contact"])
+        self.assertIsNone(saved["category"])
+
+    def test_entries_share_their_columns(self):
+        without_category = {k: v for k, v in ENTRY.items() if k != "category"}
+        roster_json([without_category])
+        with self.assertRaisesRegex(ValidationError, "same columns"):
+            roster_json([ENTRY, without_category])
+
+    def test_invalid_entries(self):
         for entries in [
-            [ENTRY, PLAIN],
             [ENTRY | {"activity": "COMM"}],
             [ENTRY | {"proposal_id": None}],
             [ENTRY | {"instrument": "RIX"}],
@@ -191,14 +217,6 @@ class RosterTests(unittest.TestCase):
         ]:
             with self.subTest(entries=entries), self.assertRaises(ValidationError):
                 roster_json(entries)
-        mixed = [
-            CategorizedRosterEntry.model_validate_json(json.dumps(ENTRY)),
-            RosterEntry.model_validate_json(json.dumps(PLAIN)),
-        ]
-        with self.assertRaises(ValidationError):
-            Roster.model_validate(
-                roster_json([ENTRY]).model_dump() | {"entries": mixed}
-            )
 
     def test_schema_version_true_is_not_one(self):
         raw = roster_json([ENTRY]).model_dump(mode="json") | {"schema_version": True}
@@ -206,22 +224,20 @@ class RosterTests(unittest.TestCase):
             Roster.model_validate_json(json.dumps(raw))
 
     def test_committed_rosters(self):
-        paths = list((LCLS / "rosters").glob("run*.json"))
-        self.assertTrue(paths)
-        people = []
-        for path in paths:
-            with self.subTest(path=path.name):
-                roster = Roster.model_validate_json(path.read_bytes())
-                self.assertEqual(roster.cycle, path.stem)
-                people += [
-                    row.spokesperson for row in roster.entries if row.spokesperson
-                ]
+        rosters = Archive().rosters.all()
+        self.assertTrue(rosters)
+        people = [
+            row.spokesperson
+            for roster in rosters
+            for row in roster.entries
+            if row.spokesperson
+        ]
         splits = printed_splits(people)
         for someone in people:
             with self.subTest(name=someone.name):
                 self.assertEqual(person(someone.name, splits), someone)
-        names = json.loads((LCLS / "xray/cycles.json").read_text())["cycles"]
-        self.assertLessEqual({p.stem for p in paths}, {c["name"] for c in names})
+        names = {cycle.name for cycle in Archive().xray_cycles.read().cycles}
+        self.assertLessEqual({roster.cycle for roster in rosters}, names)
 
 
 ORCID = "0000-0002-1825-0097"
@@ -272,11 +288,10 @@ class PeopleTests(unittest.TestCase):
 
     def test_new_names_wait_for_review(self):
         with tempfile.TemporaryDirectory() as name:
-            directory = Path(name)
-            (directory / "rosters").mkdir()
+            archive = Archive(Path(name))
             known = identity("Carberry, Josiah", "unsure")
             gone = identity("No Longer Printed", "unreviewed")
-            save(directory / "people.json", people(known, gone))
+            archive.people.save(people(known, gone))
             entries = [
                 ENTRY | {"point_of_contact": contact(name).model_dump()}
                 for name in ("Lee SX", "Lee JH", "Ada Lovelace")
@@ -284,13 +299,11 @@ class PeopleTests(unittest.TestCase):
                 ENTRY | {"spokesperson": person(name).model_dump()}
                 for name in ("Carberry, Josiah", "Lovelace, Ada", "Ada Lovelace")
             ]
-            save(directory / "rosters/run27.json", roster_json(entries))
+            archive.rosters.save(roster_json(entries))
             # A second pass changes nothing.
             for _ in range(2):
-                hold_new_people(directory)
-                listed = People.model_validate_json(
-                    (directory / "people.json").read_bytes()
-                ).people
+                hold_new_people(archive)
+                listed = archive.people.read().people
                 self.assertEqual(
                     [(p.match, p.roster_names) for p in listed],
                     [
@@ -304,12 +317,12 @@ class PeopleTests(unittest.TestCase):
                 )
 
     def test_everyone_printed_in_rosters_is_listed(self):
-        found = People.model_validate_json((LCLS / "people.json").read_bytes())
+        found = Archive().people.read()
         printed = {
             someone.name
-            for path in (LCLS / "rosters").glob("run*.json")
-            for row in Roster.model_validate_json(path.read_bytes()).entries
-            for someone in (row.spokesperson, getattr(row, "point_of_contact", None))
+            for roster in Archive().rosters.all()
+            for row in roster.entries
+            for someone in (row.spokesperson, row.point_of_contact)
             if someone
         }
         names = {name for person in found.people for name in person.roster_names}

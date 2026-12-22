@@ -2,7 +2,6 @@
   "schema_version": 1,
   "facility": "lcls",
   "cycle": "run19",
-  "timezone": "America/Los_Angeles",
   "source": {
     "schedule": "https://lcls.slac.stanford.edu/sites/default/files/2023-10/LCLS_Run19_Schedule-v10.pdf"
   },

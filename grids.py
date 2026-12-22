@@ -1,192 +1,37 @@
 import colorsys
 import re
 from calendar import monthrange
-from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
-from html.parser import HTMLParser
-from http import HTTPStatus
 from itertools import pairwise
 from math import dist
-from pathlib import Path
-from typing import get_args
-from urllib.parse import unquote, urljoin, urlsplit
 
 import pymupdf
-import urllib3
-from pydantic import BaseModel
 
 from models import (
-    LCLS,
-    PDF_ROOT,
-    ActiveConfig,
     Beam,
-    CalendarName,
-    Endstation,
+    Cycle,
     Grid,
     GridSlot,
-    GridSource,
-    HistoryConfig,
-    Instrument,
     ScheduleSource,
     Shift,
+    Station,
+    station,
 )
+from proposals import glued_proposals
+from store import Archive
+from web import download
 
 HEADER_TOLERANCE = 1
-PROPOSAL = re.compile(
-    r"(?<![A-Z0-9])(?:\d{7}|[LXP]-?\d{5}|[LXP]\d{3}|L[A-Z]\d{2})(?![A-Z0-9])",
-    re.ASCII | re.IGNORECASE,
-)
-# Grid labels touch their neighbors: "LW07X392", "D1019223".
-GLUED_PROPOSAL = re.compile(
-    r"(?<!\d)\d{7}(?!\d)|[LXP]-?\d{5}(?!\d)|[LXPU]\d{3}(?!\d)|L[A-Z]\d{2}(?!\d)",
-    re.ASCII,
-)
 WHITE = (1.0, 1.0, 1.0)
 # Gap, in days, that separates a new label from a name.
 LABEL_GAP = 0.25
 # Bars use shades of legend colors; hue survives shading.
 HUE_TOLERANCE = 10 / 360
 
-SCHEDULES = "https://lcls.slac.stanford.edu/schedules"
-# Run 27's is 2026-11/LCLS_Run27_Schedule-v4.pdf.
-SCHEDULE_PDF = re.compile(
-    r"[0-9]{4}-[0-9]{2}/LCLS_Run([0-9]+)_Schedule[A-Za-z0-9_-]*\.pdf"
-)
-CALENDAR_FEED = re.compile(
-    r"https://(?:calendar|www)\.google\.com/calendar/ical/([A-Za-z0-9_-]+)"
-    r"%40group\.calendar\.google\.com/public/basic\.ics"
-)
-EXPERIMENT_CALENDARS = "Hutch Experiment Schedules"
-HEADING = re.compile(r"h[1-6]")
 
 Color = tuple[float, ...]
-Found = tuple[Instrument, Endstation | None]
-
-
-def download(url: str, label: str, content_type: str) -> bytes:
-    response = urllib3.request(
-        "GET",
-        url,
-        timeout=urllib3.Timeout(connect=10, read=30),
-        retries=urllib3.Retry(
-            total=3, backoff_factor=1, status_forcelist=(429, 500, 502, 503, 504)
-        ),
-    )
-    if response.status != HTTPStatus.OK:
-        raise RuntimeError(f"{label}: HTTP {response.status}")
-    if response.headers.get("Content-Type", "").split(";")[0].lower() != content_type:
-        raise ValueError(f"{label}: expected {content_type}")
-    return response.data
-
-
-def save(path: Path, model: BaseModel) -> None:
-    temporary = path.with_suffix(".json.tmp")
-    temporary.write_text(model.model_dump_json(indent=2) + "\n")
-    temporary.replace(path)
-
-
-@dataclass
-class Link:
-    heading: str
-    href: str
-    text: str
-
-
-class PageLinks(HTMLParser):
-    def __init__(self) -> None:
-        super().__init__()
-        self.links: list[Link] = []
-        self.heading = ""
-        self.title: list[str] | None = None
-        self.anchor: Link | None = None
-
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if HEADING.fullmatch(tag):
-            self.title = []
-        elif tag == "a":
-            self.anchor = Link(self.heading, dict(attrs).get("href") or "", "")
-
-    def handle_endtag(self, tag: str) -> None:
-        if HEADING.fullmatch(tag) and self.title is not None:
-            self.heading = " ".join("".join(self.title).split())
-            self.title = None
-        elif tag == "a" and self.anchor:
-            self.anchor.text = " ".join(self.anchor.text.split())
-            self.links.append(self.anchor)
-            self.anchor = None
-
-    def handle_data(self, data: str) -> None:
-        if self.title is not None:
-            self.title.append(data)
-        if self.anchor:
-            self.anchor.text += data
-
-
-@dataclass
-class Listing:
-    cycle: str
-    pdf: str
-    calendars: dict[CalendarName, str]
-
-
-def parse_schedules(page: str) -> Listing:
-    parser = PageLinks()
-    parser.feed(page)
-    pdfs: dict[int, set[str]] = defaultdict(set)
-    calendars = {}
-    for link in parser.links:
-        # Some links end in a cache key: "?cb=02b85f8a".
-        url = urlsplit(urljoin(SCHEDULES, link.href))._replace(query="", fragment="")
-        path = unquote(url.geturl()).removeprefix(PDF_ROOT)
-        name = path.rsplit("/", 1)[-1].lower()
-        if match := SCHEDULE_PDF.fullmatch(path):
-            pdfs[int(match[1])].add(path)
-        elif name.endswith(".pdf") and all(w in name for w in ("lcls", "run", "sched")):
-            raise ValueError(f"Unreadable run schedule PDF name: {path}")
-        if link.heading == EXPERIMENT_CALENDARS:
-            name = link.text.replace(" ", "-")
-            feed = CALENDAR_FEED.fullmatch(link.href)
-            if not feed:
-                raise ValueError(f"Unreadable {name} calendar link")
-            if calendars.setdefault(name, feed[1]) != feed[1]:
-                raise ValueError(f"Several {name} calendars")
-    if not pdfs:
-        raise ValueError("No schedule PDF on the schedules page")
-    # The next run's PDF appears early.
-    run = max(pdfs)
-    if len(pdfs[run]) > 1:
-        raise ValueError(f"Several Run {run} schedule PDFs")
-    names = get_args(CalendarName)
-    unknown = calendars.keys() - set(names)
-    if unknown:
-        raise ValueError(f"Unknown hutch calendars: {sorted(unknown)}")
-    # A new run has no snapshot to catch a lost calendar.
-    missing = set(names) - calendars.keys()
-    if missing:
-        raise ValueError(f"Missing hutch calendars: {sorted(missing)}")
-    (pdf,) = pdfs[run]
-    return Listing(f"run{run}", pdf, {name: calendars[name] for name in names})
-
-
-def proposal_number(text: str) -> str | None:
-    # UED numbers like U110 never reach calendar titles.
-    if PROPOSAL.fullmatch(text) or re.fullmatch(r"U\d{3}", text):
-        return text.upper().replace("-", "")
-    return None
-
-
-def legend_instrument(text: str) -> Found | None:
-    code = text.lower()
-    if code in Endstation:
-        return Instrument.RIX, Endstation(code)
-    # Run 19's legend names the instrument by its technique.
-    if code == "rixs":
-        return Instrument.RIX, None
-    if code in Instrument:
-        return Instrument(code), None
-    # MD, Down, Startup and Safety Pause mark the machine.
-    return None
+Fill = tuple[pymupdf.Rect, Color]
 
 
 def hue_distance(a: Color, b: Color) -> float | None:
@@ -200,7 +45,7 @@ def hue_distance(a: Color, b: Color) -> float | None:
     return min(gap, 1 - gap)
 
 
-def match_color(color: Color, legend: dict[Color, Found]) -> Found | None:
+def match_color(color: Color, legend: dict[Color, Station]) -> Station | None:
     if color in legend:
         return legend[color]
     near = [
@@ -264,7 +109,7 @@ def page_words(page: pymupdf.Page) -> list[Word]:
     return [Word(pymupdf.Rect(w[:4]), w[4]) for w in page.get_text("words")]
 
 
-def page_fills(page: pymupdf.Page) -> list[tuple[pymupdf.Rect, Color]]:
+def page_fills(page: pymupdf.Page) -> list[Fill]:
     return [
         (d["rect"], tuple(round(c, 2) for c in d["fill"]))
         for d in page.get_drawings()
@@ -318,10 +163,11 @@ def parse_months(words: list[Word]) -> list[Month]:
         for word in words
         if re.fullmatch(r"\d+/1/\d{4}", word.text)
     )
+    bottoms = [*(top for top, _ in headers[1:]), float("inf")]
     if not headers:
         raise ValueError("No monthly schedule headers")
     months = []
-    for (top, first), (bottom, _) in pairwise([*headers, (float("inf"), None)]):
+    for (top, first), bottom in zip(headers, bottoms, strict=True):
         centers = sorted(
             word.middle.x
             for word in words
@@ -344,15 +190,14 @@ def row_labels(words: list[Word], width: float) -> list[Label]:
     labels = []
     end = None
     for word in sorted(words, key=lambda w: w.rect.x0):
-        text = word.text.upper()
-        pieces = list(GLUED_PROPOSAL.finditer(text))
-        for piece in pieces:
-            x = word.rect.x0 + word.rect.width * piece.start() / len(text)
-            labels.append(Label(x, piece.group().replace("-", ""), None))
+        proposals = glued_proposals(word.text)
+        for position, proposal in proposals:
+            x = word.rect.x0 + word.rect.width * position / len(word.text)
+            labels.append(Label(x, proposal, None))
         activity = word.text.strip("(),.:*")
         # Names follow their proposal; activities start a cell.
         if (
-            not pieces
+            not proposals
             and activity
             and (end is None or word.rect.x0 - end > LABEL_GAP * width)
         ):
@@ -388,9 +233,7 @@ def split_bar(
     return segments
 
 
-def month_segments(
-    month: Month, words: list[Word], fills: list[tuple[pymupdf.Rect, Color]]
-) -> list[Segment]:
+def month_segments(month: Month, words: list[Word], fills: list[Fill]) -> list[Segment]:
     segments = []
     for row in month.rows:
         inside = [
@@ -414,14 +257,15 @@ def month_segments(
 
 
 def parse_legend(
-    words: list[Word], fills: list[tuple[pymupdf.Rect, Color]], below: float
-) -> dict[Color, Found]:
+    words: list[Word], fills: list[Fill], below: float
+) -> dict[Color, Station]:
     legend = {}
     for rect, color in fills:
         if rect.y0 < below:
             continue
         inside = [w.text for w in words if rect.contains(w.middle)]
-        if len(inside) == 1 and (found := legend_instrument(inside[0])):
+        # MD, Down, Startup and Safety Pause mark the machine.
+        if len(inside) == 1 and (found := station(inside[0])):
             legend[color] = found
     return legend
 
@@ -454,7 +298,7 @@ def join_wraps(segments: list[Segment]) -> list[Segment]:
     return joined
 
 
-def parse_grid(data: bytes, cycle: str, url: str) -> Grid:
+def parse_grid(data: bytes, cycle: Cycle, url: str) -> Grid:
     with pymupdf.open(stream=data, filetype="pdf") as document:
         words = page_words(document[0])
         fills = page_fills(document[0])
@@ -463,18 +307,19 @@ def parse_grid(data: bytes, cycle: str, url: str) -> Grid:
     legend = parse_legend(words, fills, max(m.rows[-1].bottom for m in months))
     slots = []
     for segment in join_wraps(segments):
-        instrument, endstation = match_color(segment.color, legend) or (None, None)
+        found = match_color(segment.color, legend)
         label = segment.label
-        if instrument is None and label is None:
+        if found is None and label is None:
             continue
+        instrument, endstation = found or Station(None)
         slots.append(
             GridSlot(
                 beam=segment.row.beam,
                 shift=segment.row.shift,
                 instrument=instrument,
                 endstation=endstation,
-                proposal_id=label and label.proposal_id,
-                activity=label and label.activity,
+                proposal_id=label.proposal_id if label else None,
+                activity=label.activity if label else None,
                 first_day=segment.first,
                 last_day=segment.last,
             )
@@ -490,37 +335,25 @@ def parse_grid(data: bytes, cycle: str, url: str) -> Grid:
     )
 
 
-def fetch_grid(cycle: str, source: GridSource) -> Grid:
-    url = PDF_ROOT + source.pdf
+def fetch_grid(cycle: Cycle, url: str) -> Grid:
     grid = parse_grid(download(url, cycle, "application/pdf"), cycle, url)
     if not any(slot.proposal_id for slot in grid.slots):
         raise ValueError(f"{cycle}: no proposals in the grid")
     return grid
 
 
-def pinned_pdfs(directory: Path) -> dict[str, GridSource]:
-    """Every run's PDF; a finished run's grid keeps the last one it used."""
-    grids = [
-        Grid.model_validate_json(path.read_bytes())
-        for path in (directory / "grids").glob("run*.json")
-    ]
-    pins = {
-        grid.cycle: GridSource(pdf=grid.source.schedule.removeprefix(PDF_ROOT))
-        for grid in grids
-    }
-    history = HistoryConfig.model_validate_json(
-        (directory / "history.json").read_bytes()
-    )
-    active = ActiveConfig.model_validate_json((directory / "active.json").read_bytes())
-    return pins | history.cycles | {active.cycle: active}
+def pinned_pdfs(archive: Archive) -> dict[Cycle, str]:
+    """Every run's PDF URL; a changed pin in history.json replaces the grid's."""
+    pins = {grid.cycle: grid.source.schedule for grid in archive.grids.all()}
+    history = archive.history.read().cycles
+    return pins | {cycle: source.url for cycle, source in history.items()}
 
 
 def main() -> None:
-    directory = LCLS / "grids"
-    directory.mkdir(exist_ok=True)
-    for cycle, source in pinned_pdfs(LCLS).items():
-        grid = fetch_grid(cycle, source)
-        save(directory / f"{cycle}.json", grid)
+    archive = Archive()
+    for cycle, url in pinned_pdfs(archive).items():
+        grid = fetch_grid(cycle, url)
+        archive.grids.save(grid)
         print(f"{cycle}: {len(grid.slots)} slots")
 
 

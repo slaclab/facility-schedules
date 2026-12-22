@@ -1,9 +1,9 @@
 import json
 import re
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, time, timedelta
 from enum import StrEnum
 from pathlib import Path
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal, NamedTuple, Self
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
@@ -15,8 +15,10 @@ from pydantic import (
     ConfigDict,
     Field,
     PlainSerializer,
+    SerializerFunctionWrapHandler,
     WithJsonSchema,
     field_validator,
+    model_serializer,
     model_validator,
 )
 
@@ -25,6 +27,7 @@ LCLS = ROOT / "lcls"
 PACIFIC = ZoneInfo("America/Los_Angeles")
 PDF_ROOT = "https://lcls.slac.stanford.edu/sites/default/files/"
 PDF_PATH = r"[0-9]{4}-[0-9]{2}/[A-Za-z0-9_-]+\.pdf"
+Name = Annotated[str, Field(pattern=r"\S")]
 Cycle = Annotated[str, Field(pattern=r"^run[0-9]+$")]
 CalendarName = Literal[
     "TMO-NC",
@@ -44,6 +47,12 @@ CalendarName = Literal[
 Proposal = Annotated[
     str, Field(pattern=r"^([0-9]{7}|[LXP][0-9]{5}|[LXPU][0-9]{3}|L[A-Z][0-9]{2})$")
 ]
+# Printed in place of a proposal number, e.g. COMM or PCS.
+Activity = Annotated[str, Field(pattern=r"^\S+$")]
+
+
+def run_number(cycle: Cycle) -> int:
+    return int(cycle.removeprefix("run"))
 
 
 def check_timestamp(value: object) -> object:
@@ -103,6 +112,14 @@ def month_text(value: date) -> str:
     return f"{value.year:04d}-{value.month:02d}"
 
 
+def midnight(day: date) -> datetime:
+    return datetime.combine(day, time.min, PACIFIC)
+
+
+def month_after(month: date) -> date:
+    return (month.replace(day=28) + timedelta(days=4)).replace(day=1)
+
+
 # JSON says 2026-09; Python holds its first day.
 CalendarMonth = Annotated[
     date,
@@ -115,6 +132,11 @@ CalendarMonth = Annotated[
 
 class Model(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, hide_input_in_errors=True)
+
+
+class Document(Model):
+    schema_version: SchemaVersion
+    facility: Literal["lcls"]
 
 
 class CyclePeriod(Model):
@@ -134,7 +156,7 @@ class CyclePeriod(Model):
 
 
 class ScheduleCycles(Model):
-    name: str = Field(pattern=r"\S")
+    name: Name
     cycles: list[CyclePeriod] = Field(min_length=1)
 
     @model_validator(mode="after")
@@ -154,12 +176,19 @@ class Window(Model):
             raise ValueError("end_exclusive must follow start")
         return self
 
+    def __contains__(self, day: date) -> bool:
+        return self.start <= day < self.end_exclusive
 
-class GridSource(Model):
+
+class PdfSource(Model):
     pdf: str = Field(pattern=rf"^{PDF_PATH}$")
 
+    @property
+    def url(self) -> str:
+        return PDF_ROOT + self.pdf
 
-class ActiveConfig(GridSource, Window):
+
+class ActiveConfig(PdfSource, Window):
     cycle: Cycle
     calendars: dict[
         CalendarName, Annotated[str, Field(pattern=r"^[a-zA-Z0-9_-]+$")]
@@ -195,7 +224,7 @@ InstrumentFlag = Literal[
 
 
 class HistoryConfig(Window):
-    cycles: dict[Cycle, GridSource] = Field(min_length=1)
+    cycles: dict[Cycle, PdfSource] = Field(min_length=1)
     instrument_flags: dict[
         UUID, Annotated[list[InstrumentFlag], Field(min_length=1)]
     ] = Field(default_factory=dict)
@@ -220,6 +249,29 @@ class Instrument(StrEnum):
 class Endstation(StrEnum):
     CHEMRIXS = "chemrixs"
     QRIXS = "qrixs"
+
+
+class Station(NamedTuple):
+    instrument: Instrument | None
+    endstation: Endstation | None = None
+
+
+def station(text: str) -> Station | None:
+    """Reads a printed name: chemRIXS and qRIXS are endstations of RIX."""
+    code = text.lower()
+    if code in Endstation:
+        return Station(Instrument.RIX, Endstation(code))
+    # Run 19's legend names the instrument by its technique.
+    if code == "rixs":
+        return Station(Instrument.RIX)
+    if code in Instrument:
+        return Station(Instrument(code))
+    return None
+
+
+def check_endstation(place: Station) -> None:
+    if place.endstation is not None and place.instrument != Instrument.RIX:
+        raise ValueError("Endstations belong to RIX")
 
 
 def instrument(calendar: CalendarName, start: datetime) -> Instrument:
@@ -279,12 +331,13 @@ class ScheduleEvent(CalendarEvent):
 class ScheduleSource(Model):
     schedule: str = Field(pattern=rf"^{re.escape(PDF_ROOT)}{PDF_PATH}$")
 
+    @property
+    def pdf(self) -> str:
+        return self.schedule.removeprefix(PDF_ROOT)
 
-class Schedule(Model):
-    schema_version: SchemaVersion
-    facility: Literal["lcls"]
+
+class Schedule(Document):
     cycle: Cycle
-    timezone: Literal["America/Los_Angeles"]
     source: ScheduleSource
     events: list[ScheduleEvent] = Field(min_length=1)
 
@@ -316,8 +369,7 @@ class GridSlot(Model):
     instrument: Instrument | None
     endstation: Endstation | None
     proposal_id: Proposal | None
-    # Printed in place of a proposal number, e.g. COMM or PCS.
-    activity: Annotated[str, Field(pattern=r"^\S+$")] | None
+    activity: Activity | None
     first_day: date
     last_day: date
 
@@ -327,25 +379,29 @@ class GridSlot(Model):
             raise ValueError("last_day must not precede first_day")
         if self.proposal_id and self.activity:
             raise ValueError("Expected a proposal or an activity, not both")
-        if self.endstation and self.instrument != Instrument.RIX:
-            raise ValueError("Endstations belong to RIX")
+        check_endstation(Station(self.instrument, self.endstation))
         return self
 
 
-class Grid(Model):
-    schema_version: SchemaVersion
-    facility: Literal["lcls"]
+class Grid(Document):
     cycle: Cycle
     source: ScheduleSource
     # Months the grid prints; Run 21 skips six.
     months: list[CalendarMonth] = Field(min_length=1)
     slots: list[GridSlot] = Field(min_length=1)
 
+    @property
+    def window(self) -> Window:
+        return Window(start=self.months[0], end_exclusive=month_after(self.months[-1]))
+
+    def prints(self, day: date) -> bool:
+        return day.replace(day=1) in self.months
+
 
 class Person(Model):
-    name: str = Field(pattern=r"\S")
+    name: Name
     given_name: str | None
-    family_name: str = Field(pattern=r"\S")
+    family_name: Name
 
 
 class Category(StrEnum):
@@ -360,53 +416,48 @@ class Category(StrEnum):
     DIRECTORS_DISCRETION = "Director's Discretion"
 
 
-class BaseRosterEntry(Model):
+class RosterEntry(Model):
     proposal_id: Proposal | None
-    # Printed in place of a proposal number, e.g. COMM.
-    activity: Annotated[str, Field(pattern=r"^\S+$")] | None
+    activity: Activity | None
     instrument: Instrument | None
     endstation: Endstation | None
     spokesperson: Person | None
     title: str
+    # Null when the cell is blank; left out when the roster lacks the column.
+    point_of_contact: Person | None = None
+    category: Category | None = None
 
     @model_validator(mode="after")
     def one_identifier(self) -> Self:
         if (self.proposal_id is None) == (self.activity is None):
             raise ValueError("Expected a proposal_id or an activity")
-        if self.endstation is not None and self.instrument != Instrument.RIX:
-            raise ValueError("Endstations belong to RIX")
+        check_endstation(Station(self.instrument, self.endstation))
         return self
 
-
-# Siblings, not subclasses, so one list never passes as another.
-class RosterEntry(BaseRosterEntry):
-    pass
-
-
-class ContactRosterEntry(BaseRosterEntry):
-    point_of_contact: Person | None
-
-
-class CategorizedRosterEntry(BaseRosterEntry):
-    point_of_contact: Person | None
-    category: Category | None
+    @model_serializer(mode="wrap")
+    def omit_missing_columns(
+        self, serialize: SerializerFunctionWrapHandler
+    ) -> dict[str, object]:
+        fields = serialize(self)
+        return {
+            name: value
+            for name, value in fields.items()
+            if name in self.model_fields_set
+        }
 
 
-AnyRosterEntry = RosterEntry | ContactRosterEntry | CategorizedRosterEntry
-
-
-class Roster(Model):
-    schema_version: SchemaVersion
-    facility: Literal["lcls"]
+class Roster(Document):
     cycle: Cycle
     source: ScheduleSource
     columns: list[str] = Field(min_length=4)
-    # One table version per roster; extra="forbid" tells them apart.
-    entries: (
-        Annotated[list[RosterEntry], Field(min_length=1)]
-        | Annotated[list[ContactRosterEntry], Field(min_length=1)]
-        | Annotated[list[CategorizedRosterEntry], Field(min_length=1)]
-    )
+    entries: list[RosterEntry] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def same_columns(self) -> Self:
+        first = self.entries[0].model_fields_set
+        if any(entry.model_fields_set != first for entry in self.entries):
+            raise ValueError("Expected the same columns in every entry")
+        return self
 
 
 def check_orcid(value: str) -> str:
@@ -435,9 +486,6 @@ class IdentityMatch(StrEnum):
     UNREVIEWED = "unreviewed"
 
 
-Name = Annotated[str, Field(pattern=r"\S")]
-
-
 class Identity(Model):
     # ORCID's name when confirmed, else the roster's split.
     given_name: Name | None
@@ -458,9 +506,7 @@ class Identity(Model):
         return self
 
 
-class People(Model):
-    schema_version: SchemaVersion
-    facility: Literal["lcls"]
+class People(Document):
     people: list[Identity] = Field(min_length=1)
 
     @model_validator(mode="after")
@@ -472,21 +518,24 @@ class People(Model):
         return self
 
 
-def schedule_schema(model: type[Model] = Schedule) -> dict:
+def schema(model: type[Model]) -> dict[str, object]:
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         **model.model_json_schema(),
     }
 
 
+SCHEMAS: dict[str, type[Model]] = {
+    "schedule.json": Schedule,
+    "cycles.json": ScheduleCycles,
+    "roster.json": Roster,
+    "grid.json": Grid,
+    "people.json": People,
+}
+
+
 if __name__ == "__main__":
-    for filename, model in (
-        ("schedule.json", Schedule),
-        ("cycles.json", ScheduleCycles),
-        ("roster.json", Roster),
-        ("grid.json", Grid),
-        ("people.json", People),
-    ):
+    for filename, model in SCHEMAS.items():
         (ROOT / "schemas" / filename).write_text(
-            json.dumps(schedule_schema(model), indent=2) + "\n"
+            json.dumps(schema(model), indent=2) + "\n"
         )

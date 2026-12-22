@@ -24,6 +24,11 @@ drops its branch's data; the next run starts again from `main`.
 | `lcls/active.json` | The cycle, window, PDF and calendars the last refresh found; written by `sync.py` |
 | `lcls/history.json` | Pinned PDFs for the Runs 12–26 backfill |
 
+Event times are UTC; grid days are Pacific.
+
+A roster entry has `point_of_contact` and `category` only when that run's PDF
+prints the column. `null` means a blank cell.
+
 Skip events with any `quality_flags`. To read one commit, download
 `https://github.com/slaclab/facility-schedules/archive/refs/heads/main.tar.gz`.
 
@@ -33,9 +38,10 @@ names included.
 
 ```sh
 uv run --locked python -m unittest
+uv run --locked pyrefly check
 uv run --locked python sync.py      # discover, then refresh snapshots, rosters and cycle dates
 uv run --locked python backfill.py  # Runs 12–26 candidates into review/
 uv run --locked python rosters.py   # rewrite lcls/rosters/ from the pinned PDFs
-uv run --locked python sources.py   # rewrite lcls/grids/ from the pinned PDFs
+uv run --locked python grids.py     # rewrite lcls/grids/ from the pinned PDFs
 uv run --locked python models.py    # regenerate schemas/
 ```

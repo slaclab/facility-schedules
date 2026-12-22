@@ -153,11 +153,6 @@
       "title": "Cycle",
       "type": "string"
     },
-    "timezone": {
-      "const": "America/Los_Angeles",
-      "title": "Timezone",
-      "type": "string"
-    },
     "source": {
       "$ref": "#/$defs/ScheduleSource"
     },
@@ -174,7 +169,6 @@
     "schema_version",
     "facility",
     "cycle",
-    "timezone",
     "source",
     "events"
   ],
