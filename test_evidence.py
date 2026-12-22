@@ -2,7 +2,7 @@ import unittest
 from datetime import date, datetime
 from uuid import NAMESPACE_URL, uuid5
 
-from evidence import Cell, build_schedule, cycle_period, event_cells
+from evidence import Cell, build_schedule, event_cells, set_dates
 from models import (
     PACIFIC,
     PDF_ROOT,
@@ -11,6 +11,8 @@ from models import (
     Grid,
     GridSlot,
     Instrument,
+    Roster,
+    RosterEntry,
     ScheduleSource,
     Shift,
 )
@@ -124,8 +126,27 @@ class CyclePeriodTests(unittest.TestCase):
             ],
         )
         schedule = build_schedule(grid, [calendar_event(*event) for event in events])
-        period = cycle_period(schedule, grid, set(roster))
-        return period.start_time, period.end_time
+        entries = [
+            RosterEntry(
+                proposal_id=proposal,
+                activity=None,
+                instrument=Instrument.MFX,
+                endstation=None,
+                spokesperson=None,
+                title="",
+            )
+            for proposal in sorted(roster)
+        ]
+        printed = Roster(
+            schema_version=1,
+            facility="lcls",
+            cycle="run27",
+            source=grid.source,
+            columns=["Prop No", "Spokesperson", "Title", "Inst"],
+            entries=entries,
+        )
+        set_dates(schedule, grid, printed)
+        return schedule.start_time, schedule.end_time
 
     def test_cycle_spans_the_shifts_the_grid_and_a_calendar_agree_on(self):
         day, night = Shift.DAY, Shift.NIGHT
@@ -147,7 +168,7 @@ class CyclePeriodTests(unittest.TestCase):
             (None, local(9, 6), local(9, 18)),
         ]
         self.assertEqual(self.period(slots, events), (local(3, 6), local(6, 6)))
-        self.assertEqual(self.period(slots, events, set()), (None, None))
+        self.assertEqual(self.period(slots, events, {"1000000"}), (None, None))
 
     def test_only_full_shifts_set_the_shift_times(self):
         slots = [("1012510", Shift.DAY, date(2026, 9, 1), date(2026, 9, 3))]

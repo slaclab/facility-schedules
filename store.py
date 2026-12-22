@@ -11,7 +11,6 @@ from models import (
     People,
     Roster,
     Schedule,
-    ScheduleCycles,
     run_number,
 )
 
@@ -68,7 +67,6 @@ class Archive:
 
     lcls/
       active.json  history.json  people.json
-      xray/cycles.json
       run27.json           schedules
       grids/run27.json     grids
       rosters/run27.json   rosters
@@ -78,7 +76,6 @@ class Archive:
         self.active = File(directory / "active.json", ActiveConfig)
         self.history = File(directory / "history.json", HistoryConfig)
         self.people = File(directory / "people.json", People)
-        self.xray_cycles = File(directory / "xray/cycles.json", ScheduleCycles)
         self.schedules = RunFiles(directory, Schedule)
         self.grids = RunFiles(directory / "grids", Grid)
         self.rosters = RunFiles(directory / "rosters", Roster)

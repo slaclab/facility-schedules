@@ -3,7 +3,7 @@ from datetime import date, datetime
 from uuid import UUID
 
 from calendars import fetch_events
-from evidence import build_schedule, cycle_period, event_cells, event_days, first_slot
+from evidence import build_schedule, event_cells, event_days, first_slot, set_dates
 from grids import fetch_grid
 from models import (
     PACIFIC,
@@ -11,10 +11,8 @@ from models import (
     CalendarEvent,
     CalendarName,
     Cycle,
-    CyclePeriod,
     Grid,
     Schedule,
-    ScheduleCycles,
     midnight,
     run_number,
 )
@@ -23,20 +21,13 @@ from rosters import fetch_roster, hold_new_people, save_rosters
 from store import Archive
 
 
-def xray_cycles(archive: Archive) -> ScheduleCycles:
-    cycles = archive.xray_cycles.read()
-    listed = {period.name: period for period in cycles.cycles}
-    # A new run's first snapshot adds it.
-    for cycle in archive.schedules.cycles():
-        listed.setdefault(cycle, CyclePeriod(name=cycle))
-    for cycle in listed:
-        schedule = archive.schedules.find(cycle)
-        grid = archive.grids.find(cycle)
-        roster = archive.rosters.find(cycle)
-        if schedule and grid and roster:
-            proposals = {row.proposal_id for row in roster.entries if row.proposal_id}
-            listed[cycle] = cycle_period(schedule, grid, proposals)
-    return ScheduleCycles(name=cycles.name, cycles=list(listed.values()))
+def save_dates(archive: Archive) -> None:
+    for schedule in archive.schedules.all():
+        grid = archive.grids.find(schedule.cycle)
+        roster = archive.rosters.find(schedule.cycle)
+        if grid and roster:
+            set_dates(schedule, grid, roster)
+            archive.schedules.save(schedule)
 
 
 def owning_cycle(event: CalendarEvent, grids: list[Grid]) -> Cycle | None:
@@ -146,7 +137,7 @@ def main(archive: Archive | None = None, today: date | None = None) -> None:
                 calendars=listing.calendars,
             )
         )
-    archive.xray_cycles.save(xray_cycles(archive))
+    save_dates(archive)
 
 
 if __name__ == "__main__":

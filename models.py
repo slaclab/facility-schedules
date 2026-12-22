@@ -139,19 +139,19 @@ class Document(Model):
     facility: Literal["lcls"]
 
 
+def check_bounds(start: datetime | None, end: datetime | None) -> None:
+    if start is not None and end is not None and start >= end:
+        raise ValueError("end_time must follow start_time")
+
+
 class CyclePeriod(Model):
     name: Cycle
     start_time: Instant | None = None
     end_time: Instant | None = None
 
     @model_validator(mode="after")
-    def check_bounds(self) -> Self:
-        if (
-            self.start_time is not None
-            and self.end_time is not None
-            and self.start_time >= self.end_time
-        ):
-            raise ValueError("end_time must follow start_time")
+    def ordered(self) -> Self:
+        check_bounds(self.start_time, self.end_time)
         return self
 
 
@@ -338,8 +338,16 @@ class ScheduleSource(Model):
 
 class Schedule(Document):
     cycle: Cycle
+    # Null until the grid, roster and calendars agree on a shift.
+    start_time: Instant | None
+    end_time: Instant | None
     source: ScheduleSource
     events: list[ScheduleEvent] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def ordered(self) -> Self:
+        check_bounds(self.start_time, self.end_time)
+        return self
 
     @model_validator(mode="after")
     def unique_ids(self) -> Self:

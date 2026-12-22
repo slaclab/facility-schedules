@@ -20,7 +20,6 @@ from models import (
     Beam,
     CalendarName,
     CycleEvidence,
-    CyclePeriod,
     Grid,
     GridSlot,
     IdentityMatch,
@@ -28,7 +27,6 @@ from models import (
     Roster,
     RosterEntry,
     Schedule,
-    ScheduleCycles,
     ScheduleSource,
     Shift,
 )
@@ -121,6 +119,8 @@ class SnapshotTests(unittest.TestCase):
                 "schema_version": 1,
                 "facility": "lcls",
                 "cycle": "run27",
+                "start_time": None,
+                "end_time": None,
                 "source": {
                     "schedule": "https://lcls.slac.stanford.edu/sites/default/files/2026-11/example.pdf"
                 },
@@ -480,8 +480,6 @@ class DiscoveryTests(unittest.TestCase):
         self.roster = self.enterContext(patch("sync.fetch_roster"))
         self.archive.active.save(CONFIG)
         shutil.copy(LCLS / "people.json", self.directory)
-        cycles = ScheduleCycles(name="X-ray", cycles=[CyclePeriod(name="run27")])
-        self.archive.xray_cycles.save(cycles)
         # Run 27's grid prints through May 2027.
         last = Grid(
             schema_version=1,
@@ -573,8 +571,7 @@ class DiscoveryTests(unittest.TestCase):
         pdf_date = CycleEvidence.PDF_DATE
         self.assertEqual(self.schedule("run27"), [("1012510", pdf_date)])
         self.assertEqual(self.schedule("run28"), [("1012511", pdf_date)])
-        cycles = self.archive.xray_cycles.read()
-        self.assertEqual([cycle.name for cycle in cycles.cycles], ["run27", "run28"])
+        self.assertEqual(self.archive.schedules.cycles(), ["run27", "run28"])
         self.assertEqual(self.archive.rosters.cycles(), ["run28"])
         listed = self.archive.people.read()
         self.assertEqual(
@@ -748,8 +745,6 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(self.archive.grids.cycles(), ["run27"])
         self.roster.assert_not_called()
         self.assertEqual(self.archive.active.read(), CONFIG)
-        cycles = self.archive.xray_cycles.read()
-        self.assertEqual([cycle.name for cycle in cycles.cycles], ["run27"])
 
     def test_an_ended_newest_run_fails(self):
         with self.assertRaisesRegex(ValueError, "No schedule PDF after run28"):

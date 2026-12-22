@@ -2,6 +2,8 @@
   "schema_version": 1,
   "facility": "lcls",
   "cycle": "run24",
+  "start_time": "2025-03-24T13:00:00+00:00",
+  "end_time": "2025-07-20T13:00:00+00:00",
   "source": {
     "schedule": "https://lcls.slac.stanford.edu/sites/default/files/2025-06/LCLS_Run24_Schedule-v9.pdf"
   },

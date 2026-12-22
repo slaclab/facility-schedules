@@ -236,8 +236,7 @@ class RosterTests(unittest.TestCase):
         for someone in people:
             with self.subTest(name=someone.name):
                 self.assertEqual(person(someone.name, splits), someone)
-        names = {cycle.name for cycle in Archive().xray_cycles.read().cycles}
-        self.assertLessEqual({roster.cycle for roster in rosters}, names)
+        self.assertEqual(Archive().rosters.cycles(), Archive().schedules.cycles())
 
 
 ORCID = "0000-0002-1825-0097"

@@ -2,6 +2,8 @@
   "schema_version": 1,
   "facility": "lcls",
   "cycle": "run12",
+  "start_time": "2015-10-15T16:00:00+00:00",
+  "end_time": "2016-03-09T05:00:00+00:00",
   "source": {
     "schedule": "https://lcls.slac.stanford.edu/sites/default/files/2023-10/lcls-scheduling-run_12.pdf"
   },

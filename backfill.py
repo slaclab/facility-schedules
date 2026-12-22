@@ -9,6 +9,7 @@ from evidence import (
     build_schedule,
     event_cells,
     event_days,
+    set_dates,
     slot_cells,
     xray_slots,
 )
@@ -205,9 +206,11 @@ def main(root: Path = ROOT) -> None:
         raise SystemExit(
             f"No candidates for {', '.join(empty)}; see review/report.json"
         )
-    for schedule in schedules.values():
+    for cycle, schedule in schedules.items():
         for event in schedule.events:
             event.quality_flags.extend(history.instrument_flags.get(event.id, []))
+        if roster := archive.rosters.find(cycle):
+            set_dates(schedule, grids[cycle], roster)
         RunFiles(output, Schedule).save(schedule)
     print(f"{len(events)} events, {len(report.unassigned)} unassigned")
     print(f"{len(report.pdf_discrepancies)} PDF discrepancies; see review/report.json")
