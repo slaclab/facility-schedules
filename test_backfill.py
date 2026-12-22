@@ -11,15 +11,19 @@ from backfill import Rejection, SlotGap, UnassignedEvent, compare, main
 from calendars import calendar_events
 from models import (
     PDF_ROOT,
+    ActiveConfig,
     Beam,
     CalendarEvent,
     Grid,
     GridSlot,
     Instrument,
+    Roster,
+    RosterEntry,
     Schedule,
     ScheduleSource,
     Shift,
 )
+from store import Archive
 from test_sync import EVENT, SETTINGS, feed, pdf
 
 PDF_URL = PDF_ROOT + "2026-11/example.pdf"
@@ -65,6 +69,26 @@ def grid(cycle: str, months: list[date], *slots: GridSlot) -> Grid:
         source=ScheduleSource(schedule=PDF_URL),
         months=months,
         slots=list(slots),
+    )
+
+
+def roster(cycle: str, source: str, proposal: str) -> Roster:
+    return Roster(
+        schema_version=1,
+        facility="lcls",
+        cycle=cycle,
+        source=ScheduleSource(schedule=PDF_ROOT + source),
+        columns=["Prop No", "Spokesperson", "Title", "Inst"],
+        entries=[
+            RosterEntry(
+                proposal_id=proposal,
+                activity=None,
+                instrument=Instrument.MFX,
+                endstation=None,
+                spokesperson=None,
+                title="Example",
+            )
+        ],
     )
 
 
@@ -127,6 +151,36 @@ class BackfillTests(unittest.TestCase):
             candidate = json.loads(path.read_bytes())["events"][0]
             self.assertEqual(candidate["quality_flags"], flags)
             self.assertEqual(candidate["cycle_evidence"], "pdf_date")
+
+    def test_candidates_take_dates_from_their_own_pdfs_roster(self):
+        dates = ("2026-09-01T07:00:00+00:00", "2026-09-01T19:00:00+00:00")
+        for roster_pdf, expected in [
+            (None, (None, None)),
+            (SETTINGS["pdf"], dates),
+            ("2026-10/older.pdf", (None, None)),
+        ]:
+            with (
+                self.subTest(roster_pdf=roster_pdf),
+                tempfile.TemporaryDirectory() as tmp,
+                patch("urllib3.request", side_effect=[pdf(), feed(EVENT)]),
+            ):
+                root = Path(tmp)
+                archive = Archive(root / "lcls")
+                active = SETTINGS | {"start": "2026-10-01"}
+                archive.active.save(
+                    ActiveConfig.model_validate_json(json.dumps(active))
+                )
+                history = {
+                    "start": "2026-09-01",
+                    "end_exclusive": "2026-10-01",
+                    "cycles": {"run26": {"pdf": SETTINGS["pdf"]}},
+                }
+                (root / "lcls/history.json").write_text(json.dumps(history))
+                if roster_pdf:
+                    archive.rosters.save(roster("run26", roster_pdf, "1012510"))
+                main(root)
+                run = json.loads((root / "review/run26.json").read_bytes())
+                self.assertEqual((run["start_time"], run["end_time"]), expected)
 
     def test_multi_day_proposal_and_shared_cycle_are_not_interchangeable(self):
         months = [date(2026, 3, 1)]

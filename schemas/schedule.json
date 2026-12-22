@@ -153,6 +153,30 @@
       "title": "Cycle",
       "type": "string"
     },
+    "start_time": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Start Time"
+    },
+    "end_time": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "End Time"
+    },
     "source": {
       "$ref": "#/$defs/ScheduleSource"
     },
@@ -169,6 +193,8 @@
     "schema_version",
     "facility",
     "cycle",
+    "start_time",
+    "end_time",
     "source",
     "events"
   ],

@@ -2,6 +2,8 @@
   "schema_version": 1,
   "facility": "lcls",
   "cycle": "run21",
+  "start_time": "2022-10-31T13:00:00+00:00",
+  "end_time": "2023-11-23T02:00:00+00:00",
   "source": {
     "schedule": "https://lcls.slac.stanford.edu/sites/default/files/2023-11/LCLS_Run21_Schedule-v12.pdf"
   },

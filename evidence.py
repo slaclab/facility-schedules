@@ -1,5 +1,5 @@
 from collections import Counter, defaultdict
-from datetime import date, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from typing import NamedTuple
 from uuid import UUID
 
@@ -9,11 +9,10 @@ from models import (
     CalendarEvent,
     CalendarName,
     CycleEvidence,
-    CyclePeriod,
     Grid,
     GridSlot,
-    Proposal,
     QualityFlag,
+    Roster,
     Schedule,
     ScheduleEvent,
     Shift,
@@ -146,6 +145,8 @@ def build_schedule(grid: Grid, events: list[CalendarEvent]) -> Schedule:
         schema_version=1,
         facility="lcls",
         cycle=grid.cycle,
+        start_time=None,
+        end_time=None,
         source=grid.source,
         events=rows,
     )
@@ -164,9 +165,13 @@ def shift_clock(events: list[ScheduleEvent], near: datetime) -> time | None:
     return clocks.most_common(1)[0][0] if clocks else None
 
 
-def cycle_period(
-    schedule: Schedule, grid: Grid, proposals: set[Proposal]
-) -> CyclePeriod:
+def set_dates(schedule: Schedule, grid: Grid, roster: Roster) -> None:
+    """Dates a run from the first to the last shift its grid and calendars share.
+
+    Only the roster's proposals count.
+    """
+    proposals = {row.proposal_id for row in roster.entries if row.proposal_id}
+    schedule.start_time = schedule.end_time = None
     agreed = [
         event
         for event in schedule.events
@@ -174,7 +179,7 @@ def cycle_period(
         and event.cycle_evidence == CycleEvidence.PDF_DATE
     ]
     if not agreed:
-        return CyclePeriod(name=schedule.cycle)
+        return
     cells = grid_cells(grid)
     # Events can spill into another proposal's shift.
     drawn = [
@@ -188,9 +193,6 @@ def cycle_period(
     opening = shift_clock(agreed, min(event.start for event in agreed))
     closing = shift_clock(agreed, max(event.end for event in agreed))
     if opening is None or closing is None:
-        return CyclePeriod(name=schedule.cycle)
-    return CyclePeriod(
-        name=schedule.cycle,
-        start_time=cell_bounds(first, opening)[0],
-        end_time=cell_bounds(last, closing)[1],
-    )
+        return
+    schedule.start_time = cell_bounds(first, opening)[0].astimezone(UTC)
+    schedule.end_time = cell_bounds(last, closing)[1].astimezone(UTC)

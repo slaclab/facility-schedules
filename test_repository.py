@@ -4,7 +4,7 @@ from itertools import pairwise
 
 from pydantic import ValidationError
 
-from evidence import build_schedule
+from evidence import build_schedule, set_dates
 from models import (
     LCLS,
     ROOT,
@@ -15,7 +15,6 @@ from models import (
     schema,
 )
 from store import Archive
-from sync import xray_cycles
 from test_sync import SETTINGS
 
 
@@ -58,10 +57,7 @@ class RepositoryTests(unittest.TestCase):
         self.assertLessEqual(history.end_exclusive, active.start)
         self.assertNotIn(active.cycle, history.cycles)
         ScheduleCycles.model_validate_json((LCLS / "mev-ued/cycles.json").read_bytes())
-        names = {cycle.name for cycle in archive.xray_cycles.read().cycles}
-        self.assertIn(active.cycle, names)
-        self.assertLessEqual(set(history.cycles), names)
-        self.assertLessEqual(set(archive.schedules.cycles()), names)
+        self.assertLessEqual(set(history.cycles), set(archive.schedules.cycles()))
 
     def test_invalid_refresh_settings(self):
         for change in [
@@ -100,10 +96,19 @@ class RepositoryTests(unittest.TestCase):
                 )
 
     def test_committed_cycle_dates_follow_schedules_and_rosters(self):
-        committed = Archive().xray_cycles.read()
-        self.assertEqual(committed, xray_cycles(Archive()))
-        dated = [cycle for cycle in committed.cycles if cycle.start_time]
-        self.assertGreaterEqual(len(dated), 16)
+        archive = Archive()
+        schedules = archive.schedules.all()
+        for schedule in schedules:
+            with self.subTest(cycle=schedule.cycle):
+                rebuilt = schedule.model_copy()
+                grid = archive.grids.read(schedule.cycle)
+                set_dates(rebuilt, grid, archive.rosters.read(schedule.cycle))
+                self.assertEqual(rebuilt.model_dump_json(), schedule.model_dump_json())
+        # A new run has no dates until its grid and calendars agree.
+        dated = [schedule for schedule in schedules if schedule.start_time]
+        self.assertLessEqual(
+            set(archive.history.read().cycles), {schedule.cycle for schedule in dated}
+        )
         for earlier, later in pairwise(dated):
-            with self.subTest(cycle=later.name):
+            with self.subTest(cycle=later.cycle):
                 self.assertLessEqual(earlier.end_time, later.start_time)

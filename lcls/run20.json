@@ -2,6 +2,8 @@
   "schema_version": 1,
   "facility": "lcls",
   "cycle": "run20",
+  "start_time": "2022-01-24T17:00:00+00:00",
+  "end_time": "2022-08-22T13:00:00+00:00",
   "source": {
     "schedule": "https://lcls.slac.stanford.edu/sites/default/files/2023-10/LCLS_Run20_Schedule-v11.pdf"
   },
