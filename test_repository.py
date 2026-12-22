@@ -25,7 +25,7 @@ class RepositoryTests(unittest.TestCase):
                 self.assertEqual(published, schema(model))
 
     def test_a_run_ends_after_it_starts(self):
-        run = json.loads(Archive().schedules.read("run27").model_dump_json())
+        run = json.loads(Archive().schedules.read("run26").model_dump_json())
         for end in (run["start_time"], "2025-12-31T23:00:00Z"):
             with (
                 self.subTest(end=end),
