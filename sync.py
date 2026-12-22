@@ -1,5 +1,6 @@
 from collections import Counter, defaultdict
 from datetime import date, datetime
+from uuid import UUID
 
 from calendars import fetch_events
 from evidence import build_schedule, cycle_period, event_cells, event_days, first_slot
@@ -62,14 +63,13 @@ def owning_cycle(event: CalendarEvent, grids: list[Grid]) -> Cycle | None:
 
 
 def check_lost(
-    previous: Schedule, events: list[CalendarEvent], fetched: list[CalendarEvent]
+    previous: Schedule, events: list[CalendarEvent], stored: set[UUID]
 ) -> None:
     """Fails when a calendar or the whole run went empty since the last refresh."""
     cycle = previous.cycle
     # An outage looks the same as a cleared calendar, so a person decides.
     way_out = f"If that is right, delete lcls/{cycle}.json on main"
-    still_listed = {event.id for event in fetched}
-    moved = {e.calendar for e in previous.events if e.id in still_listed}
+    moved = {e.calendar for e in previous.events if e.id in stored}
     kept = {event.calendar for event in events}
     lost = {e.calendar for e in previous.events} - kept - moved
     if lost:
@@ -100,11 +100,13 @@ def refresh(
     owned: dict[Cycle | None, list[CalendarEvent]] = defaultdict(list)
     for event in fetched:
         owned[owning_cycle(event, grids)].append(event)
+    # Events in a month no current run prints are saved nowhere.
+    stored = {event.id for grid in current for event in owned[grid.cycle]}
 
     for grid in current:
         cycle, events = grid.cycle, owned[grid.cycle]
         if previous := archive.schedules.find(cycle):
-            check_lost(previous, events, fetched)
+            check_lost(previous, events, stored)
         # A new run's PDF can precede its calendar events.
         if not events:
             print(f"{cycle}: no events yet")

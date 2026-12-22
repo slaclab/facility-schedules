@@ -715,6 +715,32 @@ class DiscoveryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r"now empty: \['XPP'\]"):
             renew(run27, run28)
 
+    def test_a_move_no_current_run_stores_is_lost(self):
+        run27 = self.archive.grids.read("run27")
+        july = date(2027, 7, 1)
+        (slot,) = run27.slots
+        run28 = run27.model_copy(
+            update={
+                "cycle": "run28",
+                "months": [july],
+                "slots": [
+                    slot.model_copy(update={"first_day": july, "last_day": july})
+                ],
+            }
+        )
+
+        def renew(xpp: str) -> None:
+            self.request.side_effect = [feed(self.FEED[0]), feed(xpp)]
+            calendars = {"MFX": "mfx", "XPP": "xpp"}
+            refresh(self.archive, calendars, [run27, run28], date(2027, 5, 15))
+
+        may = self.FEED[0]
+        renew(may)
+        # Fetched between the runs, but neither prints June.
+        june = may.replace("20270514", "20270614").replace("20270515", "20270615")
+        with self.assertRaisesRegex(ValueError, r"now empty: \['XPP'\]"):
+            renew(june)
+
     def test_a_new_run_waits_for_its_first_events(self):
         self.discover(date(2027, 5, 15), self.FEED[:1])
         self.assertEqual(self.schedule("run27"), [("1012510", CycleEvidence.PDF_DATE)])
