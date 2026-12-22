@@ -3,7 +3,6 @@ from pathlib import Path
 
 from models import (
     LCLS,
-    ActiveConfig,
     Cycle,
     Grid,
     HistoryConfig,
@@ -66,14 +65,13 @@ class Archive:
     """The committed files of one facility.
 
     lcls/
-      active.json  history.json  people.json
+      history.json  people.json
       xray/cycles/run27.json    schedules
       xray/grids/run27.json     grids
       xray/rosters/run27.json   rosters
     """
 
     def __init__(self, directory: Path = LCLS) -> None:
-        self.active = File(directory / "active.json", ActiveConfig)
         self.history = File(directory / "history.json", HistoryConfig)
         self.people = File(directory / "people.json", People)
         self.schedules = RunFiles(directory / "xray/cycles", Schedule)

@@ -2,10 +2,10 @@ import json
 import shutil
 import tempfile
 import unittest
+from dataclasses import replace
 from datetime import UTC, date, datetime
 from functools import cache
 from pathlib import Path
-from typing import get_args
 from unittest.mock import patch
 from uuid import UUID
 
@@ -16,21 +16,20 @@ from grids import fetch_grid
 from models import (
     LCLS,
     PDF_ROOT,
-    ActiveConfig,
     Beam,
-    CalendarName,
     CycleEvidence,
     Grid,
     GridSlot,
     IdentityMatch,
     Instrument,
+    PdfSource,
     Roster,
     RosterEntry,
     Schedule,
     ScheduleSource,
     Shift,
 )
-from page import SCHEDULES
+from page import SCHEDULES, Listing
 from rosters import person
 from store import Archive
 from sync import main, owning_cycle, refresh
@@ -38,14 +37,11 @@ from test_evidence import calendar_event, local
 from test_grids import RED, Sheet
 from test_page import HUTCHES, schedules_page
 
-SETTINGS = {
-    "cycle": "run27",
-    "pdf": "2026-11/example.pdf",
-    "start": "2026-09-01",
-    "end_exclusive": "2027-06-01",
-    "calendars": {"MFX": "example"},
-}
-CONFIG = ActiveConfig.model_validate_json(json.dumps(SETTINGS))
+CONFIG = Listing(
+    cycle="run27",
+    source=PdfSource(pdf="2026-11/example.pdf"),
+    calendars={"MFX": "example"},
+)
 EVENT = """UID:internal-id
 LAST-MODIFIED:20260831T220000Z
 DTSTART:20260901T070000Z
@@ -59,7 +55,7 @@ def printed(label: str) -> bytes:
     sheet = Sheet()
     day, _ = sheet.month(date(2026, 9, 1), ["Day", "Night"])
     sheet.bar(day, 1, 1, RED, (1, label))
-    # The rest of CONFIG's window.
+    # The rest of Run 27's window.
     for month in range(9, 17):
         sheet.month(date(2026 + month // 12, month % 12 + 1, 1), ["Day", "Night"])
     sheet.legend({"MFX": RED})
@@ -92,9 +88,9 @@ class SnapshotTests(unittest.TestCase):
         self.archive = Archive(self.directory)
         self.request = self.enterContext(patch("urllib3.request"))
 
-    def refresh(self, config: ActiveConfig) -> Path:
-        grid = fetch_grid(config.cycle, config.url)
-        refresh(self.archive, config.calendars, [grid], config.start)
+    def refresh(self, config: Listing) -> Path:
+        grid = fetch_grid(config.cycle, config.source.url)
+        refresh(self.archive, config.calendars, [grid], date(2026, 9, 1))
         return self.archive.schedules.path(config.cycle)
 
     def test_private_fields_never_reach_the_snapshot(self):
@@ -147,7 +143,7 @@ class SnapshotTests(unittest.TestCase):
                 f"DTSTART:{start}\nDTEND:{end}\nSUMMARY:{summary}",
             )
 
-        config = CONFIG.model_copy(update={"calendars": {"MFX": "a", "CXI": "b"}})
+        config = replace(CONFIG, calendars={"MFX": "a", "CXI": "b"})
         # The no-proposal day ends last, hiding the shift from a naive sweep.
         day = event("day", "20260901T070000Z", "20260902T070000Z", "MFX checkout")
         repeat = event("repeat", "20260901T080000Z", "20260901T090000Z", "1012510")
@@ -293,9 +289,7 @@ RRULE:FREQ=DAILY;COUNT=2""",
         self.assertEqual(path.read_bytes(), previous)
 
     def test_distinct_sources_and_deterministic_replays(self):
-        config = CONFIG.model_copy(
-            update={"calendars": {"qRIXS-SC": "a", "chemRIXS-NC": "b"}}
-        )
+        config = replace(CONFIG, calendars={"qRIXS-SC": "a", "chemRIXS-NC": "b"})
         other = EVENT.replace("internal-id", "other").replace(
             "1012510", "Commissioning"
         )
@@ -315,7 +309,7 @@ RRULE:FREQ=DAILY;COUNT=2""",
         )
 
     def test_failed_or_incomplete_refresh_preserves_previous_file(self):
-        config = CONFIG.model_copy(update={"calendars": {"MFX": "a", "CXI": "b"}})
+        config = replace(CONFIG, calendars={"MFX": "a", "CXI": "b"})
         self.request.side_effect = [pdf(), feed(EVENT), feed(EVENT)]
         path = self.refresh(config)
         previous = path.read_bytes()
@@ -478,14 +472,13 @@ class DiscoveryTests(unittest.TestCase):
         self.archive = Archive(self.directory)
         self.request = self.enterContext(patch("urllib3.request"))
         self.roster = self.enterContext(patch("sync.fetch_roster"))
-        self.archive.active.save(CONFIG)
         shutil.copy(LCLS / "people.json", self.directory)
         # Run 27's grid prints through May 2027.
         last = Grid(
             schema_version=1,
             facility="lcls",
             cycle="run27",
-            source=ScheduleSource(schedule=PDF_ROOT + SETTINGS["pdf"]),
+            source=ScheduleSource(schedule=CONFIG.source.url),
             months=[date(2027, 5, 1)],
             slots=[
                 GridSlot(
@@ -503,7 +496,6 @@ class DiscoveryTests(unittest.TestCase):
         self.archive.grids.save(last)
 
     def page(self, pdf: str) -> HTTPResponse:
-        # Sources differ from active.json's, so refreshes must use the page.
         hutches = [(label, f"page-{source}") for label, source in HUTCHES]
         body = schedules_page([PDF_ROOT + pdf], hutches).encode()
         headers = {"Content-Type": "text/html; charset=UTF-8"}
@@ -552,18 +544,6 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_a_new_run_takes_over_while_the_last_one_finishes(self):
         urls = self.discover(date(2027, 5, 15))
-        self.assertEqual(
-            self.archive.active.read(),
-            ActiveConfig(
-                cycle="run28",
-                pdf=self.NEXT_PDF,
-                start=date(2027, 6, 1),
-                end_exclusive=date(2027, 8, 1),
-                calendars={
-                    name: f"page-{name.lower()}" for name in get_args(CalendarName)
-                },
-            ),
-        )
         # Run 27 reuses its committed grid.
         self.assertEqual(urls[:2], [SCHEDULES, PDF_ROOT + self.NEXT_PDF])
         self.assertEqual(len(urls), 2 + len(HUTCHES))
@@ -753,7 +733,6 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(self.archive.schedules.cycles(), ["run27"])
         self.assertEqual(self.archive.grids.cycles(), ["run27"])
         self.roster.assert_not_called()
-        self.assertEqual(self.archive.active.read(), CONFIG)
 
     def test_an_ended_newest_run_fails(self):
         with self.assertRaisesRegex(ValueError, "No schedule PDF after run28"):

@@ -100,6 +100,8 @@ def parse_schedules(page: str) -> Listing:
     missing = set(names) - calendars.keys()
     if missing:
         raise ValueError(f"Missing hutch calendars: {sorted(missing)}")
+    if len(set(calendars.values())) != len(calendars):
+        raise ValueError("Two hutches share a calendar")
     (pdf,) = pdfs[run]
     return Listing(
         f"run{run}", PdfSource(pdf=pdf), {name: calendars[name] for name in names}
