@@ -132,7 +132,9 @@ class SchedulesPageTests(unittest.TestCase):
         page = schedules_page(
             [
                 PDF_ROOT + "2026-11/LCLS_Run27_Schedule-v4.pdf",
-                "/sites/default/files/2027-04/LCLS_Run28_Schedule-v1.pdf",
+                "/sites/default/files/2027-04/LCLS_Run28_Schedule-v1.pdf?cb=02b85f8a",
+                PDF_ROOT + "2026-09/MeV-UED%20Run%207%20Schedule-v2.pdf?cb=02b85f8a",
+                PDF_ROOT + "2026-08/long-range%20operating%20schedule.pdf",
                 "/sites/default/files/2026-01/LCLS_Run26_PRP.pdf",
                 PDF_ROOT + "2023-12/LCLS%20Strategic%20Plan%202023-2028.pdf",
             ],
@@ -153,6 +155,7 @@ class SchedulesPageTests(unittest.TestCase):
         for pdfs, hutches, message in [
             ([], HUTCHES, "No schedule PDF"),
             ([*run28, run28[0].replace("v1", "v2")], HUTCHES, "Several Run 28"),
+            ([*run28, run28[0].replace("v1", "v1.1")], HUTCHES, "Unreadable run sch"),
             (run28, [*HUTCHES, ("New Hutch", "new")], "Unknown hutch"),
             (run28, without_mfx, r"Missing hutch calendars: \['MFX'\]"),
             (run28, [*HUTCHES, ("MFX", "other")], "Several MFX calendars"),

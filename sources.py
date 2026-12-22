@@ -10,7 +10,7 @@ from itertools import pairwise
 from math import dist
 from pathlib import Path
 from typing import get_args
-from urllib.parse import unquote, urljoin
+from urllib.parse import unquote, urljoin, urlsplit
 
 import pymupdf
 import urllib3
@@ -136,9 +136,14 @@ def parse_schedules(page: str) -> Listing:
     pdfs: dict[int, set[str]] = defaultdict(set)
     calendars = {}
     for link in parser.links:
-        path = unquote(urljoin(SCHEDULES, link.href)).removeprefix(PDF_ROOT)
+        # Some links end in a cache key: "?cb=02b85f8a".
+        url = urlsplit(urljoin(SCHEDULES, link.href))._replace(query="", fragment="")
+        path = unquote(url.geturl()).removeprefix(PDF_ROOT)
+        name = path.rsplit("/", 1)[-1].lower()
         if match := SCHEDULE_PDF.fullmatch(path):
             pdfs[int(match[1])].add(path)
+        elif name.endswith(".pdf") and all(w in name for w in ("lcls", "run", "sched")):
+            raise ValueError(f"Unreadable run schedule PDF name: {path}")
         if link.heading == EXPERIMENT_CALENDARS:
             name = link.text.replace(" ", "-")
             feed = CALENDAR_FEED.fullmatch(link.href)
