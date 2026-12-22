@@ -1,0 +1,472 @@
+{
+  "schema_version": 1,
+  "facility": "lcls",
+  "cycle": "run9",
+  "source": {
+    "schedule": "https://lcls.slac.stanford.edu/sites/default/files/2023-10/lcls-scheduling-run_9.pdf"
+  },
+  "columns": [
+    "Prop. No.",
+    "Instr.",
+    "Spokes Person",
+    "Title"
+  ],
+  "entries": [
+    {
+      "proposal_id": "LC69",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "GORKHOVER, TAISIA",
+        "given_name": "TAISIA",
+        "family_name": "GORKHOVER"
+      },
+      "title": "In-flight holography with clusters as reference objects"
+    },
+    {
+      "proposal_id": "LC81",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "HELML, WOLFRAM",
+        "given_name": "WOLFRAM",
+        "family_name": "HELML"
+      },
+      "title": "Characterization of the FEL pulse sub--structure in the time domain"
+    },
+    {
+      "proposal_id": "LD38",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Picon, Antonio",
+        "given_name": "Antonio",
+        "family_name": "Picon"
+      },
+      "title": "Hetero-site-specific femtosecond-time-resolved dynamics"
+    },
+    {
+      "proposal_id": "LC44",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "CHEREZOV, VADIM",
+        "given_name": "VADIM",
+        "family_name": "CHEREZOV"
+      },
+      "title": "Femtosecond Nanocrystallography of G Protein-Coupled Receptors in Lipidic Cubic Phase"
+    },
+    {
+      "proposal_id": "LC97",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Larsson, Daniel",
+        "given_name": "Daniel",
+        "family_name": "Larsson"
+      },
+      "title": "The 3-D Structure of Virus Genomes"
+    },
+    {
+      "proposal_id": "LD27",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "NEUTZE, RICHARD",
+        "given_name": "RICHARD",
+        "family_name": "NEUTZE"
+      },
+      "title": "Ultrafast Time-resolved Wide Angle X-ray Scattering and Serial Femtosecond Crystallography Studies of a Photosynthetic Reaction Center"
+    },
+    {
+      "proposal_id": "LD55",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "RUDENKO, ARTEM",
+        "given_name": "ARTEM",
+        "family_name": "RUDENKO"
+      },
+      "title": "Non-linear Hard X-Ray Ionization and Charge Transfer Dynamics Traced by Simultaneous Ion and Fluorescence Detection"
+    },
+    {
+      "proposal_id": "LD57",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Schertler, Gebhard",
+        "given_name": "Gebhard",
+        "family_name": "Schertler"
+      },
+      "title": "Femtosecond crystallography of G Protein-coupled Receptors"
+    },
+    {
+      "proposal_id": "LD60",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "SCHLICHTING, ILME",
+        "given_name": "ILME",
+        "family_name": "SCHLICHTING"
+      },
+      "title": "Ultra-fast events in Myoglobin Reaction Dynamics analyzed by Time-resolved Crystallography"
+    },
+    {
+      "proposal_id": "LD62",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Schmidt, Marius",
+        "given_name": "Marius",
+        "family_name": "Schmidt"
+      },
+      "title": "Dynamics in Biological Macromolecules with Femtosecond Time Resolution"
+    },
+    {
+      "proposal_id": "LD81",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Sutton, Adrian",
+        "given_name": "Adrian",
+        "family_name": "Sutton"
+      },
+      "title": "Deformation by moving interfaces in titanium"
+    },
+    {
+      "proposal_id": "LD91",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "WAKATSUKI, SOICHI",
+        "given_name": "SOICHI",
+        "family_name": "WAKATSUKI"
+      },
+      "title": "Use of Two-Color iSASE for SAD/MAD Phasing and Improved Intensity Measurements for de novo Macromolecular Structure Determination using Femotosecond Serial Nanocrystallography on"
+    },
+    {
+      "proposal_id": "LC21",
+      "activity": null,
+      "instrument": "mec",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Barbrel, Benjamin",
+        "given_name": "Benjamin",
+        "family_name": "Barbrel"
+      },
+      "title": "Two-color X-ray Thomson Scattering in Warm Dense Matter"
+    },
+    {
+      "proposal_id": "LC30",
+      "activity": null,
+      "instrument": "mec",
+      "endstation": null,
+      "spokesperson": {
+        "name": "BOLME, CYNTHIA",
+        "given_name": "CYNTHIA",
+        "family_name": "BOLME"
+      },
+      "title": "Shock driven melting and resolidification during release in cerium"
+    },
+    {
+      "proposal_id": "LC65",
+      "activity": null,
+      "instrument": "mec",
+      "endstation": null,
+      "spokesperson": {
+        "name": "GALTIER, ERIC",
+        "given_name": "ERIC",
+        "family_name": "GALTIER"
+      },
+      "title": "In situ study of hot electron propagation and their filamentation in solids"
+    },
+    {
+      "proposal_id": "LC80",
+      "activity": null,
+      "instrument": "mec",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Hawreliak, James",
+        "given_name": "James",
+        "family_name": "Hawreliak"
+      },
+      "title": "X-RAY HETERODYNE NEAR-FIELD SCATTERING OF SHOCKWAVE PROPAGATION IN LOW DENSITY FOAMS"
+    },
+    {
+      "proposal_id": "LD54",
+      "activity": null,
+      "instrument": "mec",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Roth, Markus",
+        "given_name": "Markus",
+        "family_name": "Roth"
+      },
+      "title": "Probing the complex ion structure of liquid carbon at 100 GPa pressure"
+    },
+    {
+      "proposal_id": "LD67",
+      "activity": null,
+      "instrument": "mec",
+      "endstation": null,
+      "spokesperson": {
+        "name": "SEIDLER, GERALD",
+        "given_name": "GERALD",
+        "family_name": "SEIDLER"
+      },
+      "title": "Towards the Development of a Nanophase Reference Thermometer for Low-Z WDM"
+    },
+    {
+      "proposal_id": "LD70",
+      "activity": null,
+      "instrument": "mec",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Smith, Raymond",
+        "given_name": "Raymond",
+        "family_name": "Smith"
+      },
+      "title": "High pressure polymorphism in three key minerals in the Earth’s upper mantle: Olivine (Mg,Fe)2SiO4, Corundum Al2O3 and Pyroxene (Mg, Fe)SiO3"
+    },
+    {
+      "proposal_id": "LC88",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "HUSE, NILS",
+        "given_name": "NILS",
+        "family_name": "HUSE"
+      },
+      "title": "Probing ultrafast charge localization and migration in charge-transfer reactions due to solvent-solute interactions using femtosecond X-ray emission spectroscopy"
+    },
+    {
+      "proposal_id": "LD51",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Ross, Matthew",
+        "given_name": "Matthew",
+        "family_name": "Ross"
+      },
+      "title": "Visualizing Excited State Proton Transfer with Resonant Inelastic X-ray Scattering"
+    },
+    {
+      "proposal_id": "LD58",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "SCHERZ, ANDREAS",
+        "given_name": "ANDREAS",
+        "family_name": "SCHERZ"
+      },
+      "title": "Capturing the Ultrafast Generation of Magnetic Order on the Nanoscale in a Laser-driven First Order Phase Transition"
+    },
+    {
+      "proposal_id": "LA63",
+      "activity": null,
+      "instrument": "xcs",
+      "endstation": null,
+      "spokesperson": {
+        "name": "GRUEBEL, GERHARD",
+        "given_name": "GERHARD",
+        "family_name": "GRUEBEL"
+      },
+      "title": "Split and Delay Experiments"
+    },
+    {
+      "proposal_id": "LC91",
+      "activity": null,
+      "instrument": "xcs",
+      "endstation": null,
+      "spokesperson": {
+        "name": "KIM, HYUNJUNG",
+        "given_name": "HYUNJUNG",
+        "family_name": "KIM"
+      },
+      "title": "Time-resolved Strain Development of Zeolites in Catalytic Reactions"
+    },
+    {
+      "proposal_id": "LD11",
+      "activity": null,
+      "instrument": "xcs",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Madsen, Anders",
+        "given_name": "Anders",
+        "family_name": "Madsen"
+      },
+      "title": "Atomic-scale dynamics in glass-formers investigated by XPCS"
+    },
+    {
+      "proposal_id": "LD31",
+      "activity": null,
+      "instrument": "xcs",
+      "endstation": null,
+      "spokesperson": {
+        "name": "NILSSON, ANDERS",
+        "given_name": "ANDERS",
+        "family_name": "NILSSON"
+      },
+      "title": "Fluctuation Dynamics of Water from Ambient to Deep Supercooled Conditions"
+    },
+    {
+      "proposal_id": "LD78",
+      "activity": null,
+      "instrument": "xcs",
+      "endstation": null,
+      "spokesperson": {
+        "name": "STEPHENSON, GREGORY",
+        "given_name": "GREGORY",
+        "family_name": "STEPHENSON"
+      },
+      "title": "X-ray Correlation Spectroscopy of Atomic-Scale Dynamics in Liquids and Glasses"
+    },
+    {
+      "proposal_id": "LB56",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "VARTANIANTS, IVAN",
+        "given_name": "IVAN",
+        "family_name": "VARTANIANTS"
+      },
+      "title": "Dynamics of colloidal crystals studied by pump-probe experiments"
+    },
+    {
+      "proposal_id": "LC36",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "CAMMARATA, MARCO",
+        "given_name": "MARCO",
+        "family_name": "CAMMARATA"
+      },
+      "title": "Femtosecond protein dynamics in solution"
+    },
+    {
+      "proposal_id": "LC70",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Gray, Alexander",
+        "given_name": "Alexander",
+        "family_name": "Gray"
+      },
+      "title": "Understanding the nanoscale evolution of emerging electronic phases in VO2 in the presence of intense THz electric fields"
+    },
+    {
+      "proposal_id": "LC75",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Harrison, Stephen",
+        "given_name": "Stephen",
+        "family_name": "Harrison"
+      },
+      "title": "Structural studies of kinetochore components using XFEL crystallography"
+    },
+    {
+      "proposal_id": "LD01",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "LEE, WEI-SHENG",
+        "given_name": "WEI-SHENG",
+        "family_name": "LEE"
+      },
+      "title": "Investigations on the unusual ultrafast lattice dynamics in the family of Ba(Fe1-xCox)2As2"
+    },
+    {
+      "proposal_id": "LD06",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "LINDENBERG, AARON",
+        "given_name": "AARON",
+        "family_name": "LINDENBERG"
+      },
+      "title": "Terahertz control of ferroelectric oxides"
+    },
+    {
+      "proposal_id": "LD71",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Sokaras, Dimosthenis",
+        "given_name": "Dimosthenis",
+        "family_name": "Sokaras"
+      },
+      "title": "Following the diffusion of optical excitons in organic semiconductors with x-ray Raman spectroscopy"
+    },
+    {
+      "proposal_id": "LD74",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "SOLTIS, S",
+        "given_name": "S",
+        "family_name": "SOLTIS"
+      },
+      "title": "Structure Determination of Oxidized Cytochrome ba3 via Acoustic Ejection Sample Delivery & Femtosecond Crystallography"
+    },
+    {
+      "proposal_id": "LD97",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "WEIS, WILLIAM",
+        "given_name": "WILLIAM",
+        "family_name": "WEIS"
+      },
+      "title": "Extending the resolution of G protein coupled receptor structures using femtosecond crystallography on a fixed sample support system"
+    },
+    {
+      "proposal_id": "LE03",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "YANO, JUNKO",
+        "given_name": "JUNKO",
+        "family_name": "YANO"
+      },
+      "title": "Time-Resolved X-ray Absorption and Valence-to-Core Emission Spectroscopy of the Mn4Ca Water-Oxidizing Complex in Photosynthesis"
+    },
+    {
+      "proposal_id": "LE06",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Zalden, Peter Erhard",
+        "given_name": "Peter Erhard",
+        "family_name": "Zalden"
+      },
+      "title": "Phase-Change Materials: Time-resolved phase transition dynamics"
+    }
+  ]
+}

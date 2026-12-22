@@ -11,6 +11,7 @@ from pydantic import ValidationError
 
 from grids import Color, Word, page_words, parse_grid, parse_months, pinned_pdfs
 from models import (
+    HAND_READ,
     LCLS,
     PDF_ROOT,
     Beam,
@@ -256,7 +257,7 @@ class GridTests(unittest.TestCase):
 
 
 class PinnedPdfTests(unittest.TestCase):
-    def test_history_repins_a_run_and_others_keep_their_grids_pdf(self):
+    def test_rebuild_repins_from_history_and_skips_hand_read_runs(self):
         with tempfile.TemporaryDirectory() as name:
             archive = Archive(Path(name))
             shutil.copytree(LCLS / "xray/grids", Path(name) / "xray/grids")
@@ -268,4 +269,4 @@ class PinnedPdfTests(unittest.TestCase):
         run27 = Archive().grids.read("run27")
         self.assertEqual(pins["run27"], run27.source.schedule)
         self.assertEqual(pins["run26"], pdf.url)
-        self.assertEqual(len(pins), len(Archive().grids.cycles()))
+        self.assertEqual(set(pins), set(Archive().grids.cycles()) - HAND_READ)

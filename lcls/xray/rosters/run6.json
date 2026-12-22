@@ -1,0 +1,424 @@
+{
+  "schema_version": 1,
+  "facility": "lcls",
+  "cycle": "run6",
+  "source": {
+    "schedule": "https://lcls.slac.stanford.edu/sites/default/files/2023-10/lcls-scheduling-run_6.pdf"
+  },
+  "columns": [
+    "Instrument",
+    "Prop#",
+    "Proposal Title",
+    "Spokesperson"
+  ],
+  "entries": [
+    {
+      "proposal_id": "L503",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "KELLY GAFFNEY",
+        "given_name": "KELLY",
+        "family_name": "GAFFNEY"
+      },
+      "title": "Ultrafast Resonant Inelastic X-ray Scattering Measurements of Photoinduced Electron Transfer Dynamics"
+    },
+    {
+      "proposal_id": "L508",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "LORENZO AVALDI",
+        "given_name": "LORENZO",
+        "family_name": "AVALDI"
+      },
+      "title": "Studies of dynamical energy flow in molecules using covariance mapping"
+    },
+    {
+      "proposal_id": "L520",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "ADRIAN CAVALIERI",
+        "given_name": "ADRIAN",
+        "family_name": "CAVALIERI"
+      },
+      "title": "Complete Characterization of the Accelerator-based Split & Delay"
+    },
+    {
+      "proposal_id": "L521",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Andrea Caviglia",
+        "given_name": "Andrea",
+        "family_name": "Caviglia"
+      },
+      "title": "Electronic phase control in oxide heterostructures via ultrafast strain engineering"
+    },
+    {
+      "proposal_id": "L522",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "HENRY CHAPMAN",
+        "given_name": "HENRY",
+        "family_name": "CHAPMAN"
+      },
+      "title": "New Strategies for Solving the Crystallographic Phase Problem"
+    },
+    {
+      "proposal_id": "L525",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Eric Collet",
+        "given_name": "Eric",
+        "family_name": "Collet"
+      },
+      "title": "Photoinduced phase transition in a bistable molecular crystal: ultrafast, coherent and cooperative response"
+    },
+    {
+      "proposal_id": "L532",
+      "activity": null,
+      "instrument": "mec",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Fabien Dorchies",
+        "given_name": "Fabien",
+        "family_name": "Dorchies"
+      },
+      "title": "Unravelling the non-equilibrium electron – ion ultrafast dynamics in warm dense Mo and Ag with time-resolved XANES"
+    },
+    {
+      "proposal_id": "L539",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "RAIMUND FEIFEL",
+        "given_name": "RAIMUND",
+        "family_name": "FEIFEL"
+      },
+      "title": "Probing the chemical environment in complex molecules by covariance mapping of double core hole states"
+    },
+    {
+      "proposal_id": "L540",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "MICHAEL FOERST",
+        "given_name": "MICHAEL",
+        "family_name": "FOERST"
+      },
+      "title": "Femtosecond nanocrystallography of complex oxides"
+    },
+    {
+      "proposal_id": "L542",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "PETRA FROMME",
+        "given_name": "PETRA",
+        "family_name": "FROMME"
+      },
+      "title": "Femtosecond nanocrystallography of large membrane protein complexes involved in bioenergy conversion"
+    },
+    {
+      "proposal_id": "L543",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "PETRA FROMME",
+        "given_name": "PETRA",
+        "family_name": "FROMME"
+      },
+      "title": "Molecular movies of water oxidation in Photosystem II: the full S-state cycle"
+    },
+    {
+      "proposal_id": "L549",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "OLIVER GESSNER",
+        "given_name": "OLIVER",
+        "family_name": "GESSNER"
+      },
+      "title": "Imaging quantum vortices in superfluid helium droplets"
+    },
+    {
+      "proposal_id": "L552",
+      "activity": null,
+      "instrument": "mec",
+      "endstation": null,
+      "spokesperson": {
+        "name": "ARIANNA GLEASON",
+        "given_name": "ARIANNA",
+        "family_name": "GLEASON"
+      },
+      "title": "Ultrafast x-ray studies on the dynamics of structural transitions in amorphous and crystalline SiO2"
+    },
+    {
+      "proposal_id": "L559",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "JANOS HAJDU",
+        "given_name": "JANOS",
+        "family_name": "HAJDU"
+      },
+      "title": "GIANT VIRUSES"
+    },
+    {
+      "proposal_id": "L560",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "JEROME HASTINGS",
+        "given_name": "JEROME",
+        "family_name": "HASTINGS"
+      },
+      "title": "Structural Dynamics in the Femtoseconds Domain: the 1,3-Cyclohexadiene Model System"
+    },
+    {
+      "proposal_id": "L562",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "STEFAN HAU-RIEGE",
+        "given_name": "STEFAN",
+        "family_name": "HAU-RIEGE"
+      },
+      "title": "Dynamical x-ray diffraction at high intensities"
+    },
+    {
+      "proposal_id": "L567",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "STEVEN JOHNSON",
+        "given_name": "STEVEN",
+        "family_name": "JOHNSON"
+      },
+      "title": "Driving coherent atomic motion in solids with impulsive stimulated x-ray scattering"
+    },
+    {
+      "proposal_id": "L569",
+      "activity": null,
+      "instrument": "xcs",
+      "endstation": null,
+      "spokesperson": {
+        "name": "HYUNJUNG KIM",
+        "given_name": "HYUNJUNG",
+        "family_name": "KIM"
+      },
+      "title": "Dynamics of Polymeric Glasses in Atomic Scale"
+    },
+    {
+      "proposal_id": "L592",
+      "activity": null,
+      "instrument": "mec",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Paul Neumayer",
+        "given_name": "Paul",
+        "family_name": "Neumayer"
+      },
+      "title": "High-precision measurement of quasi-elastic x-ray scattering from strongly coupled dense plasmas – towards the long-wavelength limit"
+    },
+    {
+      "proposal_id": "L594",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "ANDERS NILSSON",
+        "given_name": "ANDERS",
+        "family_name": "NILSSON"
+      },
+      "title": "X-ray Emission Spectroscopy on Water in “No Man’s Land”"
+    },
+    {
+      "proposal_id": "L597",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Poul Nissen",
+        "given_name": "Poul",
+        "family_name": "Nissen"
+      },
+      "title": "Nanocrystal analysis of native membrane proteins"
+    },
+    {
+      "proposal_id": "L603",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "ARTEM RUDENKO",
+        "given_name": "ARTEM",
+        "family_name": "RUDENKO"
+      },
+      "title": "Ultrafast Charge Rearrangement and Local Radiation Damage Mechanisms in the Vicinity of high-Z atoms"
+    },
+    {
+      "proposal_id": "L605",
+      "activity": null,
+      "instrument": "amo",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Markus Sutter",
+        "given_name": "Markus",
+        "family_name": "Sutter"
+      },
+      "title": "Structure determination of internally ordered photosynthetic organelles"
+    },
+    {
+      "proposal_id": "L608",
+      "activity": null,
+      "instrument": "xcs",
+      "endstation": null,
+      "spokesperson": {
+        "name": "CHRISTIAN SCHUESSLER-L",
+        "given_name": "CHRISTIAN",
+        "family_name": "SCHUESSLER-L"
+      },
+      "title": "Phase separation in correlated oxides"
+    },
+    {
+      "proposal_id": "L612",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "SOKOLOWSKI-TINT, KLAUS",
+        "given_name": "KLAUS",
+        "family_name": "SOKOLOWSKI-TINT"
+      },
+      "title": "Ultrafast switching dynamics in laser-driven phase change materials"
+    },
+    {
+      "proposal_id": "L614",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "S SOLTIS",
+        "given_name": "S",
+        "family_name": "SOLTIS"
+      },
+      "title": "Structure Determination of Oxidized ba3 Cytochrome c Oxidase using Femtosecond Crystallography"
+    },
+    {
+      "proposal_id": "L616",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "URS STAUB",
+        "given_name": "URS",
+        "family_name": "STAUB"
+      },
+      "title": "Exciting electromagnons in multiferroics"
+    },
+    {
+      "proposal_id": "L617",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Jo stohr",
+        "given_name": "Jo",
+        "family_name": "stohr"
+      },
+      "title": "Development of Stimulated X-Ray Scattering"
+    },
+    {
+      "proposal_id": "L618",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "Jakub Szlachetko",
+        "given_name": "Jakub",
+        "family_name": "Szlachetko"
+      },
+      "title": "Single-shot off-resonant X-ray emission spectroscopy"
+    },
+    {
+      "proposal_id": "L628",
+      "activity": null,
+      "instrument": "mec",
+      "endstation": null,
+      "spokesperson": {
+        "name": "JUSTIN WARK",
+        "given_name": "JUSTIN",
+        "family_name": "WARK"
+      },
+      "title": "X-ray Diffraction Studies on the Strength of Laser-Shocked Nanocrystalline Nickel"
+    },
+    {
+      "proposal_id": "L630",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "JOSHUA WITTENBERG",
+        "given_name": "JOSHUA",
+        "family_name": "WITTENBERG"
+      },
+      "title": "Shock-driven transformations in nanocrystals."
+    },
+    {
+      "proposal_id": "L631",
+      "activity": null,
+      "instrument": "cxi",
+      "endstation": null,
+      "spokesperson": {
+        "name": "VITTAL YACHANDRA",
+        "given_name": "VITTAL",
+        "family_name": "YACHANDRA"
+      },
+      "title": "Taking Snapshots of O-O Bond Formation in Photosynthetic Water-Splitting Using X-ray Valence-to-Core Spectroscopy and Crystallography"
+    },
+    {
+      "proposal_id": "L632",
+      "activity": null,
+      "instrument": "sxr",
+      "endstation": null,
+      "spokesperson": {
+        "name": "JUNKO YANO",
+        "given_name": "JUNKO",
+        "family_name": "YANO"
+      },
+      "title": "Electronic Structure of the Mn4CaO5 Complex of Photosystem II and the Mechanism of Photosynthetic Water Oxidation Studied by Mn L-edge Spectroscopy"
+    },
+    {
+      "proposal_id": "L634",
+      "activity": null,
+      "instrument": "xpp",
+      "endstation": null,
+      "spokesperson": {
+        "name": "SHUYUN ZHOU",
+        "given_name": "SHUYUN",
+        "family_name": "ZHOU"
+      },
+      "title": "Revealing the ultrafast charge ordering and lattice dynamics in the laser induced insulator-metal transition in manganites and the emergence of electronic ferroelectricity in multiferroics"
+    }
+  ]
+}

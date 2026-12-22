@@ -26,6 +26,12 @@ Event and cycle times are UTC; grid days are Pacific. A cycle runs from the
 first to the last shift its grid and calendars agree on, for its roster's
 proposals.
 
+Runs 6–11 predate the calendars, so they have no events and take their dates
+from the grid alone. Their PDFs vary too much to parse: the grids and rosters
+were read once by hand, and the rebuild commands skip them. A bar that prints
+only a spokesperson's name carries that person's proposal, and "LA11/LA86"
+becomes one slot for each.
+
 A roster entry has `point_of_contact` and `category` only when that run's PDF
 prints the column. `null` means a blank cell.
 

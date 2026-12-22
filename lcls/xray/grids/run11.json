@@ -1,0 +1,828 @@
+{
+  "schema_version": 1,
+  "facility": "lcls",
+  "cycle": "run11",
+  "source": {
+    "schedule": "https://lcls.slac.stanford.edu/sites/default/files/2023-10/lcls-scheduling-run_11.pdf"
+  },
+  "months": [
+    "2015-03",
+    "2015-04",
+    "2015-05",
+    "2015-06",
+    "2015-07",
+    "2015-08"
+  ],
+  "slots": [
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "LH52",
+      "activity": null,
+      "first_day": "2015-03-27",
+      "last_day": "2015-03-31"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "xpp",
+      "endstation": null,
+      "proposal_id": "LD01",
+      "activity": null,
+      "first_day": "2015-03-27",
+      "last_day": "2015-03-31"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "cxi",
+      "endstation": null,
+      "proposal_id": "LI63",
+      "activity": null,
+      "first_day": "2015-03-27",
+      "last_day": "2015-03-31"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "cxi",
+      "endstation": null,
+      "proposal_id": "LH01",
+      "activity": null,
+      "first_day": "2015-04-02",
+      "last_day": "2015-04-05"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "sxr",
+      "endstation": null,
+      "proposal_id": "LI49",
+      "activity": null,
+      "first_day": "2015-04-02",
+      "last_day": "2015-04-06"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "cxi",
+      "endstation": null,
+      "proposal_id": "LH08",
+      "activity": null,
+      "first_day": "2015-04-06",
+      "last_day": "2015-04-06"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "xpp",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "IH",
+      "first_day": "2015-04-09",
+      "last_day": "2015-04-12"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "cxi",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "PCS",
+      "first_day": "2015-04-09",
+      "last_day": "2015-04-13"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "xcs",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "IH",
+      "first_day": "2015-04-13",
+      "last_day": "2015-04-13"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "xpp",
+      "endstation": null,
+      "proposal_id": "LH26",
+      "activity": null,
+      "first_day": "2015-04-15",
+      "last_day": "2015-04-19"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "cxi",
+      "endstation": null,
+      "proposal_id": "LH95",
+      "activity": null,
+      "first_day": "2015-04-15",
+      "last_day": "2015-04-19"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "mec",
+      "endstation": null,
+      "proposal_id": "LH89",
+      "activity": null,
+      "first_day": "2015-04-15",
+      "last_day": "2015-04-17"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "mec",
+      "endstation": null,
+      "proposal_id": "LH30",
+      "activity": null,
+      "first_day": "2015-04-18",
+      "last_day": "2015-04-19"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "cxi",
+      "endstation": null,
+      "proposal_id": "LI24",
+      "activity": null,
+      "first_day": "2015-04-22",
+      "last_day": "2015-04-26"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "xcs",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "IH",
+      "first_day": "2015-04-22",
+      "last_day": "2015-04-22"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "xpp",
+      "endstation": null,
+      "proposal_id": "LH66",
+      "activity": null,
+      "first_day": "2015-04-23",
+      "last_day": "2015-04-26"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "xcs",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "IH",
+      "first_day": "2015-04-23",
+      "last_day": "2015-04-23"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "IH-Sci",
+      "first_day": "2015-04-24",
+      "last_day": "2015-04-26"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "mec",
+      "endstation": null,
+      "proposal_id": "LH88",
+      "activity": null,
+      "first_day": "2015-04-29",
+      "last_day": "2015-05-03"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "xpp",
+      "endstation": null,
+      "proposal_id": "LI55",
+      "activity": null,
+      "first_day": "2015-04-29",
+      "last_day": "2015-05-03"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "cxi",
+      "endstation": null,
+      "proposal_id": "LI56",
+      "activity": null,
+      "first_day": "2015-04-29",
+      "last_day": "2015-05-03"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "cxi",
+      "endstation": null,
+      "proposal_id": "LH80",
+      "activity": null,
+      "first_day": "2015-05-08",
+      "last_day": "2015-05-10"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "xcs",
+      "endstation": null,
+      "proposal_id": "LH62",
+      "activity": null,
+      "first_day": "2015-05-09",
+      "last_day": "2015-05-10"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "xpp",
+      "endstation": null,
+      "proposal_id": "LI35",
+      "activity": null,
+      "first_day": "2015-05-09",
+      "last_day": "2015-05-10"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "xcs",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": null,
+      "first_day": "2015-05-11",
+      "last_day": "2015-05-11"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "xpp",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": null,
+      "first_day": "2015-05-11",
+      "last_day": "2015-05-11"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "cxi",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": null,
+      "first_day": "2015-05-12",
+      "last_day": "2015-05-12"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "cxi",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": null,
+      "first_day": "2015-05-12",
+      "last_day": "2015-05-12"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "IH-Sci",
+      "first_day": "2015-05-14",
+      "last_day": "2015-05-14"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "IH-Sci",
+      "first_day": "2015-05-14",
+      "last_day": "2015-05-14"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "cxi",
+      "endstation": null,
+      "proposal_id": "LI41",
+      "activity": null,
+      "first_day": "2015-05-15",
+      "last_day": "2015-05-17"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "mec",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "IH-Comm",
+      "first_day": "2015-05-15",
+      "last_day": "2015-05-17"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "sxr",
+      "endstation": null,
+      "proposal_id": "LH97",
+      "activity": null,
+      "first_day": "2015-05-20",
+      "last_day": "2015-05-24"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "xpp",
+      "endstation": null,
+      "proposal_id": "LI38",
+      "activity": null,
+      "first_day": "2015-05-20",
+      "last_day": "2015-05-24"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "xpp",
+      "endstation": null,
+      "proposal_id": "LH60",
+      "activity": null,
+      "first_day": "2015-05-28",
+      "last_day": "2015-05-29"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "xpp",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": null,
+      "first_day": "2015-05-29",
+      "last_day": "2015-05-29"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "sxr",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "IH-Sci",
+      "first_day": "2015-05-30",
+      "last_day": "2015-06-02"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "cxi",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "IH-Dev",
+      "first_day": "2015-05-30",
+      "last_day": "2015-06-01"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "xpp",
+      "endstation": null,
+      "proposal_id": "LI61",
+      "activity": null,
+      "first_day": "2015-06-04",
+      "last_day": "2015-06-07"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "IH-Dev",
+      "first_day": "2015-06-04",
+      "last_day": "2015-06-06"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "xpp",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": null,
+      "first_day": "2015-06-07",
+      "last_day": "2015-06-07"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "cxi",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "DD",
+      "first_day": "2015-06-10",
+      "last_day": "2015-06-14"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "mec",
+      "endstation": null,
+      "proposal_id": "LI06",
+      "activity": null,
+      "first_day": "2015-06-10",
+      "last_day": "2015-06-14"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "xpp",
+      "endstation": null,
+      "proposal_id": "LG95",
+      "activity": null,
+      "first_day": "2015-06-18",
+      "last_day": "2015-06-22"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "xpp",
+      "endstation": null,
+      "proposal_id": "LH81",
+      "activity": null,
+      "first_day": "2015-06-18",
+      "last_day": "2015-06-22"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "sxr",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "IH-Sci",
+      "first_day": "2015-06-18",
+      "last_day": "2015-06-21"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "xpp",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "PCS",
+      "first_day": "2015-06-22",
+      "last_day": "2015-06-22"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "cxi",
+      "endstation": null,
+      "proposal_id": "LH96",
+      "activity": null,
+      "first_day": "2015-06-25",
+      "last_day": "2015-06-27"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "sxr",
+      "endstation": null,
+      "proposal_id": "LH16",
+      "activity": null,
+      "first_day": "2015-06-25",
+      "last_day": "2015-06-29"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "xpp",
+      "endstation": null,
+      "proposal_id": "LH85",
+      "activity": null,
+      "first_day": "2015-06-26",
+      "last_day": "2015-06-30"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "cxi",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "PCS",
+      "first_day": "2015-06-28",
+      "last_day": "2015-06-29"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "xcs",
+      "endstation": null,
+      "proposal_id": "LH82",
+      "activity": null,
+      "first_day": "2015-07-02",
+      "last_day": "2015-07-03"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "LH13",
+      "activity": null,
+      "first_day": "2015-07-03",
+      "last_day": "2015-07-03"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "xcs",
+      "endstation": null,
+      "proposal_id": "LH82",
+      "activity": null,
+      "first_day": "2015-07-04",
+      "last_day": "2015-07-05"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "LH13",
+      "activity": null,
+      "first_day": "2015-07-04",
+      "last_day": "2015-07-04"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "xcs",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": null,
+      "first_day": "2015-07-05",
+      "last_day": "2015-07-05"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "LH13",
+      "activity": null,
+      "first_day": "2015-07-06",
+      "last_day": "2015-07-07"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": null,
+      "first_day": "2015-07-07",
+      "last_day": "2015-07-07"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "cxi",
+      "endstation": null,
+      "proposal_id": "LG89",
+      "activity": null,
+      "first_day": "2015-07-09",
+      "last_day": "2015-07-12"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "xpp",
+      "endstation": null,
+      "proposal_id": "LH72",
+      "activity": null,
+      "first_day": "2015-07-09",
+      "last_day": "2015-07-11"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "cxi",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": null,
+      "first_day": "2015-07-12",
+      "last_day": "2015-07-12"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "xpp",
+      "endstation": null,
+      "proposal_id": "LH72",
+      "activity": null,
+      "first_day": "2015-07-13",
+      "last_day": "2015-07-13"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "xpp",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": null,
+      "first_day": "2015-07-13",
+      "last_day": "2015-07-13"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "sxr",
+      "endstation": null,
+      "proposal_id": "LH43",
+      "activity": null,
+      "first_day": "2015-07-15",
+      "last_day": "2015-07-16"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "LI17",
+      "activity": null,
+      "first_day": "2015-07-16",
+      "last_day": "2015-07-16"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "xcs",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "IH-Dev",
+      "first_day": "2015-07-17",
+      "last_day": "2015-07-17"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "xcs",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "Mag",
+      "first_day": "2015-07-17",
+      "last_day": "2015-07-17"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "LI17",
+      "activity": null,
+      "first_day": "2015-07-18",
+      "last_day": "2015-07-19"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "sxr",
+      "endstation": null,
+      "proposal_id": "LH43",
+      "activity": null,
+      "first_day": "2015-07-18",
+      "last_day": "2015-07-20"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "xpp",
+      "endstation": null,
+      "proposal_id": "LH90",
+      "activity": null,
+      "first_day": "2015-07-20",
+      "last_day": "2015-07-21"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "LI17",
+      "activity": null,
+      "first_day": "2015-07-21",
+      "last_day": "2015-07-21"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": "LI17",
+      "activity": null,
+      "first_day": "2015-07-22",
+      "last_day": "2015-07-22"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "xpp",
+      "endstation": null,
+      "proposal_id": "LH90",
+      "activity": null,
+      "first_day": "2015-07-22",
+      "last_day": "2015-07-22"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "cxi",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "PCS",
+      "first_day": "2015-07-23",
+      "last_day": "2015-07-23"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "cxi",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "PCS",
+      "first_day": "2015-07-24",
+      "last_day": "2015-07-24"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "mec",
+      "endstation": null,
+      "proposal_id": "LG84",
+      "activity": null,
+      "first_day": "2015-07-25",
+      "last_day": "2015-07-29"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "cxi",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "IH-Dev",
+      "first_day": "2015-07-25",
+      "last_day": "2015-07-29"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "amo",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "DD",
+      "first_day": "2015-07-31",
+      "last_day": "2015-08-04"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "xpp",
+      "endstation": null,
+      "proposal_id": "LH49",
+      "activity": null,
+      "first_day": "2015-07-31",
+      "last_day": "2015-08-04"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "day",
+      "instrument": "sxr",
+      "endstation": null,
+      "proposal_id": "LJ45",
+      "activity": null,
+      "first_day": "2015-08-06",
+      "last_day": "2015-08-10"
+    },
+    {
+      "beam": "lcls-nc",
+      "shift": "night",
+      "instrument": "xpp",
+      "endstation": null,
+      "proposal_id": null,
+      "activity": "IH",
+      "first_day": "2015-08-08",
+      "last_day": "2015-08-10"
+    }
+  ]
+}
